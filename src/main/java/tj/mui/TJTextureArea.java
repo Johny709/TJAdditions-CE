@@ -2,6 +2,7 @@ package tj.mui;
 
 import gregtech.api.gui.resources.AdoptableTextureArea;
 import gregtech.api.gui.resources.TextureArea;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import tj.TJ;
 
@@ -33,5 +34,13 @@ public final class TJTextureArea {
             throw new IllegalArgumentException(String.format(".png extension in %s string is not necessary.", imageLocation));
         return new AdoptableTextureArea(new ResourceLocation(TJ.MODID, imageLocation + ".png"), 0, 0, 1, 1, imageWidth,
                 imageHeight, cornerWidth, cornerHeight);
+    }
+
+    public static TextureArea item(ItemStack item) {
+        return new ItemTextureArea(item);
+    }
+
+    public static TextureArea text(String text) {
+        return new TextTextureArea(text);
     }
 }
