@@ -86,7 +86,7 @@ public class VoidAdvancedFluidCoverBehaviour extends VoidFluidCoverBehaviour {
                         .setItemLabel(TJMetaItems.VOID_ADVANCED_FLUID_COVER.getStackForm()).setLocale("metaitem.void_advanced_item_cover.name"))
                 .widget(new TJCycleButtonWidget<>(7, 84, 162, 18, VoidMode.class,
                         () -> VoidMode.values()[compound.getInteger("voidMode")],  value ->
-                        compound.setInteger("voidMode", value.ordinal())).setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        compound.setInteger("voidMode", value.ordinal())))
                 .widget(new TJToggleButtonWidget(174, 126, 18, 18, TJGuiTextures.TOGGLE_RESET_BUTTON,
                         () -> false, b -> compound.setInteger("tickTime", 1))
                         .setTitleHoverTooltipText("machine.universal.toggle.reset.disabled"))

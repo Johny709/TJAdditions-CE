@@ -85,7 +85,7 @@ public abstract class MixinGASimpleMachineMetaTileEntity extends MixinGAWorkable
                             () -> VoltageOverclock.values()[this.workable.getOverclockTier()],
                             voltage -> this.workable.setOverclockTier(Math.min(this.getTier() + 1, voltage.ordinal())))
                             .setTitleHoverTooltipText("gregtech.gui.overclock.description")
-                            .setBackgroundTextures(TJGuiTextures.EMPTY_BUTTON))
+                            .addBackgroundTextures(TJGuiTextures.EMPTY_BUTTON))
                     .widget(new TJToggleButtonWidget(leftButtonStart.getAndIncrement(18), 26 + offsetY, 18, 18, GuiTextures.TOGGLE_BUTTON_BACK,
                             this.workable::isCheckOutputsFitBeforeStarting, this.workable::setCheckOutputsFitBeforeStarting)
                             .setToggleTitleTooltipHoverText("gregtech.multiblock.check_output_fit_before.disabled",

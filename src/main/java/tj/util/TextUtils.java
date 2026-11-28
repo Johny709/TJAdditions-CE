@@ -1,9 +1,13 @@
 package tj.util;
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.util.text.translation.I18n;
+import net.minecraftforge.fml.common.FMLCommonHandler;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -82,5 +86,70 @@ public final class TextUtils {
             tipStr.append(append);
         }
         return tipStr.toString();
+    }
+
+    public static TextBuilder.TextComponent text(String text) {
+        return new TextBuilder.TextComponent(text);
+    }
+
+    public static TextBuilder.TextComponent lang(String lang, Object... args) {
+        return new TextBuilder.TextComponent(lang, args);
+    }
+
+    public static class TextBuilder {
+
+        private final Int2ObjectMap<List<TextComponent>> lines = new Int2ObjectOpenHashMap<>();
+        private int index;
+
+        public TextBuilder() {
+            this.lines.put(this.index, new ArrayList<>());
+        }
+
+        public TextBuilder add(TextComponent textComponent) {
+            this.lines.get(this.index).add(textComponent);
+            return this;
+        }
+
+        public TextBuilder addLine(TextComponent textComponent) {
+            this.lines.computeIfAbsent(++this.index, k -> new ArrayList<>())
+                    .add(textComponent);
+            return this;
+        }
+
+        public List<String> build() {
+            final boolean isClient = FMLCommonHandler.instance().getSide().isClient();
+            final List<String> textList = new ArrayList<>();
+            for (Int2ObjectMap.Entry<List<TextComponent>> entry : this.lines.int2ObjectEntrySet()) {
+                final StringBuilder line = new StringBuilder();
+                for (TextComponent textComponent : entry.getValue()) {
+                    line.append(textComponent.color)
+                            .append(isClient && textComponent.lang ? net.minecraft.client.resources.I18n.format(textComponent.text, textComponent.args) :
+                                    textComponent.text)
+                            .append(textComponent.sep);
+                }
+                textList.add(line.toString());
+            }
+            return textList;
+        }
+
+        public static class TextComponent {
+
+            private final String text;
+            private final boolean lang;
+            private String color = "";
+            private String sep = " ";
+            private Object args;
+
+            private TextComponent(String text, Object... args) {
+                this.text = text;
+                this.args = args;
+                this.lang = args.length > 0;
+            }
+
+            public TextComponent setTextColor(TextFormatting textFormatting) {
+                this.color = textFormatting.toString();
+                return this;
+            }
+        }
     }
 }

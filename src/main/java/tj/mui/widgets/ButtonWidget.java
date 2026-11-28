@@ -1,25 +1,17 @@
 package tj.mui.widgets;
 
 import com.google.common.base.Preconditions;
-import gregtech.api.gui.IRenderContext;
-import gregtech.api.gui.resources.SizedTextureArea;
-import gregtech.api.gui.resources.TextureArea;
+import gregtech.api.gui.GuiTextures;
 import gregtech.api.util.Position;
 import gregtech.api.util.Size;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.resources.I18n;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import org.apache.commons.lang3.ArrayUtils;
 import org.lwjgl.input.Keyboard;
+import tj.mui.TJTextureArea;
 import tj.util.consumers.QuadConsumer;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
@@ -32,10 +24,8 @@ public class ButtonWidget<R extends ButtonWidget<R>> extends TJWidget<R> {
     protected Supplier<String> dynamicTooltipText;
     protected Consumer<String> buttonResponder;
     protected Consumer<ClickData> buttonResponder2;
-    protected TextureArea[] backgroundTextures;
     protected String[] format;
     protected String buttonId;
-    protected String displayText;
     protected String titleHoverTooltipText;
     protected String hoverTooltipText;
     protected ItemStack displayItem;
@@ -48,7 +38,7 @@ public class ButtonWidget<R extends ButtonWidget<R>> extends TJWidget<R> {
 
     public ButtonWidget(int x, int y, int width, int height, String displayText, Consumer<ClickData> buttonResponder2) {
         super(new Position(x, y), new Size(width, height));
-        this.displayText = displayText;
+        this.addBackgroundTextures(GuiTextures.VANILLA_BUTTON, TJTextureArea.text(displayText));
         this.buttonResponder2 = buttonResponder2;
     }
 
@@ -136,15 +126,6 @@ public class ButtonWidget<R extends ButtonWidget<R>> extends TJWidget<R> {
     }
 
     /**
-     * Add textures to render in background. Last texture passed in will be rendered on top of all the others.
-     * @param backgroundTextures  textures
-     */
-    public R setBackgroundTextures(TextureArea... backgroundTextures) {
-        this.backgroundTextures = backgroundTextures;
-        return this.thisWidget();
-    }
-
-    /**
      * Set item to display on button.
      * @param displayItem ItemStack
      */
@@ -158,7 +139,7 @@ public class ButtonWidget<R extends ButtonWidget<R>> extends TJWidget<R> {
      * @param displayText text
      */
     public R setDisplayText(String displayText) {
-        this.displayText = displayText;
+        this.addBackgroundTextures(TJTextureArea.text(displayText));
         return this.thisWidget();
     }
 
@@ -186,47 +167,6 @@ public class ButtonWidget<R extends ButtonWidget<R>> extends TJWidget<R> {
 
     public long getButtonIdAsLong() {
         return this.buttonIdAsLong;
-    }
-
-    @Override
-    @SideOnly(Side.CLIENT)
-    public void drawInForeground(int mouseX, int mouseY) {
-        if (!this.isActive || !this.isMouseOverElement(mouseX, mouseY)) return;
-        final List<String> hover = new ArrayList<>();
-        if (this.titleHoverTooltipText != null)
-            hover.add(I18n.format(this.titleHoverTooltipText));
-        if (this.hoverTooltipText != null) {
-            final Object[] format = this.format != null ? this.format : ArrayUtils.toArray("");
-            hover.add("§7" + I18n.format(this.hoverTooltipText, format));
-        }
-        this.drawHoveringText(ItemStack.EMPTY, hover, 300, mouseX, mouseY);
-    }
-
-    @Override
-    @SideOnly(Side.CLIENT)
-    public void drawInBackground(int mouseX, int mouseY, IRenderContext context) {
-        if (!this.isActive) return;
-        final Size size = this.getSize();
-        final Position pos = this.getPosition();
-        GlStateManager.color(1, 1, 1, 1);
-        if (this.backgroundTextures != null)
-            for (TextureArea textureArea : this.backgroundTextures)
-                if (textureArea instanceof SizedTextureArea) {
-                    ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(pos.getX(), pos.getY(), size.getWidth(), size.getHeight(), this.isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0, 0.5);
-                } else textureArea.draw(pos.getX(), pos.getY(), size.getWidth(), size.getHeight());
-        if (this.displayText != null) {
-            final FontRenderer fontRenderer = Minecraft.getMinecraft().fontRenderer;
-            final String text = I18n.format(this.displayText);
-            fontRenderer.drawString(text,
-                    pos.getX() + size.getWidth() / 2 - fontRenderer.getStringWidth(text) / 2,
-                    pos.getY() + size.getHeight() / 2 - fontRenderer.FONT_HEIGHT / 2, this.textColor);
-            GlStateManager.color(1.0f, 1.0f, 1.0f);
-        }
-        if (this.displayItem != null && !this.displayItem.isEmpty()) {
-            final int offsetX = (size.getWidth() - 18) / 2;
-            final int offsetY = (size.getHeight() - 18) / 2;
-            drawItemStack(this.displayItem, pos.getX() + offsetX + 1, pos.getY() + offsetY + 1, null);
-        }
     }
 
     @Override

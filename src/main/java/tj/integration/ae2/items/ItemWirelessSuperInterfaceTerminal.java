@@ -37,6 +37,7 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.*;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
@@ -267,14 +268,14 @@ public class ItemWirelessSuperInterfaceTerminal extends ToolWirelessTerminal imp
                         aeItemListConfig.setItemAt(aeItemListConfig.getSelectedIndex(), newStack);
                     }).setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
                             .setUpdateOnTyping(true));
-                    widgetGroup.addWidget(new ButtonWidget<>(-159, 241, 25, 20, "+1", data -> superInterfaceTerminal.setItemStackSize(aeItemListConfig, amount -> amount + 1)).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    widgetGroup.addWidget(new ButtonWidget<>(-129, 241, 30, 20, "+10", data -> superInterfaceTerminal.setItemStackSize(aeItemListConfig, amount -> amount + 10)).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    widgetGroup.addWidget(new ButtonWidget<>(-94, 241, 35, 20, "+100", data -> superInterfaceTerminal.setItemStackSize(aeItemListConfig, amount -> amount + 100)).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    widgetGroup.addWidget(new ButtonWidget<>(-54, 241, 40, 20, "+1000", data -> superInterfaceTerminal.setItemStackSize(aeItemListConfig, amount -> amount + 1000)).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    widgetGroup.addWidget(new ButtonWidget<>(-159, 291, 25, 20, "-1", data -> superInterfaceTerminal.setItemStackSize(aeItemListConfig, amount -> amount - 1)).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    widgetGroup.addWidget(new ButtonWidget<>(-129, 291, 30, 20, "-10", data -> superInterfaceTerminal.setItemStackSize(aeItemListConfig, amount -> amount - 10)).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    widgetGroup.addWidget(new ButtonWidget<>(-94, 291, 35, 20, "-100", data -> superInterfaceTerminal.setItemStackSize(aeItemListConfig, amount -> amount - 100)).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    widgetGroup.addWidget(new ButtonWidget<>(-54, 291, 40, 20, "-1000", data -> superInterfaceTerminal.setItemStackSize(aeItemListConfig, amount -> amount - 1000)).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                    widgetGroup.addWidget(new ButtonWidget<>(-159, 241, 25, 20, "+1", data -> superInterfaceTerminal.setItemStackSize(aeItemListConfig, amount -> amount + 1)));
+                    widgetGroup.addWidget(new ButtonWidget<>(-129, 241, 30, 20, "+10", data -> superInterfaceTerminal.setItemStackSize(aeItemListConfig, amount -> amount + 10)));
+                    widgetGroup.addWidget(new ButtonWidget<>(-94, 241, 35, 20, "+100", data -> superInterfaceTerminal.setItemStackSize(aeItemListConfig, amount -> amount + 100)));
+                    widgetGroup.addWidget(new ButtonWidget<>(-54, 241, 40, 20, "+1000", data -> superInterfaceTerminal.setItemStackSize(aeItemListConfig, amount -> amount + 1000)));
+                    widgetGroup.addWidget(new ButtonWidget<>(-159, 291, 25, 20, "-1", data -> superInterfaceTerminal.setItemStackSize(aeItemListConfig, amount -> amount - 1)));
+                    widgetGroup.addWidget(new ButtonWidget<>(-129, 291, 30, 20, "-10", data -> superInterfaceTerminal.setItemStackSize(aeItemListConfig, amount -> amount - 10)));
+                    widgetGroup.addWidget(new ButtonWidget<>(-94, 291, 35, 20, "-100", data -> superInterfaceTerminal.setItemStackSize(aeItemListConfig, amount -> amount - 100)));
+                    widgetGroup.addWidget(new ButtonWidget<>(-54, 291, 40, 20, "-1000", data -> superInterfaceTerminal.setItemStackSize(aeItemListConfig, amount -> amount - 1000)));
                     return false;
                 }));
     }
@@ -416,20 +417,40 @@ public class ItemWirelessSuperInterfaceTerminal extends ToolWirelessTerminal imp
                     .setItemHandler(multiPatternSlots);
             builder.widget(new ImageWidget(-125, 0, 105, 218, GuiTextures.BORDERED_BACKGROUND))
                     .widget(new LabelWidget(-118, 4, "item.nae2.pattern_multiplier.name"))
-                    .widget(new ButtonWidget<>(-118, 176, 18, 18, "*2", data -> changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m * 2, () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                            .setTitleHoverTooltipText("gui.action.MULTIPLY_2.name").setHoverTooltipText("gui.pattern_term.auto_fill_pattern.MULTIPLY_2.text").setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
-                    .widget(new ButtonWidget<>(-118, 194, 18, 18, "/2", data -> changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m / 2, () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                            .setTitleHoverTooltipText("gui.action.DIVIDE_2.name").setHoverTooltipText("gui.pattern_term.auto_fill_pattern.DIVIDE_2.text").setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
-                    .widget(new ButtonWidget<>(-100, 176, 18, 18, "*3", data -> changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m * 3, () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                            .setTitleHoverTooltipText("gui.action.MULTIPLY_3.name").setHoverTooltipText("gui.pattern_term.auto_fill_pattern.MULTIPLY_3.text").setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
-                    .widget(new ButtonWidget<>(-100, 194, 18, 18, "/3", data -> changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m / 3, () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                            .setTitleHoverTooltipText("gui.action.DIVIDE_3.name").setHoverTooltipText("gui.pattern_term.auto_fill_pattern.DIVIDE_3.text").setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
-                    .widget(new ButtonWidget<>(-82, 176, 18, 18, "+1", data -> changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m + 1, () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                            .setTitleHoverTooltipText("gui.tooltips.appliedenergistics2.IncreaseByOne").setHoverTooltipText("gui.tooltips.appliedenergistics2.IncreaseByOneDesc").setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
-                    .widget(new ButtonWidget<>(-82, 194, 18, 18, "-1", data -> changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m - 1, () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                            .setTitleHoverTooltipText("gui.tooltips.appliedenergistics2.DecreaseByOne").setHoverTooltipText("gui.tooltips.appliedenergistics2.DecreaseByOneDesc").setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
-                    .widget(new ButtonWidget<>(-64, 176, 36, 36, "X", data -> clearPatterns(multiPatternSlots, () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                            .setTitleHoverTooltipText("nae2.pattern_multiplier.unencode").setHoverTooltipText("nae2.pattern_multiplier.unencode.desc").setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                    .widget(new ButtonWidget<>(-118, 176, 18, 18, "*2", data ->
+                            changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m * 2,
+                                    () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
+                            .addHoverTooltip("gui.action.MULTIPLY_2.name")
+                            .addHoverTooltip(TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.MULTIPLY_2.text"))
+                    .widget(new ButtonWidget<>(-118, 194, 18, 18, "/2", data ->
+                            changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m / 2,
+                                    () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
+                            .addHoverTooltip("gui.action.DIVIDE_2.name")
+                            .addHoverTooltip(TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.DIVIDE_2.text"))
+                    .widget(new ButtonWidget<>(-100, 176, 18, 18, "*3", data ->
+                            changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m * 3,
+                                    () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
+                            .addHoverTooltip("gui.action.MULTIPLY_3.name")
+                            .addHoverTooltip(TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.MULTIPLY_3.text"))
+                    .widget(new ButtonWidget<>(-100, 194, 18, 18, "/3", data ->
+                            changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m / 3,
+                                    () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
+                            .addHoverTooltip("gui.action.DIVIDE_3.name")
+                            .addHoverTooltip(TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.DIVIDE_3.text"))
+                    .widget(new ButtonWidget<>(-82, 176, 18, 18, "+1", data ->
+                            changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m + 1,
+                                    () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
+                            .addHoverTooltip("gui.tooltips.appliedenergistics2.IncreaseByOne")
+                            .addHoverTooltip(TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.IncreaseByOneDesc"))
+                    .widget(new ButtonWidget<>(-82, 194, 18, 18, "-1", data ->
+                            changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m - 1,
+                                    () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
+                            .addHoverTooltip("gui.tooltips.appliedenergistics2.DecreaseByOne")
+                            .addHoverTooltip(TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.DecreaseByOneDesc"))
+                    .widget(new ButtonWidget<>(-64, 176, 36, 36, "X", data ->
+                            clearPatterns(multiPatternSlots, () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
+                            .addHoverTooltip("nae2.pattern_multiplier.unencode")
+                            .addHoverTooltip(TextFormatting.GRAY, "nae2.pattern_multiplier.unencode.desc"));
             for (int i = 0; i < multiPatternSlots.getSlots(); i++) {
                 final int index = i;
                 multiPatternSlotGroup.addWidget(new AEPatternSlotWidget(multiPatternSlots, i, 18 * (i / 9), 18 * (i % 9))

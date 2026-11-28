@@ -124,7 +124,7 @@ public class MetaTileEntityCrafterHatch extends GAMetaTileEntityMultiblockPart i
                 .widget(new ButtonWidget<>(62, 14, 8, 8, "", clickData -> {
                     this.clearCraftingResult();
                     this.setCraftingResult(0, ItemStack.EMPTY);
-                }).setBackgroundTextures(BUTTON_CLEAR_GRID)
+                }).addBackgroundTextures(BUTTON_CLEAR_GRID)
                         .setTitleHoverTooltipText("tj.multiblock.large_crafter.clear_recipe"))
                 .widget(new CraftingRecipeTransferWidget(this::setCraftingResult))
                 .widget(craftingSlotGroup)

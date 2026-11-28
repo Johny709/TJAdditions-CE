@@ -63,14 +63,14 @@ public class VoidAdvancedEnergyCoverBehaviour extends VoidEnergyCoverBehaviour i
                 .setWidthHeight(200, 187)
                 .widget(new TJLabelWidget(7, -18, 162, 18, TJGuiTextures.MACHINE_LABEL_2)
                         .setItemLabel(TJMetaItems.VOID_ADVANCED_ENERGY_COVER.getStackForm()).setLocale("metaitem.void_advanced_energy_cover.name"))
-                .widget(new ButtonWidget<>(7, 30, 18, 18, "/2", b -> setThroughput.accept(String.valueOf((double) throughput.getValue() / 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
-                .widget(new ButtonWidget<>(151, 30, 18, 18, "*2", b -> setThroughput.accept(String.valueOf((double) throughput.getValue() * 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                .widget(new ButtonWidget<>(7, 30, 18, 18, "/2", b -> setThroughput.accept(String.valueOf((double) throughput.getValue() / 2), "")))
+                .widget(new ButtonWidget<>(151, 30, 18, 18, "*2", b -> setThroughput.accept(String.valueOf((double) throughput.getValue() * 2), "")))
                 .widget(new NewTextFieldWidget<>(26, 30, 124, 18, true, throughput::toString, setThroughput)
                         .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
                         .setUpdateOnTyping(true))
                 .widget(new TJCycleButtonWidget<>(26, 50, 124, 18, VoidMode.class,
                         () -> VoidMode.values()[compound.getInteger("voidMode")],  value ->
-                        compound.setInteger("voidMode", value.ordinal())).setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        compound.setInteger("voidMode", value.ordinal())))
                 .widget(new TJToggleButtonWidget(174, 105, 18, 18, TJGuiTextures.TOGGLE_RESET_BUTTON,
                         () -> false, b -> compound.setInteger("ticks", 1))
                         .setTitleHoverTooltipText("machine.universal.toggle.reset.disabled"))

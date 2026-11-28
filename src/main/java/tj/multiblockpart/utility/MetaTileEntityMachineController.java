@@ -73,8 +73,8 @@ public class MetaTileEntityMachineController extends MetaTileEntityMultiblockPar
                 .setToggleTitleTooltipHoverText("tj.machine.machine_controller.automatic.not", "tj.machine.machine_controller.automatic"));
         widgetGroup.addWidget(new TJToggleButtonWidget(60, 60, 50, 20, this::isInverted, this::setInverted)
                 .setToggleTitleTooltipHoverText("cover.machine_controller.normal", "cover.machine_controller.inverted"));
-        widgetGroup.addWidget(new ButtonWidget<>(110, 60, 25, 20, "+", this::onIncrement).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-        widgetGroup.addWidget(new ButtonWidget<>(135, 60, 25, 20, "-", this::onDecrement).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+        widgetGroup.addWidget(new ButtonWidget<>(110, 60, 25, 20, "+", this::onIncrement));
+        widgetGroup.addWidget(new ButtonWidget<>(135, 60, 25, 20, "-", this::onDecrement));
         return ModularUI.builder(GuiTextures.BORDERED_BACKGROUND, 176, 187)
                 .widget(widgetGroup)
                 .label(10, 5, "cover.machine_controller.name")

@@ -16,6 +16,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
@@ -80,44 +81,37 @@ public class ItemSuperPatternMultiplier extends Item implements ItemUIFactory, I
                 .widget(new ButtonWidget<>(7, 80, 18, 18, "*2", data ->
                         TJGuiUtils.changePatternAmount(multiPatternSlots, patternSlotGroup, m -> m * 2,
                                 () -> TJGuiUtils.writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                        .setHoverTooltipText("gui.pattern_term.auto_fill_pattern.MULTIPLY_2.text")
-                        .setTitleHoverTooltipText("gui.action.MULTIPLY_2.name")
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        .addHoverTooltip("gui.pattern_term.auto_fill_pattern.MULTIPLY_2.text")
+                        .addHoverTooltip(TextFormatting.GRAY, "gui.action.MULTIPLY_2.name"))
                 .widget(new ButtonWidget<>(25, 80, 18, 18, "*3", data ->
                         TJGuiUtils.changePatternAmount(multiPatternSlots, patternSlotGroup, m -> m * 3,
                                 () -> TJGuiUtils.writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                        .setHoverTooltipText("gui.pattern_term.auto_fill_pattern.MULTIPLY_3.text")
-                        .setTitleHoverTooltipText("gui.action.MULTIPLY_3.name")
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        .addHoverTooltip("gui.pattern_term.auto_fill_pattern.MULTIPLY_3.text")
+                        .addHoverTooltip(TextFormatting.GRAY, "gui.action.MULTIPLY_3.name"))
                 .widget(new ButtonWidget<>(43, 80, 18, 18, "+1", data ->
                         TJGuiUtils.changePatternAmount(multiPatternSlots, patternSlotGroup, m -> m + 1,
                                 () -> TJGuiUtils.writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                        .setTitleHoverTooltipText("gui.tooltips.appliedenergistics2.IncreaseByOne")
-                        .setHoverTooltipText("gui.tooltips.appliedenergistics2.IncreaseByOneDesc")
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        .addHoverTooltip("gui.tooltips.appliedenergistics2.IncreaseByOne")
+                        .addHoverTooltip(TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.IncreaseByOneDesc"))
                 .widget(new ButtonWidget<>(7, 98, 18, 18, "/2", data ->
                         TJGuiUtils.changePatternAmount(multiPatternSlots, patternSlotGroup, m -> m / 2,
                                 () -> TJGuiUtils.writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                        .setHoverTooltipText("gui.pattern_term.auto_fill_pattern.DIVIDE_2.text")
-                        .setTitleHoverTooltipText("gui.action.DIVIDE_2.name")
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        .addHoverTooltip("gui.pattern_term.auto_fill_pattern.DIVIDE_2.text")
+                        .addHoverTooltip(TextFormatting.GRAY, "gui.action.DIVIDE_2.name"))
                 .widget(new ButtonWidget<>(25, 98, 18, 18, "/3", data ->
                         TJGuiUtils.changePatternAmount(multiPatternSlots, patternSlotGroup, m -> m / 3,
                                 () -> TJGuiUtils.writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                        .setHoverTooltipText("gui.pattern_term.auto_fill_pattern.DIVIDE_3.text")
-                        .setTitleHoverTooltipText("gui.action.DIVIDE_3.name")
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        .addHoverTooltip("gui.pattern_term.auto_fill_pattern.DIVIDE_3.text")
+                        .addHoverTooltip(TextFormatting.GRAY, "gui.action.DIVIDE_3.name"))
                 .widget(new ButtonWidget<>(43, 98, 18, 18, "-1", data ->
                         TJGuiUtils.changePatternAmount(multiPatternSlots, patternSlotGroup, m -> m - 1,
                                 () -> TJGuiUtils.writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                        .setTitleHoverTooltipText("gui.tooltips.appliedenergistics2.DecreaseByOne")
-                        .setHoverTooltipText("gui.tooltips.appliedenergistics2.DecreaseByOneDesc")
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        .addHoverTooltip("gui.tooltips.appliedenergistics2.DecreaseByOne")
+                        .addHoverTooltip(TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.DecreaseByOneDesc"))
                 .widget(new ButtonWidget<>(61, 80, 36, 36, "X", data ->
                         TJGuiUtils.clearPatterns(multiPatternSlots, () -> TJGuiUtils.writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                        .setTitleHoverTooltipText("nae2.pattern_multiplier.unencode")
-                        .setHoverTooltipText("nae2.pattern_multiplier.unencode.desc")
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        .addHoverTooltip("nae2.pattern_multiplier.unencode")
+                        .addHoverTooltip(TextFormatting.GRAY, "nae2.pattern_multiplier.unencode.desc"))
                 .bindPlayerInventory(player.getHeldItemMainhand())
                 .bindOpenListener(() -> {
                     TJGuiUtils.readPatternMultiToolNBT(multiPatternSlots, invTag.getTagList("Items", 10));

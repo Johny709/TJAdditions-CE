@@ -25,7 +25,6 @@ import tj.mui.widgets.impl.*;
 import tj.textures.TJSimpleOverlayRenderer;
 import tj.util.EnderWorldData;
 
-import java.awt.*;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -109,7 +108,7 @@ public class EnderFluidCover extends AbstractEnderCover<FluidTank> {
                                 "cover.filter.blacklist.enabled"));
         panelWidgetGroup.addWidget(new ButtonWidget<>(57, 75, 18, 18, "", clickData -> panelWidgetGroup.closePanel())
                 .setTitleHoverTooltipText("tj.machine.universal.close_panel")
-                .setBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
+                .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
         tab.add(new TJTankWidget(this::getFluidTank, 7, 38, 18, 18)
                 .setBackgroundTexture(FLUID_SLOT)
                 .setContainerClicking(true, true));

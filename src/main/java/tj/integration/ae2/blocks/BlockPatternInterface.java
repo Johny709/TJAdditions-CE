@@ -30,6 +30,7 @@ import tj.integration.ae2.tile.TilePatternInterface;
 import tj.items.handlers.FilteredItemStackHandler;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
+import tj.mui.TJTextureArea;
 import tj.mui.uifactory.TileEntityHolder;
 import tj.mui.widgets.ButtonWidget;
 import tj.mui.widgets.TJModularUI;
@@ -182,9 +183,9 @@ public class BlockPatternInterface extends BlockInterface {
                         .setToggleTitleTooltipHoverText("gui.action.DIVIDE_3.name", "gui.action.DIVIDE_3.name")
                         .setActiveTexture(TJGuiTextures.AE2_DIVIDE3_BUTTON, TJGuiTextures.AE2_DIVIDE3_BUTTON))
                 .widget(new ButtonWidget<>(154, 0, 22, 22)
-                        .setItemDisplay(Api.INSTANCE.definitions().items().certusQuartzWrench().maybeStack(1).orElse(ItemStack.EMPTY))
-                        .setBackgroundTextures(TJGuiTextures.INTERFACE_SETTINGS_EDGE_RIGHT)
-                        .setTitleHoverTooltipText("gui.appliedenergistics2.Priority")
+                        .addBackgroundTextures(TJGuiTextures.INTERFACE_SETTINGS_EDGE_RIGHT,
+                                TJTextureArea.item(Api.INSTANCE.definitions().items().certusQuartzWrench().maybeStack(1).orElse(ItemStack.EMPTY)))
+                        .addHoverTooltip("gui.appliedenergistics2.Priority")
                         .setButtonResponder(s -> {
                             if (panelWidgetGroup.isPanelOpen()) {
                                 panelWidgetGroup.closePanel();

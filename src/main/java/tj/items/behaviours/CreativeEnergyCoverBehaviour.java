@@ -102,8 +102,8 @@ public class CreativeEnergyCoverBehaviour implements IItemBehaviour, ItemUIFacto
                                     .setBackgroundText("metaitem.creative_energy_cover.set.energy_rate")
                                     .setTooltipText("metaitem.creative_energy_cover.set.energy_rate")
                                     .setUpdateOnTyping(true));
-                            widgetGroup.addWidget(new ButtonWidget<>(7, 45, 18, 18, "-", minus -> setEnergyRate.accept(String.valueOf((double) energyRate.getValue() / 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                            widgetGroup.addWidget(new ButtonWidget<>(151, 45, 18, 18, "+", plus -> setEnergyRate.accept(String.valueOf((double) energyRate.getValue() * 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                            widgetGroup.addWidget(new ButtonWidget<>(7, 45, 18, 18, "-", minus -> setEnergyRate.accept(String.valueOf((double) energyRate.getValue() / 2), "")));
+                            widgetGroup.addWidget(new ButtonWidget<>(151, 45, 18, 18, "+", plus -> setEnergyRate.accept(String.valueOf((double) energyRate.getValue() * 2), "")));
                             widgetGroup.addWidget(new TJToggleButtonWidget(151, 63, 18, 18, TOGGLE_RESET_BUTTON, () -> false, reset -> setEnergyRate.accept(String.valueOf(Long.MAX_VALUE), ""))
                                     .setTitleHoverTooltipText("machine.universal.toggle.reset.disabled"));
                             widgetGroup.addWidget(new LabelWidget(32, 32, "metaitem.creative_energy_cover.simulate_voltage", false));
@@ -123,10 +123,10 @@ public class CreativeEnergyCoverBehaviour implements IItemBehaviour, ItemUIFacto
                                     .setBackgroundText("metaitem.creative_energy_cover.set.amps")
                                     .setTooltipText("metaitem.creative_energy_cover.set.amps")
                                     .setUpdateOnTyping(true));
-                            widgetGroup.addWidget(new ButtonWidget<>(7, 45, 18, 18, "-", minus -> setVoltage.accept(String.valueOf(voltage.getValue() / 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                            widgetGroup.addWidget(new ButtonWidget<>(151, 45, 18, 18, "+", plus -> setVoltage.accept(String.valueOf(voltage.getValue() * 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                            widgetGroup.addWidget(new ButtonWidget<>(7, 63, 18, 18, "-", minus -> setAmps.accept(String.valueOf(amps.getValue() / 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                            widgetGroup.addWidget(new ButtonWidget<>(151, 63, 18, 18, "+", plus -> setAmps.accept(String.valueOf(amps.getValue() * 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                            widgetGroup.addWidget(new ButtonWidget<>(7, 45, 18, 18, "-", minus -> setVoltage.accept(String.valueOf(voltage.getValue() / 2), "")));
+                            widgetGroup.addWidget(new ButtonWidget<>(151, 45, 18, 18, "+", plus -> setVoltage.accept(String.valueOf(voltage.getValue() * 2), "")));
+                            widgetGroup.addWidget(new ButtonWidget<>(7, 63, 18, 18, "-", minus -> setAmps.accept(String.valueOf(amps.getValue() / 2), "")));
+                            widgetGroup.addWidget(new ButtonWidget<>(151, 63, 18, 18, "+", plus -> setAmps.accept(String.valueOf(amps.getValue() * 2), "")));
                             widgetGroup.addWidget(new LabelWidget(32, 32, "metaitem.creative_energy_cover.simulate_voltage", true));
                             return false;
                         }).addPopup(widgetGroup -> false))

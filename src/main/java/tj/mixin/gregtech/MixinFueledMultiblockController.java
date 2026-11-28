@@ -54,7 +54,7 @@ public abstract class MixinFueledMultiblockController extends MixinMultiblockWit
             widgetGroup.add(new TJToggleButtonWidget(175, 151, 18, 18, ((TJFuelRecipeLogic) recipeLogic)::isVoidEnergy, ((TJFuelRecipeLogic) recipeLogic)::setVoidEnergy)
                     .setDynamicTooltipText(() -> ((TJFuelRecipeLogic) recipeLogic).isVoidEnergy() ? "machine.universal.toggle.energy_voiding.enabled" : "machine.universal.toggle.energy_voiding.disabled")
                     .setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
-                    .setBackgroundTextures(TJGuiTextures.ENERGY_VOID)
+                    .addBackgroundTextures(TJGuiTextures.ENERGY_VOID)
                     .useToggleTexture(true));
         }
     }

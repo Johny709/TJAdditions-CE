@@ -170,8 +170,8 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
                 } else compound.removeTag("itemSlot:" + index);
             }, itemType::remove).setBackgroundTextures(GuiTextures.SLOT)
                     .setPutItemsPredicate(item -> !itemType.containsKey(item)));
-            itemSelectionWidgetGroup.addSubWidget(i, clickButtonDivide.setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-            itemSelectionWidgetGroup.addSubWidget(i, clickButtonMultiply.setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+            itemSelectionWidgetGroup.addSubWidget(i, clickButtonDivide);
+            itemSelectionWidgetGroup.addSubWidget(i, clickButtonMultiply);
             itemSelectionWidgetGroup.addSubWidget(i, itemCountTextField);
             itemSelectionWidgetGroup.addSelectionBox(i, 18 * (i % 4), 18 * (i / 4), 18, 18);
         }
@@ -181,8 +181,8 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
                 .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
                 .setTooltipText("tj.machine.universal.item_amount")
                 .setUpdateOnTyping(true));
-        itemSupplyWidgetGroup.addWidget(new ButtonWidget<>(92, 113, 38, 18, "/2", data -> setItemSupplyThroughput.accept(String.valueOf((long) itemSupplyThroughput.getValue() / 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-        itemSupplyWidgetGroup.addWidget(new ButtonWidget<>(130, 113, 38, 18, "*2", data -> setItemSupplyThroughput.accept(String.valueOf((long) itemSupplyThroughput.getValue() * 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+        itemSupplyWidgetGroup.addWidget(new ButtonWidget<>(92, 113, 38, 18, "/2", data -> setItemSupplyThroughput.accept(String.valueOf((long) itemSupplyThroughput.getValue() / 2), "")));
+        itemSupplyWidgetGroup.addWidget(new ButtonWidget<>(130, 113, 38, 18, "*2", data -> setItemSupplyThroughput.accept(String.valueOf((long) itemSupplyThroughput.getValue() * 2), "")));
         final PopUpWidget<?> itemFilterPopup = new PopUpWidget<>()
                 .setClickToDefault(false)
                 .setIndexSupplier(() -> {
@@ -226,8 +226,8 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
                 } else compound.removeTag("fluidSlot:" + index);
             }, fluidType::remove).setBackgroundTexture(GuiTextures.FLUID_SLOT)
                     .setPutFluidsPredicate(fluid -> !fluidType.containsKey(fluid)));
-            fluidSelectionWidgetGroup.addSubWidget(i, clickButtonDivide1.setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-            fluidSelectionWidgetGroup.addSubWidget(i, clickButtonMultiply1.setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+            fluidSelectionWidgetGroup.addSubWidget(i, clickButtonDivide1);
+            fluidSelectionWidgetGroup.addSubWidget(i, clickButtonMultiply1);
             fluidSelectionWidgetGroup.addSubWidget(i, fluidCountTextField);
             fluidSelectionWidgetGroup.addSelectionBox(i, 18 * (i % 4), 18 * (i / 4), 18, 18);
         }
@@ -247,8 +247,8 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
                             .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
                             .setTooltipText("tj.machine.universal.fluid_amount")
                             .setUpdateOnTyping(true));
-                    widgetGroup.addWidget(new ButtonWidget<>(92, 133, 38, 18, "/2", data -> setFluidSupplyThroughput.accept(String.valueOf((long) fluidSupplyThroughput.getValue() / 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    widgetGroup.addWidget(new ButtonWidget<>(130, 133, 38, 18, "*2", data -> setFluidSupplyThroughput.accept(String.valueOf((long) fluidSupplyThroughput.getValue() * 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                    widgetGroup.addWidget(new ButtonWidget<>(92, 133, 38, 18, "/2", data -> setFluidSupplyThroughput.accept(String.valueOf((long) fluidSupplyThroughput.getValue() / 2), "")));
+                    widgetGroup.addWidget(new ButtonWidget<>(130, 133, 38, 18, "*2", data -> setFluidSupplyThroughput.accept(String.valueOf((long) fluidSupplyThroughput.getValue() * 2), "")));
                     return false;
                 }).addPopup(widgetGroup -> {
                     widgetGroup.addWidget(fluidWidgetGroup);
@@ -265,12 +265,12 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
                 .setTabListRenderer(() -> new VerticalTabListRenderer(TOP, LEFT))
                 .addTab(String.format("metaitem.fluid.regulator.%s.name", GAValues.VN[this.tier].toLowerCase()), TJMetaItems.ROBOT_ARMS[this.tier].getStackForm(), tab -> {
                     tab.add(new LabelWidget(7, 5, "cover.robotic_arm.title", GAValues.VN[this.tier]));
-                    tab.add(new ButtonWidget<>(7, 20, 23, 20, "-10", data -> this.setItemTransferRate(itemTransferRate, compound, itemTransferRate.getValue() - (data.isShiftClick ? 100 : 10))).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    tab.add(new ButtonWidget<>(146, 20, 23, 20, "+10", data -> this.setItemTransferRate(itemTransferRate, compound, itemTransferRate.getValue() + (data.isShiftClick ? 100 : 10))).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    tab.add(new ButtonWidget<>(30, 20, 20, 20, "-1", data -> this.setItemTransferRate(itemTransferRate, compound, itemTransferRate.getValue() - (data.isShiftClick ? 5 : 1))).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    tab.add(new ButtonWidget<>(126, 20, 20, 20, "+1", data -> this.setItemTransferRate(itemTransferRate, compound, itemTransferRate.getValue() + (data.isShiftClick ? 5 : 1))).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    tab.add(new ButtonWidget<>(50, 20, 38, 20,"/2", data -> this.setItemTransferRate(itemTransferRate, compound, itemTransferRate.getValue() / 2D)).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    tab.add(new ButtonWidget<>(88, 20, 38, 20, "*2", data -> this.setItemTransferRate(itemTransferRate, compound, itemTransferRate.getValue() * 2)).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                    tab.add(new ButtonWidget<>(7, 20, 23, 20, "-10", data -> this.setItemTransferRate(itemTransferRate, compound, itemTransferRate.getValue() - (data.isShiftClick ? 100 : 10))));
+                    tab.add(new ButtonWidget<>(146, 20, 23, 20, "+10", data -> this.setItemTransferRate(itemTransferRate, compound, itemTransferRate.getValue() + (data.isShiftClick ? 100 : 10))));
+                    tab.add(new ButtonWidget<>(30, 20, 20, 20, "-1", data -> this.setItemTransferRate(itemTransferRate, compound, itemTransferRate.getValue() - (data.isShiftClick ? 5 : 1))));
+                    tab.add(new ButtonWidget<>(126, 20, 20, 20, "+1", data -> this.setItemTransferRate(itemTransferRate, compound, itemTransferRate.getValue() + (data.isShiftClick ? 5 : 1))));
+                    tab.add(new ButtonWidget<>(50, 20, 38, 20,"/2", data -> this.setItemTransferRate(itemTransferRate, compound, itemTransferRate.getValue() / 2D)));
+                    tab.add(new ButtonWidget<>(88, 20, 38, 20, "*2", data -> this.setItemTransferRate(itemTransferRate, compound, itemTransferRate.getValue() * 2)));
                     tab.add(new NewTextFieldWidget<>(7, 40, 162, 18, true, () -> String.valueOf(itemTransferRate.getValue()), setItemTransferRate2)
                             .setTooltipText("tj.machine.universal.item_throughput").setTooltipFormat(() -> new String[]{String.valueOf(itemTransferRate.getValue())})
                             .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
@@ -300,8 +300,8 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
                             .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
                             .setTooltipText("machine.universal.ticks.operation")
                             .setUpdateOnTyping(true));
-                    tab.add(new ButtonWidget<>(92, 151, 38, 18, "/2", data -> setItemTicks.accept(String.valueOf((long) itemTicks.getValue() / 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    tab.add(new ButtonWidget<>(130, 151, 38, 18, "*2", data -> setItemTicks.accept(String.valueOf((long) itemTicks.getValue() * 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                    tab.add(new ButtonWidget<>(92, 151, 38, 18, "/2", data -> setItemTicks.accept(String.valueOf((long) itemTicks.getValue() / 2), "")));
+                    tab.add(new ButtonWidget<>(130, 151, 38, 18, "*2", data -> setItemTicks.accept(String.valueOf((long) itemTicks.getValue() * 2), "")));
                     tab.add(new ImageWidget(-28, 244, 26, 26, GuiTextures.BORDERED_BACKGROUND));
                     tab.add(new TJToggleButtonWidget(-24, 248, 18, 18, TJGuiTextures.TOGGLE_POWER_BUTTON, itemWorking::isValue, w -> {
                         itemWorking.setValue(w);
@@ -309,14 +309,14 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
                     }).setToggleTitleTooltipHoverText("machine.universal.toggle.run.mode.disabled", "machine.universal.toggle.run.mode.enabled"));
                 }).addTab(String.format("metaitem.electric.pump.%s.name", GAValues.VN[this.tier].toLowerCase()), TJMetaItems.FLUID_REGULATORS[this.tier].getStackForm(), tab -> {
                     tab.add(new LabelWidget(7, 5, "cover.fluid_regulator.title", GAValues.VN[this.tier]));
-                    tab.add(new ButtonWidget<>(7, 20, 37, 20, "-100", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() - (data.isShiftClick ? 500 : 100))).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    tab.add(new ButtonWidget<>(132, 20, 37, 20, "+100", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() + (data.isShiftClick ? 500 : 100))).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    tab.add(new ButtonWidget<>(44, 20, 24, 20, "-10", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() - (data.isShiftClick ? 50 : 10))).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    tab.add(new ButtonWidget<>(108, 20, 24, 20, "+10", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() + (data.isShiftClick ? 50 : 10))).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    tab.add(new ButtonWidget<>(68, 20, 20, 20, "-1", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() - (data.isShiftClick ? 5 : 1))).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    tab.add(new ButtonWidget<>(88, 20, 20, 20, "+1", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() + (data.isShiftClick ? 5 : 1))).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    tab.add(new ButtonWidget<>(7, 40, 81, 20, "/2", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() / 2D)).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    tab.add(new ButtonWidget<>(88, 40, 81, 20, "*2", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() * 2)).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                    tab.add(new ButtonWidget<>(7, 20, 37, 20, "-100", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() - (data.isShiftClick ? 500 : 100))));
+                    tab.add(new ButtonWidget<>(132, 20, 37, 20, "+100", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() + (data.isShiftClick ? 500 : 100))));
+                    tab.add(new ButtonWidget<>(44, 20, 24, 20, "-10", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() - (data.isShiftClick ? 50 : 10))));
+                    tab.add(new ButtonWidget<>(108, 20, 24, 20, "+10", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() + (data.isShiftClick ? 50 : 10))));
+                    tab.add(new ButtonWidget<>(68, 20, 20, 20, "-1", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() - (data.isShiftClick ? 5 : 1))));
+                    tab.add(new ButtonWidget<>(88, 20, 20, 20, "+1", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() + (data.isShiftClick ? 5 : 1))));
+                    tab.add(new ButtonWidget<>(7, 40, 81, 20, "/2", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() / 2D)));
+                    tab.add(new ButtonWidget<>(88, 40, 81, 20, "*2", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() * 2)));
                     tab.add(new NewTextFieldWidget<>(7, 60, 162, 18, true, () -> String.valueOf(fluidTransferRate.getValue()), setFluidTransferRate2)
                             .setTooltipText("tj.machine.universal.fluid_throughput").setTooltipFormat(() -> new String[]{String.valueOf(fluidTransferRate.getValue())})
                             .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
@@ -346,8 +346,8 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
                             .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
                             .setTooltipText("machine.universal.ticks.operation")
                             .setUpdateOnTyping(true));
-                    tab.add(new ButtonWidget<>(92, 169, 38, 18, "/2", data -> setFluidTicks.accept(String.valueOf((long) fluidTicks.getValue() / 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    tab.add(new ButtonWidget<>(130, 169, 38, 18, "*2", data -> setFluidTicks.accept(String.valueOf((long) fluidTicks.getValue() * 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                    tab.add(new ButtonWidget<>(92, 169, 38, 18, "/2", data -> setFluidTicks.accept(String.valueOf((long) fluidTicks.getValue() / 2), "")));
+                    tab.add(new ButtonWidget<>(130, 169, 38, 18, "*2", data -> setFluidTicks.accept(String.valueOf((long) fluidTicks.getValue() * 2), "")));
                     tab.add(new ImageWidget(-28, 244, 26, 26, GuiTextures.BORDERED_BACKGROUND));
                     tab.add(new TJToggleButtonWidget(-24, 248, 18, 18, TJGuiTextures.TOGGLE_POWER_BUTTON, fluidWorking::isValue, w -> {
                         fluidWorking.setValue(w);

@@ -1,13 +1,25 @@
 package tj.mui.widgets;
 
+import gregtech.api.gui.IRenderContext;
 import gregtech.api.gui.Widget;
+import gregtech.api.gui.resources.SizedTextureArea;
+import gregtech.api.gui.resources.TextureArea;
 import gregtech.api.util.Position;
 import gregtech.api.util.Size;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import tj.util.TextUtils;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 /**
  * Has handling for active and inactive states. {@link #isVisible()} and {@link #isActive()} aren't necessarily the same thing.
@@ -16,6 +28,9 @@ import java.util.function.BooleanSupplier;
  */
 public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
 
+    protected final List<TextureArea> foregroundTextures = new ArrayList<>();
+    protected final List<TextureArea> backgroundTextures = new ArrayList<>();
+    protected final List<String> tooltips = new ArrayList<>();
     protected BooleanSupplier activeSupplier;
     protected boolean isActive = true;
 
@@ -34,6 +49,79 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
     public R setActiveSupplier(BooleanSupplier activeSupplier) {
         this.activeSupplier = activeSupplier;
         return this.thisWidget();
+    }
+
+    public R addHoverTooltip(String lang) {
+        return this.addHoverTooltip(lang, new Object[0]);
+    }
+
+    public R addHoverTooltip(String lang, Object args) {
+        return this.addHoverTooltip(TextFormatting.WHITE, lang, args);
+    }
+
+    public R addHoverTooltip(TextFormatting textFormatting, String lang, Object... args) {
+        if (isClientSide())
+            lang = textFormatting.toString() + I18n.format(lang, args);
+        this.tooltips.add(lang);
+        return this.thisWidget();
+    }
+
+    public R setHoverTooltipBuilder(Consumer<TextUtils.TextBuilder> textBuilder) {
+        final TextUtils.TextBuilder builder = new TextUtils.TextBuilder();
+        textBuilder.accept(builder);
+        this.tooltips.addAll(builder.build());
+        return this.thisWidget();
+    }
+
+    /**
+     * Add textures to render in foreground. Last texture passed in will be rendered on top of all the others.
+     * @param foregroundTextures textures
+     */
+    public R addForegroundTextures(TextureArea... foregroundTextures) {
+        this.foregroundTextures.addAll(Arrays.asList(foregroundTextures));
+        return this.thisWidget();
+    }
+
+    /**
+     * Add textures to render in background. Last texture passed in will be rendered on top of all the others.
+     * @param backgroundTextures textures
+     */
+    public R addBackgroundTextures(TextureArea... backgroundTextures) {
+        this.backgroundTextures.addAll(Arrays.asList(backgroundTextures));
+        return this.thisWidget();
+    }
+
+    @SideOnly(Side.CLIENT)
+    protected void drawTooltips(int mouseX, int mouseY, List<String> tooltips) {
+        tooltips.addAll(this.tooltips);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void drawInForeground(int mouseX, int mouseY) {
+        final Size size = this.getSize();
+        final Position pos = this.getPosition();
+        for (TextureArea textureArea : this.foregroundTextures)
+            textureArea.draw(pos.x, pos.y, size.width, size.height);
+        if (this.isMouseOverElement(mouseX, mouseY)) {
+            final List<String> tooltips = new ArrayList<>();
+            this.drawTooltips(mouseX, mouseY, tooltips);
+            this.drawHoveringText(ItemStack.EMPTY, tooltips, 300, mouseX, mouseY);
+        }
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void drawInBackground(int mouseX, int mouseY, IRenderContext context) {
+        final Size size = this.getSize();
+        final Position pos = this.getPosition();
+        GlStateManager.color(1, 1, 1, 1);
+        for (TextureArea textureArea : this.backgroundTextures)
+            if (textureArea instanceof SizedTextureArea) {
+                ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(pos.x, pos.y, size.width, size.height,
+                        this.isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0,
+                        0.5);
+            } else textureArea.draw(pos.x, pos.y, size.width, size.height);
     }
 
     @Override

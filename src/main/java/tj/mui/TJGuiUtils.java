@@ -21,6 +21,7 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
@@ -188,39 +189,37 @@ public final class TJGuiUtils {
                     .widget(new ButtonWidget<>(-122, 180, 18, 18, "*2", data ->
                             changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m * 2,
                                     () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                            .setHoverTooltipText("gui.pattern_term.auto_fill_pattern.MULTIPLY_2.text")
-                            .setTitleHoverTooltipText("gui.action.MULTIPLY_2.name")
-                            .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                            .addHoverTooltip("gui.pattern_term.auto_fill_pattern.MULTIPLY_2.text")
+                            .addHoverTooltip(TextFormatting.GRAY, "gui.action.MULTIPLY_2.name"))
                     .widget(new ButtonWidget<>(-122, 198, 18, 18, "/2", data ->
-                            changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m / 2, () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                            .setHoverTooltipText("gui.pattern_term.auto_fill_pattern.DIVIDE_2.text")
-                            .setTitleHoverTooltipText("gui.action.DIVIDE_2.name")
-                            .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                            changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m / 2,
+                                    () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
+                            .addHoverTooltip("gui.pattern_term.auto_fill_pattern.DIVIDE_2.text")
+                            .addHoverTooltip(TextFormatting.GRAY, "gui.action.DIVIDE_2.name"))
                     .widget(new ButtonWidget<>(-104, 180, 18, 18, "*3", data ->
-                            changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m * 3, () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                            .setHoverTooltipText("gui.pattern_term.auto_fill_pattern.MULTIPLY_3.text")
-                            .setTitleHoverTooltipText("gui.action.MULTIPLY_3.name")
-                            .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                            changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m * 3,
+                                    () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
+                            .addHoverTooltip("gui.pattern_term.auto_fill_pattern.MULTIPLY_3.text")
+                            .addHoverTooltip(TextFormatting.GRAY, "gui.action.MULTIPLY_3.name"))
                     .widget(new ButtonWidget<>(-104, 198, 18, 18, "/3", data ->
-                            changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m / 3, () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                            .setHoverTooltipText("gui.pattern_term.auto_fill_pattern.DIVIDE_3.text")
-                            .setTitleHoverTooltipText("gui.action.DIVIDE_3.name")
-                            .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                            changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m / 3,
+                                    () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
+                            .addHoverTooltip("gui.pattern_term.auto_fill_pattern.DIVIDE_3.text")
+                            .addHoverTooltip(TextFormatting.GRAY, "gui.action.DIVIDE_3.name"))
                     .widget(new ButtonWidget<>(-86, 180, 18, 18, "+1", data ->
-                            changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m + 1, () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                            .setTitleHoverTooltipText("gui.tooltips.appliedenergistics2.IncreaseByOne")
-                            .setHoverTooltipText("gui.tooltips.appliedenergistics2.IncreaseByOneDesc")
-                            .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                            changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m + 1,
+                                    () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
+                            .addHoverTooltip("gui.tooltips.appliedenergistics2.IncreaseByOne")
+                            .addHoverTooltip(TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.IncreaseByOneDesc"))
                     .widget(new ButtonWidget<>(-86, 198, 18, 18, "-1", data ->
-                            changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m - 1, () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                            .setTitleHoverTooltipText("gui.tooltips.appliedenergistics2.DecreaseByOne")
-                            .setHoverTooltipText("gui.tooltips.appliedenergistics2.DecreaseByOneDesc")
-                            .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                            changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m - 1,
+                                    () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
+                            .addHoverTooltip("gui.tooltips.appliedenergistics2.DecreaseByOne")
+                            .addHoverTooltip(TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.DecreaseByOneDesc"))
                     .widget(new ButtonWidget<>(-68, 180, 36, 36, "X", data ->
                             clearPatterns(multiPatternSlots, () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                            .setTitleHoverTooltipText("nae2.pattern_multiplier.unencode")
-                            .setHoverTooltipText("nae2.pattern_multiplier.unencode.desc")
-                            .setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                            .addHoverTooltip("nae2.pattern_multiplier.unencode")
+                            .addHoverTooltip(TextFormatting.GRAY, "nae2.pattern_multiplier.unencode.desc"));
             if (isUpgraded) {
                 multiPatternSlots.setSize(72);
                 multiUpgradeSlots.setSize(7);
@@ -365,38 +364,28 @@ public final class TJGuiUtils {
                 .addSubWidget(new LabelWidget(7, 7, "gui.appliedenergistics2.Priority"))
                 .addSubWidget(priorityTextField)
                 .addSubWidget(new ButtonWidget<>(182, 4, 12, 12, "", clickData -> panelWidgetGroup.closePanel())
-                        .setTitleHoverTooltipText("tj.machine.universal.close_panel")
-                        .setBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID))
+                        .addHoverTooltip("tj.machine.universal.close_panel")
+                        .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID))
                 .addSubWidget(new ButtonWidget<>(7, 20, 31, 20, "+1", clickData ->
-                        config.setPriority(config.getPriority() + 1L))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        config.setPriority(config.getPriority() + 1L)))
                 .addSubWidget(new ButtonWidget<>(43, 20, 38, 20, "+10", clickData ->
-                        config.setPriority(config.getPriority() + 10L))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        config.setPriority(config.getPriority() + 10L)))
                 .addSubWidget(new ButtonWidget<>(86, 20, 45, 20, "+100", clickData ->
-                        config.setPriority(config.getPriority() + 100L))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        config.setPriority(config.getPriority() + 100L)))
                 .addSubWidget(new ButtonWidget<>(136, 20, 52, 20, "+1000", clickData ->
-                        config.setPriority(config.getPriority() + 1000L))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        config.setPriority(config.getPriority() + 1000L)))
                 .addSubWidget(new ButtonWidget<>(7, 46, 18, 18, "*2", clickData ->
-                        config.setPriority(config.getPriority() * 2L))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        config.setPriority(config.getPriority() * 2L)))
                 .addSubWidget(new ButtonWidget<>(7, 70, 31, 20, "-1", clickData ->
-                        config.setPriority(config.getPriority() - 1L))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        config.setPriority(config.getPriority() - 1L)))
                 .addSubWidget(new ButtonWidget<>(43, 70, 38, 20, "-10", clickData ->
-                        config.setPriority(config.getPriority() - 10L))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        config.setPriority(config.getPriority() - 10L)))
                 .addSubWidget(new ButtonWidget<>(86, 70, 45, 20, "-100", clickData ->
-                        config.setPriority(config.getPriority() - 100L))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        config.setPriority(config.getPriority() - 100L)))
                 .addSubWidget(new ButtonWidget<>(136, 70, 52, 20, "-1000", clickData ->
-                        config.setPriority(config.getPriority() - 1000L))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        config.setPriority(config.getPriority() - 1000L)))
                 .addSubWidget(new ButtonWidget<>(170, 46, 18, 18, "/2", clickData ->
-                        config.setPriority(config.getPriority() / 2))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                        config.setPriority(config.getPriority() / 2)));
     }
 
     public static PanelWidgetGroup createTickPanel(ITickSetter config) {
@@ -411,38 +400,28 @@ public final class TJGuiUtils {
                 .addSubWidget(new LabelWidget(7, 7, "machine.universal.ticks.operation"))
                 .addSubWidget(priorityTextField)
                 .addSubWidget(new ButtonWidget<>(182, 4, 12, 12, "", clickData -> panelWidgetGroup.closePanel())
-                        .setTitleHoverTooltipText("tj.machine.universal.close_panel")
-                        .setBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID))
+                        .addHoverTooltip("tj.machine.universal.close_panel")
+                        .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID))
                 .addSubWidget(new ButtonWidget<>(7, 20, 31, 20, "+1", clickData ->
-                        config.setTickTime(config.getTickTime() + 1L))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        config.setTickTime(config.getTickTime() + 1L)))
                 .addSubWidget(new ButtonWidget<>(43, 20, 38, 20, "+10", clickData ->
-                        config.setTickTime(config.getTickTime() + 10L))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        config.setTickTime(config.getTickTime() + 10L)))
                 .addSubWidget(new ButtonWidget<>(86, 20, 45, 20, "+100", clickData ->
-                        config.setTickTime(config.getTickTime() + 100L))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        config.setTickTime(config.getTickTime() + 100L)))
                 .addSubWidget(new ButtonWidget<>(136, 20, 52, 20, "+1000", clickData ->
-                        config.setTickTime(config.getTickTime() + 1000L))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        config.setTickTime(config.getTickTime() + 1000L)))
                 .addSubWidget(new ButtonWidget<>(7, 46, 18, 18, "*2", clickData ->
-                        config.setTickTime(config.getTickTime() * 2L))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        config.setTickTime(config.getTickTime() * 2L)))
                 .addSubWidget(new ButtonWidget<>(7, 70, 31, 20, "-1", clickData ->
-                        config.setTickTime(config.getTickTime() - 1L))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        config.setTickTime(config.getTickTime() - 1L)))
                 .addSubWidget(new ButtonWidget<>(43, 70, 38, 20, "-10", clickData ->
-                        config.setTickTime(config.getTickTime() - 10L))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        config.setTickTime(config.getTickTime() - 10L)))
                 .addSubWidget(new ButtonWidget<>(86, 70, 45, 20, "-100", clickData ->
-                        config.setTickTime(config.getTickTime() - 100L))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        config.setTickTime(config.getTickTime() - 100L)))
                 .addSubWidget(new ButtonWidget<>(136, 70, 52, 20, "-1000", clickData ->
-                        config.setTickTime(config.getTickTime() - 1000L))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                        config.setTickTime(config.getTickTime() - 1000L)))
                 .addSubWidget(new ButtonWidget<>(170, 46, 18, 18, "/2", clickData ->
-                        config.setTickTime(config.getTickTime() / 2))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                        config.setTickTime(config.getTickTime() / 2)));
     }
 
     public static PanelWidgetGroup createItemConfigPanel(IItemConfigSetter config, SelectionWidgetGroup selectionWidgetGroup) {
@@ -464,48 +443,38 @@ public final class TJGuiUtils {
                         0x404040))
                 .addSubWidget(itemCountTextField)
                 .addSubWidget(new ButtonWidget<>(182, 4, 12, 12, "", clickData -> panelWidgetGroup.closePanel())
-                        .setTitleHoverTooltipText("tj.machine.universal.close_panel")
-                        .setBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID))
+                        .addHoverTooltip("tj.machine.universal.close_panel")
+                        .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID))
                 .addSubWidget(new ButtonWidget<>(7, 20, 31, 20, "+1", clickData ->
                         config.setItemCount(config.getItemCount(selectionWidgetGroup.getIndex()) + 1,
-                                selectionWidgetGroup.getIndex()))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                                selectionWidgetGroup.getIndex())))
                 .addSubWidget(new ButtonWidget<>(43, 20, 38, 20, "+10", clickData ->
                         config.setItemCount(config.getItemCount(selectionWidgetGroup.getIndex()) + 10,
-                                selectionWidgetGroup.getIndex()))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                                selectionWidgetGroup.getIndex())))
                 .addSubWidget(new ButtonWidget<>(86, 20, 45, 20, "+100", clickData ->
                         config.setItemCount(config.getItemCount(selectionWidgetGroup.getIndex()) + 100,
-                                selectionWidgetGroup.getIndex()))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                                selectionWidgetGroup.getIndex())))
                 .addSubWidget(new ButtonWidget<>(136, 20, 52, 20, "+1000", clickData ->
                         config.setItemCount(config.getItemCount(selectionWidgetGroup.getIndex()) + 1000,
-                                selectionWidgetGroup.getIndex()))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                                selectionWidgetGroup.getIndex())))
                 .addSubWidget(new ButtonWidget<>(7, 46, 18, 18, "*2", clickData ->
                         config.setItemCount(config.getItemCount(selectionWidgetGroup.getIndex()) * 2L,
-                                selectionWidgetGroup.getIndex()))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                                selectionWidgetGroup.getIndex())))
                 .addSubWidget(new ButtonWidget<>(7, 70, 31, 20, "-1", clickData ->
                         config.setItemCount(config.getItemCount(selectionWidgetGroup.getIndex()) - 1,
-                                selectionWidgetGroup.getIndex()))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                                selectionWidgetGroup.getIndex())))
                 .addSubWidget(new ButtonWidget<>(43, 70, 38, 20, "-10", clickData ->
                         config.setItemCount(config.getItemCount(selectionWidgetGroup.getIndex()) - 10,
-                                selectionWidgetGroup.getIndex()))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                                selectionWidgetGroup.getIndex())))
                 .addSubWidget(new ButtonWidget<>(86, 70, 45, 20, "-100", clickData ->
                         config.setItemCount(config.getItemCount(selectionWidgetGroup.getIndex()) - 100,
-                                selectionWidgetGroup.getIndex()))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                                selectionWidgetGroup.getIndex())))
                 .addSubWidget(new ButtonWidget<>(136, 70, 52, 20, "-1000", clickData ->
                         config.setItemCount(config.getItemCount(selectionWidgetGroup.getIndex()) - 1000,
-                                selectionWidgetGroup.getIndex()))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                                selectionWidgetGroup.getIndex())))
                 .addSubWidget(new ButtonWidget<>(170, 46, 18, 18, "/2", clickData ->
                         config.setItemCount(config.getItemCount(selectionWidgetGroup.getIndex()) / 2,
-                                selectionWidgetGroup.getIndex()))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                                selectionWidgetGroup.getIndex())));
     }
 
     public static PanelWidgetGroup createFluidConfigPanel(IFluidConfigSetter config, SelectionWidgetGroup selectionWidgetGroup) {
@@ -527,48 +496,38 @@ public final class TJGuiUtils {
                         0x404040))
                 .addSubWidget(itemCountTextField)
                 .addSubWidget(new ButtonWidget<>(182, 4, 12, 12, "", clickData -> panelWidgetGroup.closePanel())
-                        .setTitleHoverTooltipText("tj.machine.universal.close_panel")
-                        .setBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID))
+                        .addHoverTooltip("tj.machine.universal.close_panel")
+                        .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID))
                 .addSubWidget(new ButtonWidget<>(7, 20, 31, 20, "+1", clickData ->
                         config.setFluidCount(config.getFluidCount(selectionWidgetGroup.getIndex()) + 1,
-                                selectionWidgetGroup.getIndex()))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                                selectionWidgetGroup.getIndex())))
                 .addSubWidget(new ButtonWidget<>(43, 20, 38, 20, "+10", clickData ->
                         config.setFluidCount(config.getFluidCount(selectionWidgetGroup.getIndex()) + 10,
-                                selectionWidgetGroup.getIndex()))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                                selectionWidgetGroup.getIndex())))
                 .addSubWidget(new ButtonWidget<>(86, 20, 45, 20, "+100", clickData ->
                         config.setFluidCount(config.getFluidCount(selectionWidgetGroup.getIndex()) + 100,
-                                selectionWidgetGroup.getIndex()))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                                selectionWidgetGroup.getIndex())))
                 .addSubWidget(new ButtonWidget<>(136, 20, 52, 20, "+1000", clickData ->
                         config.setFluidCount(config.getFluidCount(selectionWidgetGroup.getIndex()) + 1000,
-                                selectionWidgetGroup.getIndex()))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                                selectionWidgetGroup.getIndex())))
                 .addSubWidget(new ButtonWidget<>(7, 46, 18, 18, "*2", clickData ->
                         config.setFluidCount(config.getFluidCount(selectionWidgetGroup.getIndex()) * 2L,
-                                selectionWidgetGroup.getIndex()))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                                selectionWidgetGroup.getIndex())))
                 .addSubWidget(new ButtonWidget<>(7, 70, 31, 20, "-1", clickData ->
                         config.setFluidCount(config.getFluidCount(selectionWidgetGroup.getIndex()) - 1,
-                                selectionWidgetGroup.getIndex()))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                                selectionWidgetGroup.getIndex())))
                 .addSubWidget(new ButtonWidget<>(43, 70, 38, 20, "-10", clickData ->
                         config.setFluidCount(config.getFluidCount(selectionWidgetGroup.getIndex()) - 10,
-                                selectionWidgetGroup.getIndex()))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                                selectionWidgetGroup.getIndex())))
                 .addSubWidget(new ButtonWidget<>(86, 70, 45, 20, "-100", clickData ->
                         config.setFluidCount(config.getFluidCount(selectionWidgetGroup.getIndex()) - 100,
-                                selectionWidgetGroup.getIndex()))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                                selectionWidgetGroup.getIndex())))
                 .addSubWidget(new ButtonWidget<>(136, 70, 52, 20, "-1000", clickData ->
                         config.setFluidCount(config.getFluidCount(selectionWidgetGroup.getIndex()) - 1000,
-                                selectionWidgetGroup.getIndex()))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON))
+                                selectionWidgetGroup.getIndex())))
                 .addSubWidget(new ButtonWidget<>(170, 46, 18, 18, "/2", clickData ->
                         config.setFluidCount(config.getFluidCount(selectionWidgetGroup.getIndex()) / 2,
-                                selectionWidgetGroup.getIndex()))
-                        .setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                                selectionWidgetGroup.getIndex())));
     }
 
     public static PanelWidgetGroup createFailPanel(EntityPlayer player) {

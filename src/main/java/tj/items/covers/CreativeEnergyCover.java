@@ -106,9 +106,9 @@ public class CreativeEnergyCover extends CoverBehavior implements ITickable, Cov
                                     .setTooltipText("metaitem.creative_energy_cover.set.energy_rate")
                                     .setUpdateOnTyping(true));
                             widgetGroup.addWidget(new ButtonWidget<>(7, 27, 18, 18, "-", minus ->
-                                    this.setEnergyRate(String.valueOf((double) this.energyRate / 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                                    this.setEnergyRate(String.valueOf((double) this.energyRate / 2), "")));
                             widgetGroup.addWidget(new ButtonWidget<>(151, 27, 18, 18, "+", plus ->
-                                    this.setEnergyRate(String.valueOf((double) this.energyRate * 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                                    this.setEnergyRate(String.valueOf((double) this.energyRate * 2), "")));
                             widgetGroup.addWidget(new LabelWidget(32, 14, "metaitem.creative_energy_cover.simulate_voltage", false));
                             return false;
                         }).addPopup(widgetGroup -> false))
@@ -129,13 +129,13 @@ public class CreativeEnergyCover extends CoverBehavior implements ITickable, Cov
                                     .setTooltipText("metaitem.creative_energy_cover.set.amps")
                                     .setUpdateOnTyping(true));
                             widgetGroup.addWidget(new ButtonWidget<>(7, 27, 18, 18, "-", minus ->
-                                    this.setVoltage(String.valueOf(this.voltage / 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                                    this.setVoltage(String.valueOf(this.voltage / 2), "")));
                             widgetGroup.addWidget(new ButtonWidget<>(151, 27, 18, 18, "+", plus ->
-                                    this.setVoltage(String.valueOf(this.voltage * 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                                    this.setVoltage(String.valueOf(this.voltage * 2), "")));
                             widgetGroup.addWidget(new ButtonWidget<>(7, 45, 18, 18, "-", minus ->
-                                    this.setAmps(String.valueOf(this.amps / 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                                    this.setAmps(String.valueOf(this.amps / 2), "")));
                             widgetGroup.addWidget(new ButtonWidget<>(151, 45, 18, 18, "+", plus ->
-                                    this.setAmps(String.valueOf(this.amps * 2), "")).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                                    this.setAmps(String.valueOf(this.amps * 2), "")));
                             widgetGroup.addWidget(new LabelWidget(32, 14, "metaitem.creative_energy_cover.simulate_voltage", true));
                             return false;
                         }).addPopup(widgetGroup -> false))

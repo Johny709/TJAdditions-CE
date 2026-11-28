@@ -137,7 +137,7 @@ public class MetaTileEntityFilteredBus extends GAMetaTileEntityMultiblockPart im
                     widgetGroup.addWidget(this.getTier() > 9 ? slotScrollGroup : slotGroup);
                     return false;
                 }).addPopup(new TJToggleButtonWidget(172, 113 + Math.min(144, 18 * (this.getTier() - 1)), 18, 18)
-                        .setBackgroundTextures(TJGuiTextures.ITEM_FILTER)
+                        .addBackgroundTextures(TJGuiTextures.ITEM_FILTER)
                         .setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
                         .useToggleTexture(true), widgetGroup -> {
                     final WidgetGroup slotGroup = new WidgetGroup(new Position(0, 7));

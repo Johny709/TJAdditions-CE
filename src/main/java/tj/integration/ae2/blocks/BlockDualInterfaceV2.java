@@ -29,6 +29,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.IItemHandler;
 import tj.blocks.block.TJBlocks;
+import tj.mui.TJTextureArea;
 import tj.mui.widgets.TJModularUI;
 import tj.mui.widgets.WidgetTabBuilder;
 import tj.integration.ae2.ISuperDualInterface;
@@ -129,9 +130,9 @@ public class BlockDualInterfaceV2 extends BlockInterface {
                         .setCanSlide(false))
                 .widget(tabBuilder.build())
                 .widget(new ButtonWidget<>(154, 0, 22, 22)
-                        .setItemDisplay(Api.INSTANCE.definitions().items().certusQuartzWrench().maybeStack(1).orElse(ItemStack.EMPTY))
-                        .setBackgroundTextures(TJGuiTextures.INTERFACE_SETTINGS_EDGE_RIGHT)
-                        .setTitleHoverTooltipText("gui.appliedenergistics2.Priority")
+                        .addBackgroundTextures(TJGuiTextures.INTERFACE_SETTINGS_EDGE_RIGHT,
+                                TJTextureArea.item(Api.INSTANCE.definitions().items().certusQuartzWrench().maybeStack(1).orElse(ItemStack.EMPTY)))
+                        .addHoverTooltip("gui.appliedenergistics2.Priority")
                         .setButtonResponder(s -> {
                             if (panelWidgetGroup.isPanelOpen()) {
                                 panelWidgetGroup.closePanel();

@@ -4,7 +4,6 @@ import gregicadditions.GAValues;
 import gregtech.api.cover.ICoverable;
 import gregtech.api.gui.GuiTextures;
 import gregtech.api.gui.Widget;
-import gregtech.api.gui.widgets.*;
 import gregtech.api.util.function.BooleanConsumer;
 import gregtech.common.items.MetaItems;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
@@ -26,7 +25,6 @@ import tj.textures.TJSimpleOverlayRenderer;
 import tj.util.EnderWorldData;
 import tj.util.map.Strategies;
 
-import java.awt.*;
 import java.util.List;
 
 import static gregtech.api.gui.GuiTextures.*;
@@ -70,7 +68,7 @@ public class EnderItemCover extends AbstractEnderCover<LargeItemStackHandler> {
                                 "cover.filter.blacklist.enabled"));
         panelWidgetGroup.addWidget(new ButtonWidget<>(57, 75, 18, 18, "", clickData -> panelWidgetGroup.closePanel())
                 .setTitleHoverTooltipText("tj.machine.universal.close_panel")
-                .setBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
+                .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
         tab.add(new TJSlotWidget<>(() -> this.handler, 0, 7, 38)
                 .setActiveBackgroundTexture(SLOT));
         for (int i = 0; i < this.itemFilter.getSlots(); i++) {

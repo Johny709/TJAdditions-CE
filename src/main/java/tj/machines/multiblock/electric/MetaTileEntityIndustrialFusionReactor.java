@@ -291,7 +291,7 @@ public class MetaTileEntityIndustrialFusionReactor extends TJRecipeMapMultiblock
         widgetGroup.add(new TJCycleButtonWidget<>(175, 151, 18, 18, BatchMode.class, () -> this.batchMode, this::setBatchMode)
                 .setCycleTextures(BUTTON_BATCH_ONE, BUTTON_BATCH_FOUR, BUTTON_BATCH_SIXTEEN, BUTTON_BATCH_SIXTY_FOUR, BUTTON_BATCH_TWO_HUNDRED_FIFTY_SIX)
                 .setHoverTooltipText("machine.universal.batch.amount")
-                .setBackgroundTextures(EMPTY_BUTTON)
+                .addBackgroundTextures(EMPTY_BUTTON)
                 .setTooltipFormat(this::getTooltipFormat));
     }
 

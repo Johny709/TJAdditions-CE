@@ -205,11 +205,11 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
                 .setButtonResponder(uuid -> this.getEnderProfile().onClear(uuid, this))
                 .setHoverTooltipText("machine.universal.toggle.clear")
                 .setButtonId(player.getUniqueID().toString())
-                .setBackgroundTextures(BUTTON_CLEAR_GRID)
+                .addBackgroundTextures(BUTTON_CLEAR_GRID)
                 .setToggleTexture(TOGGLE_BUTTON_BACK)
                 .useToggleTexture(true));
         tab.add(new TJCycleButtonWidget<>(30, 161, 116, 18, CoverPump.PumpMode.class, () -> this.pumpMode, this::setPumpMode)
-                .setBackgroundTextures(VANILLA_BUTTON));
+                .addBackgroundTextures(VANILLA_BUTTON));
         tab.add(new TJToggleButtonWidget(7, 161, 18, 18, TOGGLE_POWER_BUTTON, this::isWorkingEnabled, this::setWorkingEnabled)
                 .setToggleTitleTooltipHoverText("machine.universal.toggle.run.mode.disabled",
                         "machine.universal.toggle.run.mode.enabled"));
@@ -371,7 +371,7 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
             }
         }).setTitleHoverTooltipText("metaitem.ender_cover.allowed_players_list")
                 .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .setBackgroundTextures(LIST_OVERLAY)
+                .addBackgroundTextures(LIST_OVERLAY)
                 .useToggleTexture(true));
         tab.add(new TJToggleButtonWidget(151, 142, 18, 18, frequencySearchPanel::isPanelOpen, (BooleanConsumer) value -> {
             if (!value && frequencySearchPanel.isPanelOpen()) {
@@ -450,7 +450,7 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
         allowedPlayersPanel.addWidget(new TJImageWidget(3, 25, 176, 80, MULTIBLOCK_DISPLAY_BASE));
         allowedPlayersPanel.addWidget(new ButtonWidget<>(166, 4, 12, 12, "", clickData -> allowedPlayersPanel.closePanel())
                 .setTitleHoverTooltipText("tj.machine.universal.close_panel")
-                .setBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
+                .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
         allowedPlayersPanel.addWidget(new ScrollingWidgetGroup<>(3, 25, 178, 80)
                 .addSubWidget(new TJAdvancedTextWidget(2, 3, this.addPlayerDisplayText(searchResults, patternFlags, search),
                         0xFFFFFF).setMaxWidthLimit(1000)
@@ -499,7 +499,7 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
         playerPermissionPanel.addWidget(new ButtonWidget<>(166, 4, 12, 12, "", clickData ->
                 playerPermissionPanel.closePanel())
                 .setTitleHoverTooltipText("tj.machine.universal.close_panel")
-                .setBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
+                .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
         playerPermissionPanel.addWidget(new TJToggleButtonWidget(3, 25, 88, 18,
                 () -> this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.CAN_SEE_ENTRIES) != 0,
                 (toggle, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.CAN_SEE_ENTRIES, toggle ? 1 : 0))
@@ -556,7 +556,7 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
                 textList.add(new TextComponentTranslation("string.regex.flag", this.getFlags(patternFlags[i]))), 0x404040));
         widgetGroup.addWidget(new ButtonWidget<>(44, 4, 12, 12, "", clickData -> widgetGroup.closePanel())
                 .setTitleHoverTooltipText("tj.machine.universal.close_panel")
-                .setBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
+                .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
         widgetGroup.addWidget(new TJToggleButtonWidget(3, 20, 18, 18)
                 .setToggleButtonResponder((pressed, s) -> patternFlags[i][0] = pressed ? Pattern.UNIX_LINES : 0)
                 .setDisplayText("string.regex.pattern.unix_lines.flag")

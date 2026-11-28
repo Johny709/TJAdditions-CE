@@ -156,14 +156,14 @@ public class ItemWirelessSuperFluidInterfaceTerminal extends ToolWirelessTermina
                         ghostFluidListWidget.setFluidAt(ghostFluidListWidget.getSelectedIndex(), newStack);
                     }).setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
                             .setUpdateOnTyping(true));
-                    widgetGroup.addWidget(new ButtonWidget<>(-159, 127, 25, 20, "+1", data -> superFluidInterfaceTerminal.setFluidStackSize(ghostFluidListWidget, amount -> amount + 1)).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    widgetGroup.addWidget(new ButtonWidget<>(-129, 127, 30, 20, "+10", data -> superFluidInterfaceTerminal.setFluidStackSize(ghostFluidListWidget, amount -> amount + 10)).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    widgetGroup.addWidget(new ButtonWidget<>(-94, 127, 35, 20, "+100", data -> superFluidInterfaceTerminal.setFluidStackSize(ghostFluidListWidget, amount -> amount + 100)).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    widgetGroup.addWidget(new ButtonWidget<>(-54, 127, 40, 20, "+1000", data -> superFluidInterfaceTerminal.setFluidStackSize(ghostFluidListWidget, amount -> amount + 1000)).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    widgetGroup.addWidget(new ButtonWidget<>(-159, 177, 25, 20, "-1", data -> superFluidInterfaceTerminal.setFluidStackSize(ghostFluidListWidget, amount -> amount - 1)).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    widgetGroup.addWidget(new ButtonWidget<>(-129, 177, 30, 20, "-10", data -> superFluidInterfaceTerminal.setFluidStackSize(ghostFluidListWidget, amount -> amount - 10)).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    widgetGroup.addWidget(new ButtonWidget<>(-94, 177, 35, 20, "-100", data -> superFluidInterfaceTerminal.setFluidStackSize(ghostFluidListWidget, amount -> amount - 100)).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-                    widgetGroup.addWidget(new ButtonWidget<>(-54, 177, 40, 20, "-1000", data -> superFluidInterfaceTerminal.setFluidStackSize(ghostFluidListWidget, amount -> amount - 1000)).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+                    widgetGroup.addWidget(new ButtonWidget<>(-159, 127, 25, 20, "+1", data -> superFluidInterfaceTerminal.setFluidStackSize(ghostFluidListWidget, amount -> amount + 1)));
+                    widgetGroup.addWidget(new ButtonWidget<>(-129, 127, 30, 20, "+10", data -> superFluidInterfaceTerminal.setFluidStackSize(ghostFluidListWidget, amount -> amount + 10)));
+                    widgetGroup.addWidget(new ButtonWidget<>(-94, 127, 35, 20, "+100", data -> superFluidInterfaceTerminal.setFluidStackSize(ghostFluidListWidget, amount -> amount + 100)));
+                    widgetGroup.addWidget(new ButtonWidget<>(-54, 127, 40, 20, "+1000", data -> superFluidInterfaceTerminal.setFluidStackSize(ghostFluidListWidget, amount -> amount + 1000)));
+                    widgetGroup.addWidget(new ButtonWidget<>(-159, 177, 25, 20, "-1", data -> superFluidInterfaceTerminal.setFluidStackSize(ghostFluidListWidget, amount -> amount - 1)));
+                    widgetGroup.addWidget(new ButtonWidget<>(-129, 177, 30, 20, "-10", data -> superFluidInterfaceTerminal.setFluidStackSize(ghostFluidListWidget, amount -> amount - 10)));
+                    widgetGroup.addWidget(new ButtonWidget<>(-94, 177, 35, 20, "-100", data -> superFluidInterfaceTerminal.setFluidStackSize(ghostFluidListWidget, amount -> amount - 100)));
+                    widgetGroup.addWidget(new ButtonWidget<>(-54, 177, 40, 20, "-1000", data -> superFluidInterfaceTerminal.setFluidStackSize(ghostFluidListWidget, amount -> amount - 1000)));
                     return false;
                 }));
     }

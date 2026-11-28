@@ -24,8 +24,8 @@ public class ItemTextureArea extends TextureArea {
     @SideOnly(Side.CLIENT)
     public void drawSubArea(double x, double y, int width, int height, double drawnU, double drawnV, double drawnWidth, double drawnHeight) {
         if (this.itemStack != null) {
-            final int offsetX = width / 2 + 10;
-            final int offsetY = height / 2 + 10;
+            final int offsetX = width / 2 - 9 + 1;
+            final int offsetY = height / 2 - 9 + 1;
             final Minecraft mc = Minecraft.getMinecraft();
             final RenderItem itemRender = mc.getRenderItem();
             RenderHelper.enableGUIStandardItemLighting();

@@ -28,7 +28,6 @@ import tj.util.EnderWorldData;
 import tj.util.TextUtils;
 import tj.util.map.Strategies;
 
-import java.awt.*;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -63,7 +62,7 @@ public class MetaTileEntityEnderItemBus extends AbstractEnderHatch<IItemHandlerM
                                 "cover.filter.blacklist.enabled"));
         panelWidgetGroup.addWidget(new ButtonWidget<>(57, 75, 18, 18, "", clickData -> panelWidgetGroup.closePanel())
                 .setTitleHoverTooltipText("tj.machine.universal.close_panel")
-                .setBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
+                .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
         tab.add(new TJSlotWidget<>(() -> this.handler, 0, 7, 38)
                 .setActiveBackgroundTexture(SLOT));
         for (int i = 0; i < this.itemFilter.getSlots(); i++) {

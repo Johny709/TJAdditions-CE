@@ -143,7 +143,7 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
     protected void mainDisplayTab(List<Widget> widgetGroup) {
         super.mainDisplayTab(widgetGroup);
         widgetGroup.add(new TJCycleButtonWidget<>(7, 114, 188, 18, CoverPump.PumpMode.class, () -> this.pumpMode, this::setPumpMode)
-                .setBackgroundTextures(VANILLA_BUTTON));
+                .addBackgroundTextures(VANILLA_BUTTON));
     }
 
     @Override
@@ -237,7 +237,7 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
                 .setButtonResponder(uuid -> this.getEnderProfile().onClear(uuid, this))
                 .setHoverTooltipText("machine.universal.toggle.clear")
                 .setButtonId(player.getUniqueID().toString())
-                .setBackgroundTextures(BUTTON_CLEAR_GRID)
+                .addBackgroundTextures(BUTTON_CLEAR_GRID)
                 .setToggleTexture(TOGGLE_BUTTON_BACK)
                 .useToggleTexture(true));
         tab.add(new TJToggleButtonWidget(175, this.getOffsetY(86), 18, 18, channelSearchPanel::isPanelOpen,
@@ -398,7 +398,7 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
             }
         }).setTitleHoverTooltipText("metaitem.ender_cover.allowed_players_list")
                 .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .setBackgroundTextures(LIST_OVERLAY)
+                .addBackgroundTextures(LIST_OVERLAY)
                 .useToggleTexture(true));
         tab.add(new TJToggleButtonWidget(175, this.getOffsetY(86), 18, 18, frequencySearchPanel::isPanelOpen,
                 (BooleanConsumer) value -> {
@@ -478,7 +478,7 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
         allowedPlayersPanel.addWidget(new TJImageWidget(3, 25, 176, 80, MULTIBLOCK_DISPLAY_BASE));
         allowedPlayersPanel.addWidget(new ButtonWidget<>(166, 4, 12, 12, "", clickData -> allowedPlayersPanel.closePanel())
                 .setTitleHoverTooltipText("tj.machine.universal.close_panel")
-                .setBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
+                .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
         allowedPlayersPanel.addWidget(new ScrollingWidgetGroup<>(3, 25, 178, 80)
                 .addSubWidget(new TJAdvancedTextWidget(2, 3, this.addPlayerDisplayText(searchResults, patternFlags, search),
                         0xFFFFFF).setMaxWidthLimit(1000)
@@ -527,7 +527,7 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
         playerPermissionPanel.addWidget(new ButtonWidget<>(166, 4, 12, 12, "", clickData ->
                 playerPermissionPanel.closePanel())
                 .setTitleHoverTooltipText("tj.machine.universal.close_panel")
-                .setBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
+                .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
         playerPermissionPanel.addWidget(new TJToggleButtonWidget(3, 25, 88, 18,
                 () -> this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.CAN_SEE_ENTRIES) != 0,
                 (toggle, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.CAN_SEE_ENTRIES, toggle ? 1 : 0))
@@ -584,7 +584,7 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
                 textList.add(new TextComponentTranslation("string.regex.flag", this.getFlags(patternFlags[i]))), 0x404040));
         widgetGroup.addWidget(new ButtonWidget<>(44, 4, 12, 12, "", clickData -> widgetGroup.closePanel())
                 .setTitleHoverTooltipText("tj.machine.universal.close_panel")
-                .setBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
+                .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
         widgetGroup.addWidget(new TJToggleButtonWidget(3, 20, 18, 18)
                 .setToggleButtonResponder((pressed, s) -> patternFlags[i][0] = pressed ? Pattern.UNIX_LINES : 0)
                 .setDisplayText("string.regex.pattern.unix_lines.flag")

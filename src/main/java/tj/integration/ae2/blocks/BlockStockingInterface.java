@@ -25,6 +25,7 @@ import tj.integration.ae2.helpers.DualitySuperInterface;
 import tj.integration.ae2.tile.TileStockingInterface;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
+import tj.mui.TJTextureArea;
 import tj.mui.uifactory.TileEntityHolder;
 import tj.mui.widgets.ButtonWidget;
 import tj.mui.widgets.TJModularUI;
@@ -111,18 +112,17 @@ public class BlockStockingInterface extends BlockInterface {
                         .setInvertTexture(true))
                 .widget(selectionWidgetGroup)
                 .widget(new ButtonWidget<>(154, 0, 22, 22)
-                        .setItemDisplay(Api.INSTANCE.definitions().items().certusQuartzWrench().maybeStack(1).orElse(ItemStack.EMPTY))
-                        .setBackgroundTextures(TJGuiTextures.INTERFACE_SETTINGS_EDGE_RIGHT)
-                        .setTitleHoverTooltipText("gui.appliedenergistics2.Priority")
+                        .addBackgroundTextures(TJGuiTextures.INTERFACE_SETTINGS_EDGE_RIGHT,
+                                TJTextureArea.item(Api.INSTANCE.definitions().items().certusQuartzWrench().maybeStack(1).orElse(ItemStack.EMPTY)))
+                        .addHoverTooltip("gui.appliedenergistics2.Priority")
                         .setButtonResponder(s -> {
                             if (panelWidgetGroup.isPanelOpen()) {
                                 panelWidgetGroup.closePanel();
                             } else panelWidgetGroup.openPanel();
                         }))
                 .widget(new ButtonWidget<>(132, 0, 22, 22)
-                        .setBackgroundTextures(TJGuiTextures.INTERFACE_SETTINGS_LEFT)
-                        .setHoverTooltipText("machine.universal.ticks.operation")
-                        .setItemDisplay(new ItemStack(Items.CLOCK))
+                        .addBackgroundTextures(TJGuiTextures.INTERFACE_SETTINGS_LEFT, TJTextureArea.item(Items.CLOCK))
+                        .addHoverTooltip("machine.universal.ticks.operation")
                         .setButtonResponder(s -> {
                             if (panelWidgetGroup1.isPanelOpen()) {
                                 panelWidgetGroup1.closePanel();

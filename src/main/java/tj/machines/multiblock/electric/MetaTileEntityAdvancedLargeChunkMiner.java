@@ -192,7 +192,7 @@ public class MetaTileEntityAdvancedLargeChunkMiner extends TJMultiblockControlle
                         }
                         return false;
                     }).addPopup(40, 40, 0, 0, new TJToggleButtonWidget(175, this.getOffsetY(134), 18, 18)
-                            .setBackgroundTextures(TJGuiTextures.ORE_DICTIONARY_FILTER)
+                            .addBackgroundTextures(TJGuiTextures.ORE_DICTIONARY_FILTER)
                             .setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
                             .useToggleTexture(true), widgetGroup -> {
                         PanelWidgetGroup panelWidgetGroup = new PanelWidgetGroup(0, -3, 135, 45, GuiTextures.BORDERED_BACKGROUND)

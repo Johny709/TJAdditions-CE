@@ -26,6 +26,7 @@ import tj.integration.ae2.helpers.IDualitySuperFluidInterface;
 import tj.integration.ae2.tile.TileSuperFluidInterface;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
+import tj.mui.TJTextureArea;
 import tj.mui.uifactory.TileEntityHolder;
 import tj.mui.widgets.ButtonWidget;
 import tj.mui.widgets.TJModularUI;
@@ -103,9 +104,9 @@ public class BlockSuperFluidInterface extends BlockFluidInterface {
                 .widget(new LabelWidget(7, 23, "gui.appliedenergistics2.Config"))
                 .widget(new LabelWidget(7, 198, "container.inventory"))
                 .widget(new ButtonWidget<>(154, 0, 22, 22)
-                        .setItemDisplay(Api.INSTANCE.definitions().items().certusQuartzWrench().maybeStack(1).orElse(ItemStack.EMPTY))
-                        .setBackgroundTextures(TJGuiTextures.INTERFACE_SETTINGS_EDGE_RIGHT)
-                        .setTitleHoverTooltipText("gui.appliedenergistics2.Priority")
+                        .addBackgroundTextures(TJGuiTextures.INTERFACE_SETTINGS_EDGE_RIGHT,
+                                TJTextureArea.item(Api.INSTANCE.definitions().items().certusQuartzWrench().maybeStack(1).orElse(ItemStack.EMPTY)))
+                        .addHoverTooltip("gui.appliedenergistics2.Priority")
                         .setButtonResponder(s -> {
                             if (panelWidgetGroup.isPanelOpen()) {
                                 panelWidgetGroup.closePanel();

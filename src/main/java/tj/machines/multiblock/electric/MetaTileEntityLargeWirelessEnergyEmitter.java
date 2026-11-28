@@ -200,8 +200,8 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
                 .setTooltipFormat(() -> ArrayUtils.toArray(String.valueOf(this.workableHandler.getMaxProgress())))
                 .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
                 .setTooltipText("machine.universal.tick.speed"));
-        widgetGroup.add(new ButtonWidget<>(7, 114, 18, 18, "+", click -> this.workableHandler.setMaxProgress(MathHelper.clamp(this.workableHandler.getMaxProgress() * 2, 1, Integer.MAX_VALUE))).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
-        widgetGroup.add(new ButtonWidget<>(175, 114, 18, 18, "-", click -> this.workableHandler.setMaxProgress(MathHelper.clamp(this.workableHandler.getMaxProgress() / 2, 1, Integer.MAX_VALUE))).setBackgroundTextures(GuiTextures.VANILLA_BUTTON));
+        widgetGroup.add(new ButtonWidget<>(7, 114, 18, 18, "+", click -> this.workableHandler.setMaxProgress(MathHelper.clamp(this.workableHandler.getMaxProgress() * 2, 1, Integer.MAX_VALUE))));
+        widgetGroup.add(new ButtonWidget<>(175, 114, 18, 18, "-", click -> this.workableHandler.setMaxProgress(MathHelper.clamp(this.workableHandler.getMaxProgress() / 2, 1, Integer.MAX_VALUE))));
         widgetGroup.add(new TJToggleButtonWidget(175, 151, 18, 18, TJGuiTextures.TOGGLE_RESET_BUTTON, () -> false, this.workableHandler::setReset)
                 .setTitleHoverTooltipText("machine.universal.toggle.reset.disabled"));
     }

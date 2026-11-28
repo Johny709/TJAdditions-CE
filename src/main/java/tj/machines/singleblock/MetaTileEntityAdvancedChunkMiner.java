@@ -173,7 +173,7 @@ public class MetaTileEntityAdvancedChunkMiner extends TJTieredWorkableMetaTileEn
                             widgetGroup.addWidget(displayWidget);
                             return false;
                         }).addPopup(7, 5, 0, 0, new TJToggleButtonWidget(118, 172, 18, 18)
-                                .setBackgroundTextures(TJGuiTextures.ORE_DICTIONARY_FILTER)
+                                .addBackgroundTextures(TJGuiTextures.ORE_DICTIONARY_FILTER)
                                 .setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
                                 .useToggleTexture(true), widgetGroup -> {
                             for (int i = 0; i < this.filterInventory.getSlots(); i++) {
@@ -184,7 +184,7 @@ public class MetaTileEntityAdvancedChunkMiner extends TJTieredWorkableMetaTileEn
                                     .setToggleTitleTooltipHoverText("tj.multiblock.advanced_large_miner.blacklist_block.disabled", "tj.multiblock.advanced_large_miner.blacklist_block.enabled"));
                             return false;
                         }).addPopup(30, 20, 0, 0, new TJToggleButtonWidget(136, 172, 18, 18)
-                                .setBackgroundTextures(TJGuiTextures.ITEM_FILTER)
+                                .addBackgroundTextures(TJGuiTextures.ITEM_FILTER)
                                 .setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
                                 .useToggleTexture(true), widgetGroup -> {
                             widgetGroup.addWidget(new TJToggleButtonWidget(121, 42, 18, 18, GuiTextures.BUTTON_BLACKLIST, this.workableHandler::isBlacklist, this.workableHandler::setBlacklist)
