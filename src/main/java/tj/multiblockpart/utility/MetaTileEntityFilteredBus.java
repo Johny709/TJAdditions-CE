@@ -138,8 +138,7 @@ public class MetaTileEntityFilteredBus extends GAMetaTileEntityMultiblockPart im
                     return false;
                 }).addPopup(new TJToggleButtonWidget(172, 113 + Math.min(144, 18 * (this.getTier() - 1)), 18, 18)
                         .addBackgroundTextures(TJGuiTextures.ITEM_FILTER)
-                        .setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
-                        .useToggleTexture(true), widgetGroup -> {
+                        .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK), widgetGroup -> {
                     final WidgetGroup slotGroup = new WidgetGroup(new Position(0, 7));
                     final SlotWidgetGroup slotScrollGroup = new SlotWidgetGroup(0, 7, 188, 180, 10);
                     for (int i = 0; i < this.filterInventory.getSlots(); i++) {
@@ -156,7 +155,8 @@ public class MetaTileEntityFilteredBus extends GAMetaTileEntityMultiblockPart im
                 .widget(new TJLabelWidget(7, -18, 178, 18, TJGuiTextures.MACHINE_LABEL)
                         .setItemLabel(this.getStackForm()).setLocale(this.getMetaFullName()))
                 .widget(new TJToggleButtonWidget(172, 91 + Math.min(144, 18 * (this.getTier() - 1)), 18, 18, TJGuiTextures.OUTPUT_BUTTON, () -> this.bypassEmptySlots, this::setBypassEmptySlots)
-                        .setToggleTitleTooltipHoverText("machine.universal.toggle.bypass_empty_slots.disabled", "machine.universal.toggle.bypass_empty_slots.enabled"))
+                        .addHoverTooltip(false, "cover.filter.blacklist.enabled")
+                        .addHoverTooltip(true, "machine.universal.toggle.bypass_empty_slots.enabled"))
                 .widget(popUpWidget)
                 .bindPlayerInventory(player.inventory, 55 + Math.min(144, 18 * (this.getTier() - 1)))
                 .build(this.getHolder(), player);

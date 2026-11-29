@@ -96,14 +96,16 @@ public class MetaTileEntityLargeChiselWorkbench extends ExtendableMultiblockCont
     protected void mainDisplayTab(List<Widget> widgetGroup) {
         super.mainDisplayTab(widgetGroup);
         widgetGroup.add(new TJToggleButtonWidget(175, 151, 18, 18, TJGuiTextures.TOGGLE_DISTINCT_BUTTON, this.workableHandler::isDistinct, this.workableHandler::setDistinct)
-                .setToggleTitleTooltipHoverText("machine.universal.toggle.distinct.mode.disabled", "machine.universal.toggle.distinct.mode.enabled"));
+                .addHoverTooltip(false, "machine.universal.toggle.distinct.mode.disabled")
+                .addHoverTooltip(true, "machine.universal.toggle.distinct.mode.enabled"));
     }
 
     @Override
     protected void maintenanceDisplayTab(List<Widget> widgetGroup) {
         super.maintenanceDisplayTab(widgetGroup);
         widgetGroup.add(new TJToggleButtonWidget(175, 133, 18, 18, TJGuiTextures.TOGGLE_ITEM_VOID_BUTTON, this.workableHandler::isVoiding, this.workableHandler::setVoiding)
-                .setToggleTitleTooltipHoverText("machine.universal.toggle.item_voiding.disabled", "machine.universal.toggle.item_voiding.enabled"));
+                .addHoverTooltip(false, "machine.universal.toggle.item_voiding.disabled")
+                .addHoverTooltip(true, "machine.universal.toggle.item_voiding.enabled"));
     }
 
     @Override

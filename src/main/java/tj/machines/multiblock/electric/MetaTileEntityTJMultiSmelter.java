@@ -91,7 +91,8 @@ public class MetaTileEntityTJMultiSmelter extends TJMultiblockControllerBase imp
         super.mainDisplayTab(widgetGroup);
         if (!this.hasDistinct()) return;
         widgetGroup.add(new TJToggleButtonWidget(175, 151, 18, 18, TJGuiTextures.TOGGLE_DISTINCT_BUTTON, this.workableHandler::isDistinct, this.workableHandler::setDistinct)
-                .setToggleTitleTooltipHoverText("machine.universal.toggle.distinct.mode.disabled", "machine.universal.toggle.distinct.mode.enabled"));
+                .addHoverTooltip(false, "machine.universal.toggle.distinct.mode.disabled")
+                .addHoverTooltip(true, "machine.universal.toggle.distinct.mode.enabled"));
     }
 
     @Override

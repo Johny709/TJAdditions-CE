@@ -338,13 +338,15 @@ public class MetaTileEntityEliteLargeMiner extends TJMultiblockControllerBase im
         final BooleanReference oreDict = new BooleanReference();
         tabBuilder.addTab("tj.multiblock.tab.filter", MetaItems.ITEM_FILTER.getStackForm(), filterTab -> {
             filterTab.add(new TJToggleButtonWidget(175, 133, 18, 18, GuiTextures.TOGGLE_BUTTON_BACK, this::isEnableFilter, this::setEnableFilter)
-                    .setToggleTitleTooltipHoverText("machine.universal.toggle.filter.disabled", "machine.universal.toggle.filter.enabled"));
+                    .addHoverTooltip(false, "machine.universal.toggle.filter.disabled")
+                    .addHoverTooltip(true, "machine.universal.toggle.filter.enabled"));
             filterTab.add(new ImageWidget(175, 133, 18, 18, TJGuiTextures.ITEM_FILTER));
             filterTab.add(new TJToggleButtonWidget(175, 151, 18, 18, GuiTextures.BUTTON_BLACKLIST, this::isBlackListFilter, this::setBlackListFilter)
-                    .setToggleTitleTooltipHoverText("cover.filter.blacklist.disabled", "cover.filter.blacklist.enabled"));
+                    .addHoverTooltip(false, "cover.filter.blacklist.disabled")
+                    .addHoverTooltip(true, "cover.filter.blacklist.enabled"));
             filterTab.add(new TJToggleButtonWidget(175, 169, 18, 18, GuiTextures.BUTTON_FILTER_DAMAGE, oreDict::isValue, oreDict::setValue)
-                    .setToggleTitleTooltipHoverText("cover.filter.ore_dictionary.open.disabled",
-                            "cover.filter.ore_dictionary.open.enabled"));
+                    .addHoverTooltip(false, "cover.filter.ore_dictionary.open.disabled")
+                    .addHoverTooltip(true, "cover.filter.ore_dictionary.open.enabled"));
             filterTab.add(new PopUpWidget<>()
                     .addPopup(widgetGroup -> {
                         this.blockFilter.initUI(widgetGroup::addWidget);
@@ -358,7 +360,8 @@ public class MetaTileEntityEliteLargeMiner extends TJMultiblockControllerBase im
         });
         tabBuilder.addTab("tj.multiblock.tab.settings", MetaItems.WRENCH.getStackForm(), settingsTab -> {
             settingsTab.add(new TJToggleButtonWidget(175, 133, 18, 18, TOGGLE_ITEM_VOID_BUTTON, () -> this.voidItems, this::setVoidItems)
-                    .setToggleTitleTooltipHoverText("machine.universal.toggle.item_voiding.disabled", "machine.universal.toggle.item_voiding.enabled"));
+                    .addHoverTooltip(false, "machine.universal.toggle.item_voiding.disabled")
+                    .addHoverTooltip(true, "machine.universal.toggle.item_voiding.enabled"));
             settingsTab.add(new AdvancedTextWidget(10, -2, this::addSettingsDisplayText, 0xFFFFFF)
                     .setClickHandler(this::handleSettingDisplayText)
                     .setMaxWidthLimit(180));
@@ -369,7 +372,7 @@ public class MetaTileEntityEliteLargeMiner extends TJMultiblockControllerBase im
     protected void mainDisplayTab(List<Widget> widgetGroup) {
         super.mainDisplayTab(widgetGroup);
         widgetGroup.add(new TJToggleButtonWidget(175, 151, 18, 18, TJGuiTextures.TOGGLE_RESET_BUTTON, () -> false, this::setDone)
-                .setTitleHoverTooltipText("machine.universal.toggle.reset.disabled"));
+                .addHoverTooltip("machine.universal.toggle.reset.disabled"));
     }
 
     private void setDone(boolean reset) {

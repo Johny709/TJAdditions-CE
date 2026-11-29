@@ -241,7 +241,8 @@ public class DualCover extends CoverBehavior implements CoverWithUI, ITickable, 
                 .setActiveBackgroundTexture(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));
         widgetGroup.add(itemFilterPopup);
         widgetGroup.add(new TJToggleButtonWidget(-24, 149, 18, 18, GuiTextures.BUTTON_BLACKLIST, () -> this.isItemBlacklist, this::setItemBlacklist)
-                .setToggleTitleTooltipHoverText("cover.filter.blacklist.disabled", "cover.filter.blacklist.enabled"));
+                .addHoverTooltip(false, "cover.filter.blacklist.disabled")
+                .addHoverTooltip(true, "cover.filter.blacklist.enabled"));
         widgetGroup.add(new NewTextFieldWidget<>(92, 133, 76, 18, true, () -> String.valueOf(this.itemTicks), this::setItemTicks)
                 .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
                 .setTooltipText("machine.universal.ticks.operation")
@@ -250,7 +251,8 @@ public class DualCover extends CoverBehavior implements CoverWithUI, ITickable, 
         widgetGroup.add(new ButtonWidget<>(130, 151, 38, 18, "*2", data -> this.setItemTicks(String.valueOf((long) this.itemTicks * 2), "")));
         widgetGroup.add(new ImageWidget(-28, 244, 26, 26, GuiTextures.BORDERED_BACKGROUND));
         widgetGroup.add(new TJToggleButtonWidget(-24, 248, 18, 18, TJGuiTextures.TOGGLE_POWER_BUTTON, () -> this.isConveyorWorking, this::setConveyorWorking)
-                .setToggleTitleTooltipHoverText("machine.universal.toggle.run.mode.disabled", "machine.universal.toggle.run.mode.enabled"));
+                .addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
+                .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"));
     }
 
     private void createPumpTab(List<Widget> widgetGroup) {
@@ -292,7 +294,8 @@ public class DualCover extends CoverBehavior implements CoverWithUI, ITickable, 
                 .setActiveBackgroundTexture(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));
         widgetGroup.add(fluidFilterPopup);
         widgetGroup.add(new TJToggleButtonWidget(-24, 169, 18, 18, GuiTextures.BUTTON_BLACKLIST, () -> this.isFluidBlacklist, this::setFluidBlacklist)
-                .setToggleTitleTooltipHoverText("cover.filter.blacklist.disabled", "cover.filter.blacklist.enabled"));
+                .addHoverTooltip(false, "cover.filter.blacklist.disabled")
+                .addHoverTooltip(true, "cover.filter.blacklist.enabled"));
         widgetGroup.add(new NewTextFieldWidget<>(92, 151, 76, 18, true, () -> String.valueOf(this.fluidTicks), this::setFluidTicks)
                 .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
                 .setTooltipText("machine.universal.ticks.operation")
@@ -301,7 +304,8 @@ public class DualCover extends CoverBehavior implements CoverWithUI, ITickable, 
         widgetGroup.add(new ButtonWidget<>(130, 169, 38, 18, "*2", data -> this.setFluidTicks(String.valueOf((long) this.fluidTicks * 2), "")));
         widgetGroup.add(new ImageWidget(-28, 244, 26, 26, GuiTextures.BORDERED_BACKGROUND));
         widgetGroup.add(new TJToggleButtonWidget(-24, 248, 18, 18, TJGuiTextures.TOGGLE_POWER_BUTTON, () -> this.isPumpWorking, this::setPumpWorking)
-                .setToggleTitleTooltipHoverText("machine.universal.toggle.run.mode.disabled", "machine.universal.toggle.run.mode.enabled"));
+                .addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
+                .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"));
     }
 
     @Override

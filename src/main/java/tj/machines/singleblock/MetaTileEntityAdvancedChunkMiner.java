@@ -45,6 +45,7 @@ import tj.capability.impl.workable.MinerWorkableHandler;
 import tj.event.RenderEventHandler;
 import tj.items.handlers.NotifiableLargeItemStackHandler;
 import tj.mui.TJGuiTextures;
+import tj.mui.TJTextureArea;
 import tj.mui.widgets.impl.*;
 import tj.rendering.TJRenderUtil;
 
@@ -144,18 +145,18 @@ public class MetaTileEntityAdvancedChunkMiner extends TJTieredWorkableMetaTileEn
                 .widget(new DischargerSlotWidget(this.chargerInventory, 0, -24, 82)
                         .setBackgroundTexture(GuiTextures.SLOT, GuiTextures.CHARGER_OVERLAY))
                 .widget(new TJToggleButtonWidget(-24, 124, 18, 18, BUTTON_ITEM_OUTPUT, this::isAutoOutputItems, this::setItemAutoOutput)
-                        .setToggleTitleTooltipHoverText("gregtech.gui.item_auto_output.tooltip.disabled", "gregtech.gui.item_auto_output.tooltip.enabled"))
+                        .addHoverTooltip(false, "gregtech.gui.item_auto_output.tooltip.disabled")
+                        .addHoverTooltip(true, "gregtech.gui.item_auto_output.tooltip.enabled"))
                 .widget(new TJToggleButtonWidget(-24, 142, 18, 18, TOGGLE_POWER_BUTTON, this.workableHandler::isWorkingEnabled, this.workableHandler::setWorkingEnabled)
-                        .setToggleTitleTooltipHoverText("machine.universal.toggle.run.mode.disabled", "machine.universal.toggle.run.mode.enabled"))
+                        .addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
+                        .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"))
                 .widget(new TJToggleButtonWidget(82, 172, 18, 18, TJGuiTextures.TOGGLE_BOX, () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.addPlayerToSeeBoundingBox(player.getUniqueID()))
-                        .setTitleHoverTooltipText("tj.multiblock.advanced_large_miner.mining_area_bounding_box"))
+                        .addHoverTooltip("tj.multiblock.advanced_large_miner.mining_area_bounding_box"))
                 .widget(new TJToggleButtonWidget(100, 172, 18, 18, TJGuiTextures.TOGGLE_RESET_BUTTON, () -> false, this.workableHandler::setDone)
-                        .setTitleHoverTooltipText("machine.universal.toggle.reset.disabled"))
+                        .addHoverTooltip("machine.universal.toggle.reset.disabled"))
                 .widget(new TJToggleButtonWidget(154, 172, 18, 18, this.workableHandler::isSilkTouch, (bool, str) -> this.workableHandler.setSilkTouch(bool))
                         .setDynamicTooltipText(() -> this.workableHandler.isSilkTouch() ? "tj.multiblock.advanced_large_miner.silktouch_true" : "tj.multiblock.advanced_large_miner.silktouch_false")
-                        .setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
-                        .setItemDisplay(new ItemStack(Blocks.WEB))
-                        .useToggleTexture(true))
+                        .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK, TJTextureArea.item(Blocks.WEB)))
                 .widget(new ButtonPopUpWidget<>()
                         .addPopup(widgetGroup -> {
                             widgetGroup.addWidget(new ProgressWidget(this.workableHandler::getProgressPercent, 90, 33, 21, 20, PROGRESS_BAR_ARROW, ProgressWidget.MoveType.HORIZONTAL));
@@ -174,21 +175,21 @@ public class MetaTileEntityAdvancedChunkMiner extends TJTieredWorkableMetaTileEn
                             return false;
                         }).addPopup(7, 5, 0, 0, new TJToggleButtonWidget(118, 172, 18, 18)
                                 .addBackgroundTextures(TJGuiTextures.ORE_DICTIONARY_FILTER)
-                                .setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
-                                .useToggleTexture(true), widgetGroup -> {
+                                .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK), widgetGroup -> {
                             for (int i = 0; i < this.filterInventory.getSlots(); i++) {
                                 widgetGroup.addWidget(new TJPhantomItemSlotWidget(18 * (i % 9), 18 * (i / 9), 18, 18, i, this.filterInventory, this.workableHandler::addItemToFilter, this.workableHandler::removeItemFromFilter)
                                         .setBackgroundTextures(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));
                             }
                             widgetGroup.addWidget(new TJToggleButtonWidget(144, 57, 18, 18, GuiTextures.BUTTON_BLACKLIST, this.workableHandler::isBlacklistBlock, this.workableHandler::setBlacklistBlock)
-                                    .setToggleTitleTooltipHoverText("tj.multiblock.advanced_large_miner.blacklist_block.disabled", "tj.multiblock.advanced_large_miner.blacklist_block.enabled"));
+                                    .addHoverTooltip(false, "tj.multiblock.advanced_large_miner.blacklist_block.disabled")
+                                    .addHoverTooltip(true, "tj.multiblock.advanced_large_miner.blacklist_block.enabled"));
                             return false;
                         }).addPopup(30, 20, 0, 0, new TJToggleButtonWidget(136, 172, 18, 18)
                                 .addBackgroundTextures(TJGuiTextures.ITEM_FILTER)
-                                .setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
-                                .useToggleTexture(true), widgetGroup -> {
+                                .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK), widgetGroup -> {
                             widgetGroup.addWidget(new TJToggleButtonWidget(121, 42, 18, 18, GuiTextures.BUTTON_BLACKLIST, this.workableHandler::isBlacklist, this.workableHandler::setBlacklist)
-                                    .setToggleTitleTooltipHoverText("tj.multiblock.advanced_large_miner.blacklist.disabled", "tj.multiblock.advanced_large_miner.blacklist.enabled"));
+                                    .addHoverTooltip(false, "tj.multiblock.advanced_large_miner.blacklist.disabled")
+                                    .addHoverTooltip(true, "tj.multiblock.advanced_large_miner.blacklist.enabled"));
                             this.workableHandler.getOreDictFilter().initUI(widgetGroup::addWidget);
                             return false;
                         }))

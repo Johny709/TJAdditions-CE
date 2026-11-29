@@ -124,9 +124,8 @@ public class MetaTileEntityIndustrialSteamEngine extends TJMultiblockControllerB
         super.mainDisplayTab(widgetGroup);
         widgetGroup.add(new TJToggleButtonWidget(175, 151, 18, 18, this.workableHandler::isVoidEnergy, this.workableHandler::setVoidEnergy)
                 .setDynamicTooltipText(() -> this.workableHandler.isVoidEnergy() ? "machine.universal.toggle.energy_voiding.enabled" : "machine.universal.toggle.energy_voiding.disabled")
-                .setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
-                .addBackgroundTextures(TJGuiTextures.ENERGY_VOID)
-                .useToggleTexture(true));
+                .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK)
+                .addBackgroundTextures(TJGuiTextures.ENERGY_VOID));
     }
 
     @Override

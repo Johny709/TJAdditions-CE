@@ -205,7 +205,8 @@ public class DualCoverBehaviour implements IItemBehaviour, ItemUIFactory {
                     tab.add(new TJToggleButtonWidget(-24, 149, 18, 18, GuiTextures.BUTTON_BLACKLIST, itemBlacklist::isValue, b -> {
                         itemBlacklist.setValue(b);
                         compound.setBoolean("itemBlacklist", itemBlacklist.isValue());
-                    }).setToggleTitleTooltipHoverText("cover.filter.blacklist.disabled", "cover.filter.blacklist.enabled"));
+                    }).addHoverTooltip(false, "cover.filter.blacklist.disabled")
+                                    .addHoverTooltip(true, "cover.filter.blacklist.enabled"));
                     final BiConsumer<String, String> setItemTicks = (text, id) -> {
                         itemTicks.setValue((int) Math.max(1, Math.min(Integer.MAX_VALUE, Long.parseLong(text))));
                         compound.setInteger("itemTicks", itemTicks.getValue());
@@ -220,7 +221,8 @@ public class DualCoverBehaviour implements IItemBehaviour, ItemUIFactory {
                     tab.add(new TJToggleButtonWidget(-24, 248, 18, 18, TJGuiTextures.TOGGLE_POWER_BUTTON, itemWorking::isValue, w -> {
                         itemWorking.setValue(w);
                         compound.setBoolean("itemWorking", itemWorking.isValue());
-                    }).setToggleTitleTooltipHoverText("machine.universal.toggle.run.mode.disabled", "machine.universal.toggle.run.mode.enabled"));
+                    }).addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
+                            .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"));
                 }).addTab(String.format("metaitem.electric.pump.%s.name", GAValues.VN[this.tier].toLowerCase()), TJMetaItems.PUMPS[this.tier].getStackForm(), tab -> {
                     tab.add(new LabelWidget(7, 5, "cover.pump.title", GAValues.VN[this.tier]));
                     tab.add(new ButtonWidget<>(7, 20, 37, 20, "-100", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() - (data.isShiftClick ? 500 : 100))));
@@ -246,7 +248,8 @@ public class DualCoverBehaviour implements IItemBehaviour, ItemUIFactory {
                     tab.add(new TJToggleButtonWidget(-24, 169, 18, 18, GuiTextures.BUTTON_BLACKLIST, fluidBlacklist::isValue, b -> {
                         fluidBlacklist.setValue(b);
                         compound.setBoolean("fluidBlacklist", fluidBlacklist.isValue());
-                    }).setToggleTitleTooltipHoverText("cover.filter.blacklist.disabled", "cover.filter.blacklist.enabled"));
+                    }).addHoverTooltip(false, "cover.filter.blacklist.disabled")
+                            .addHoverTooltip(true, "cover.filter.blacklist.enabled"));
                     final BiConsumer<String, String> setFluidTicks = (text, id) -> {
                         fluidTicks.setValue((int) Math.max(1, Math.min(Integer.MAX_VALUE, Long.parseLong(text))));
                         compound.setInteger("fluidTicks", fluidTicks.getValue());
@@ -261,7 +264,8 @@ public class DualCoverBehaviour implements IItemBehaviour, ItemUIFactory {
                     tab.add(new TJToggleButtonWidget(-24, 248, 18, 18, TJGuiTextures.TOGGLE_POWER_BUTTON, fluidWorking::isValue, w -> {
                         fluidWorking.setValue(w);
                         compound.setBoolean("fluidWorking", fluidWorking.isValue());
-                    }).setToggleTitleTooltipHoverText("machine.universal.toggle.run.mode.disabled", "machine.universal.toggle.run.mode.enabled"));
+                    }).addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
+                            .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"));
                 });
         return ModularUI.builder(GuiTextures.BORDERED_BACKGROUND, 176, 272)
                 .widget(new TJLabelWidget(7, -18, 162, 18, TJGuiTextures.MACHINE_LABEL_2)

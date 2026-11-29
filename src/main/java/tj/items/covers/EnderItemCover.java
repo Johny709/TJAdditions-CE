@@ -18,6 +18,7 @@ import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
 import tj.TJValues;
+import tj.mui.TJTextureArea;
 import tj.mui.widgets.ButtonWidget;
 import tj.mui.widgets.impl.*;
 import tj.items.handlers.LargeItemStackHandler;
@@ -64,10 +65,10 @@ public class EnderItemCover extends AbstractEnderCover<LargeItemStackHandler> {
     protected void addExtraWidgetsInChannelTab(List<Widget> tab) {
         final PanelWidgetGroup panelWidgetGroup = new PanelWidgetGroup(94, 43, 78, 96, BORDERED_BACKGROUND)
                 .addSubWidget(new TJToggleButtonWidget(3, 75, 18, 18, BUTTON_BLACKLIST, this::isFilterBlacklist, this::setFilterBlacklist)
-                        .setToggleTitleTooltipHoverText("cover.filter.blacklist.disabled",
-                                "cover.filter.blacklist.enabled"));
+                        .addHoverTooltip(false, "cover.filter.blacklist.disabled")
+                        .addHoverTooltip(true, "cover.filter.blacklist.enabled"));
         panelWidgetGroup.addWidget(new ButtonWidget<>(57, 75, 18, 18, "", clickData -> panelWidgetGroup.closePanel())
-                .setTitleHoverTooltipText("tj.machine.universal.close_panel")
+                .addHoverTooltip("tj.machine.universal.close_panel")
                 .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
         tab.add(new TJSlotWidget<>(() -> this.handler, 0, 7, 38)
                 .setActiveBackgroundTexture(SLOT));
@@ -85,10 +86,8 @@ public class EnderItemCover extends AbstractEnderCover<LargeItemStackHandler> {
             } else if (value) {
                 panelWidgetGroup.openPanel();
             }
-        }).setItemDisplay(MetaItems.ITEM_FILTER.getStackForm())
-                .setTitleHoverTooltipText("cover.conveyor.item_filter.title")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+        }).addHoverTooltip("cover.conveyor.item_filter.title")
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.item(MetaItems.ITEM_FILTER.getStackForm())));
         tab.add(panelWidgetGroup);
     }
 

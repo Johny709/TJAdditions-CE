@@ -25,7 +25,6 @@ import gregtech.api.render.ICubeRenderer;
 import gregtech.common.sound.GTSoundEvents;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.resources.I18n;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
@@ -40,11 +39,13 @@ import tj.machines.controllers.GUIDisplayBuilder;
 import tj.capability.impl.handler.INameHandler;
 import tj.capability.impl.workable.NamingMachineWorkableHandler;
 import tj.mui.TJGuiTextures;
+import tj.mui.TJTextureArea;
 import tj.mui.widgets.impl.ButtonPopUpWidget;
 import tj.mui.widgets.impl.TJToggleButtonWidget;
 import tj.mui.widgets.impl.PanelWidgetGroup;
 import tj.textures.TJTextures;
 import tj.util.EnumFacingHelper;
+import tj.util.TJItemUtils;
 import tj.util.TJUtility;
 
 import javax.annotation.Nullable;
@@ -53,6 +54,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 import static gregicadditions.capabilities.GregicAdditionsCapabilities.MAINTENANCE_HATCH;
+import static gregtech.api.gui.GuiTextures.TOGGLE_BUTTON_BACK;
 import static gregtech.api.gui.widgets.AdvancedTextWidget.withButton;
 import static gregtech.api.metatileentity.multiblock.MultiblockAbility.*;
 
@@ -100,7 +102,8 @@ public class MetaTileEntityLargeNamingMachine extends TJMultiblockControllerBase
     protected void mainDisplayTab(List<Widget> widgetGroup) {
         super.mainDisplayTab(widgetGroup);
         widgetGroup.add(new TJToggleButtonWidget(175, 151, 18, 18, TJGuiTextures.TOGGLE_DISTINCT_BUTTON, this.workableHandler::isDistinct, this.workableHandler::setDistinct)
-                .setToggleTitleTooltipHoverText("machine.universal.toggle.distinct.mode.disabled", "machine.universal.toggle.distinct.mode.enabled"));
+                .addHoverTooltip(false, "machine.universal.toggle.distinct.mode.disabled")
+                .addHoverTooltip(true, "machine.universal.toggle.distinct.mode.enabled"));
     }
 
     @Override
@@ -109,10 +112,9 @@ public class MetaTileEntityLargeNamingMachine extends TJMultiblockControllerBase
         widgetGroup.add(new ButtonPopUpWidget<>()
                 .addPopup(widgetGroup1 -> true)
                 .addPopup(new TJToggleButtonWidget(175, 134, 18, 18)
-                        .setItemDisplay(new ItemStack(Item.getByNameOrId("enderio:item_material"), 1, 11))
-                        .setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
-                        .setHoverTooltipText("tj.multiblock.tab.settings")
-                        .useToggleTexture(true), widgetGroup1 -> {
+                        .addToggleTextures(TOGGLE_BUTTON_BACK, // infinity bimetal gear
+                                TJTextureArea.item(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11)))
+                        .addHoverTooltip("tj.multiblock.tab.settings"), widgetGroup1 -> {
                     widgetGroup1.addWidget(new PanelWidgetGroup(12, 60, 160, 40, GuiTextures.BORDERED_BACKGROUND)
                             .addSubWidget(new TextFieldWidget(4, 15, 152, 18, true, this::getName, this::setName)
                                     .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
@@ -120,7 +122,8 @@ public class MetaTileEntityLargeNamingMachine extends TJMultiblockControllerBase
                     return false;
                 }));
         widgetGroup.add(new TJToggleButtonWidget(175, 151, 18, 18, TJGuiTextures.TOGGLE_ITEM_VOID_BUTTON, this.workableHandler::isVoiding, this.workableHandler::setVoiding)
-                .setToggleTitleTooltipHoverText("machine.universal.toggle.item_voiding.disabled", "machine.universal.toggle.item_voiding.enabled"));
+                .addHoverTooltip(false, "machine.universal.toggle.item_voiding.disabled")
+                .addHoverTooltip(true, "machine.universal.toggle.item_voiding.enabled"));
     }
 
     @Override

@@ -275,9 +275,11 @@ public class MetaTileEntityXLHotCoolantTurbine extends MetaTileEntityHotCoolantT
                         .setMaxWidthLimit(180))
                 .setResetScrollOnSizeChange(true));
         widgetGroup.add(new TJToggleButtonWidget(175, 169, 18, 18, TJGuiTextures.TOGGLE_POWER_BUTTON, this::isWorkingEnabled, this::setWorkingEnabled)
-                .setToggleTitleTooltipHoverText("machine.universal.toggle.run.mode.disabled", "machine.universal.toggle.run.mode.enabled"));
+                .addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
+                .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"));
         widgetGroup.add(new TJToggleButtonWidget(175, 133, 18, 18, TJGuiTextures.TOGGLE_CAUTION_BUTTON, this::getDoStructureCheck, this::setDoStructureCheck)
-                .setToggleTitleTooltipHoverText("machine.universal.toggle.check.mode.disabled", "machine.universal.toggle.check.mode.enabled"));
+                .addHoverTooltip(false, "machine.universal.toggle.check.mode.disabled")
+                .addHoverTooltip(true, "machine.universal.toggle.check.mode.enabled"));
     }
 
     protected void addDisplayText(GUIDisplayBuilder builder) {

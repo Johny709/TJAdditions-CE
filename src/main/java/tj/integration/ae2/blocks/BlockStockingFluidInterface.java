@@ -17,6 +17,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
@@ -105,11 +106,15 @@ public class BlockStockingFluidInterface extends BlockFluidInterface {
                         .setCanSlide(false))
                 .widget(new LabelWidget(7, 181, "gui.appliedenergistics2.StoredFluids"))
                 .widget(new LabelWidget(7, 23, "gui.appliedenergistics2.Config"))
-                .widget(new TJToggleButtonWidget(-18, 35, 16, 16, TJGuiTextures.TOGGLE_AUTO_PULL, () -> duality.getConfigManager().getSetting(Settings.BLOCK).ordinal() == 0, superFluidInterface::setFluidAutoPull)
-                        .setToggleTooltipHoverText("tile.me.stocking_fluid_interface.auto_pull", "tile.me.stocking_fluid_interface.auto_pull"))
-                .widget(new TJToggleButtonWidget(-18, 53, 16, 16, TJGuiTextures.TOGGLE_BLOCKING_MODE, () -> duality.getConfigManager().getSetting(Settings.STICKY_MODE).ordinal() == 0, superFluidInterface::setFluidAutoPush)
-                        .setToggleTooltipHoverText("tile.me.stocking_fluid_interface.auto_push", "tile.me.stocking_fluid_interface.auto_push")
-                        .setInvertTexture(true))
+                .widget(new TJToggleButtonWidget(-18, 35, 16, 16, TJGuiTextures.TOGGLE_AUTO_PULL,
+                        () -> duality.getConfigManager().getSetting(Settings.BLOCK).ordinal() == 0, superFluidInterface::setFluidAutoPull)
+                        .addHoverTooltip("tile.me.stocking_fluid_interface.auto_pull")
+                        .addHoverTooltip(TextFormatting.GRAY, "tile.me.stocking_fluid_interface.auto_pull.description",
+                                superFluidInterface.getDualityFluidInterface().getConfig().getSlots()))
+                .widget(new TJToggleButtonWidget(-18, 53, 16, 16, TJGuiTextures.TOGGLE_BLOCKING_MODE,
+                        () -> duality.getConfigManager().getSetting(Settings.STICKY_MODE).ordinal() == 0, superFluidInterface::setFluidAutoPush)
+                        .addHoverTooltip("tile.me.stocking_fluid_interface.auto_push")
+                        .addHoverTooltip(TextFormatting.GRAY, "tile.me.stocking_fluid_interface.auto_push.description"))
                 .widget(new ButtonWidget<>(154, 0, 22, 22)
                         .addBackgroundTextures(TJGuiTextures.INTERFACE_SETTINGS_EDGE_RIGHT,
                                 TJTextureArea.item(Api.INSTANCE.definitions().items().certusQuartzWrench().maybeStack(1).orElse(ItemStack.EMPTY)))

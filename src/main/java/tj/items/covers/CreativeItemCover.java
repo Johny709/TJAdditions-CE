@@ -27,6 +27,7 @@ import tj.integration.ae2.IItemConfigSetter;
 import tj.integration.ae2.ITickSetter;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
+import tj.mui.TJTextureArea;
 import tj.mui.widgets.TJModularUI;
 import tj.mui.widgets.impl.*;
 import tj.items.handlers.LargeItemStackHandler;
@@ -81,10 +82,10 @@ public class CreativeItemCover extends CoverBehavior implements CoverWithUI, ITi
                 .widget(new TJLabelWidget(7, -18, 162, 18, TJGuiTextures.MACHINE_LABEL_2)
                         .setItemLabel(this.getPickItem()).setLocale("cover.creative_item.title"))
                 .widget(new TJToggleButtonWidget(174, 105, 18, 18, TJGuiTextures.TOGGLE_RESET_BUTTON, () -> false, this::onReset)
-                        .setTitleHoverTooltipText("machine.universal.toggle.reset.disabled"))
+                        .addHoverTooltip("machine.universal.toggle.reset.disabled"))
                 .widget(new TJToggleButtonWidget(174, 163, 18, 18, TJGuiTextures.TOGGLE_POWER_BUTTON, this::isWorkingEnabled, this::setWorkingEnabled)
-                        .setToggleTitleTooltipHoverText("machine.universal.toggle.run.mode.disabled",
-                                "machine.universal.toggle.run.mode.enabled"))
+                        .addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
+                        .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"))
                 .widget(new NewTextFieldWidget<>(7, 82, 162, 18, true, () -> String.valueOf(this.ticks), (text, id) ->
                         this.setTickTime(Long.parseLong(text)))
                         .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
@@ -97,10 +98,9 @@ public class CreativeItemCover extends CoverBehavior implements CoverWithUI, ITi
                     } else if (value) {
                         panelWidgetGroup.openPanel();
                     }
-                }).setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
-                        .setItemDisplay(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11)) // infinity bimetal gear
-                        .setHoverTooltipText("tj.machine.universal.ticks.operation_configure")
-                        .useToggleTexture(true))
+                }).addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK, // infinity bimetal gear
+                                TJTextureArea.item(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11)))
+                        .addHoverTooltip("tj.machine.universal.ticks.operation_configure"))
                 .widget(widgetGroup)
                 .widget(selectionWidgetGroup)
                 .widget(TJGuiUtils.createItemConfigPanel(this, selectionWidgetGroup))

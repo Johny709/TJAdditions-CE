@@ -39,6 +39,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.apache.commons.lang3.ArrayUtils;
 import tj.TJValues;
 import tj.mui.TJGuiUtils;
+import tj.mui.TJTextureArea;
 import tj.mui.widgets.ButtonWidget;
 import tj.mui.widgets.TJModularUI;
 import tj.mui.widgets.WidgetTabBuilder;
@@ -190,49 +191,40 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
                 .setMaxStringLength(256)
                 .setUpdateOnTyping(true));
         tab.add(new TJToggleButtonWidget(151, 15, 18, 18, TJValues::isFalse, this::onIncrement)
-                .setHoverTooltipText("machine.universal.toggle.increment.disabled")
+                .addHoverTooltip("machine.universal.toggle.increment.disabled")
                 .setButtonId(player.getUniqueID().toString())
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true)
-                .setDisplayText("+"));
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.text("+")));
         tab.add(new TJToggleButtonWidget(7, 15, 18, 18, TJValues::isFalse, this::onDecrement)
-                .setHoverTooltipText("machine.universal.toggle.decrement.disabled")
+                .addHoverTooltip("machine.universal.toggle.decrement.disabled")
                 .setButtonId(player.getUniqueID().toString())
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true)
-                .setDisplayText("-"));
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.text("-")));
         tab.add(new TJToggleButtonWidget(7, 143, 18, 18)
                 .setButtonResponder(uuid -> this.getEnderProfile().onClear(uuid, this))
-                .setHoverTooltipText("machine.universal.toggle.clear")
+                .addHoverTooltip("machine.universal.toggle.clear")
                 .setButtonId(player.getUniqueID().toString())
-                .addBackgroundTextures(BUTTON_CLEAR_GRID)
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addToggleTextures(TOGGLE_BUTTON_BACK, BUTTON_CLEAR_GRID));
         tab.add(new TJCycleButtonWidget<>(30, 161, 116, 18, CoverPump.PumpMode.class, () -> this.pumpMode, this::setPumpMode)
                 .addBackgroundTextures(VANILLA_BUTTON));
         tab.add(new TJToggleButtonWidget(7, 161, 18, 18, TOGGLE_POWER_BUTTON, this::isWorkingEnabled, this::setWorkingEnabled)
-                .setToggleTitleTooltipHoverText("machine.universal.toggle.run.mode.disabled",
-                        "machine.universal.toggle.run.mode.enabled"));
+                .addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
+                .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"));
         tab.add(new TJToggleButtonWidget(151, 142, 18, 18, channelSearchPanel::isPanelOpen, (BooleanConsumer) value -> {
             if (!value && channelSearchPanel.isPanelOpen()) {
                 channelSearchPanel.closePanel();
             } else if (value) {
                 channelSearchPanel.openPanel();
             }
-        }).setItemDisplay(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11))
-                .setTitleHoverTooltipText("machine.universal.search.settings")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+        }).addHoverTooltip("machine.universal.search.settings")
+                .addToggleTextures(TOGGLE_BUTTON_BACK, // infinity bimetal gear
+                        TJTextureArea.item(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11))));
         tab.add(new TJToggleButtonWidget(151, 38, 18, 18, channelAddPanel::isPanelOpen, (BooleanConsumer) value -> {
             if (!value && channelAddPanel.isPanelOpen()) {
                 channelAddPanel.closePanel();
             } else if (value) {
                 channelAddPanel.openPanel();
             }
-        }).setTitleHoverTooltipText("machine.universal.toggle.add.channel")
-                .setDisplayText("O")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+        }).addHoverTooltip("machine.universal.toggle.add.channel")
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.text("O")));
         this.addWidgets(tab::add);
         this.addExtraWidgetsInChannelTab(tab);
         this.addSearchTextWidgets(channelSearchPanel, patternFlags, 0);
@@ -247,15 +239,11 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
     private void createChannelRenamePanel(PanelWidgetGroup channelRenamePanel, NewTextFieldWidget<?> textFieldRename) {
         channelRenamePanel.addWidget(new TJToggleButtonWidget(10, 35, 81, 18, () -> false,
                 (BooleanConsumer) b -> channelRenamePanel.closePanel())
-                .setDisplayText("machine.universal.cancel")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("machine.universal.cancel")));
         channelRenamePanel.addWidget(new TJToggleButtonWidget(91, 35, 81, 18, () -> false, (BooleanConsumer) b -> {
             textFieldRename.triggerResponse();
             channelRenamePanel.closePanel();
-        }).setDisplayText("machine.universal.ok")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+        }).addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("machine.universal.ok")));
         channelRenamePanel.addWidget(new AdvancedTextWidget(45, 4, (textList) -> {
             final int index = textFieldRename.getTextId().lastIndexOf(":");
             final String entry = textFieldRename.getTextId().substring(0, index);
@@ -267,15 +255,11 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
     private void createChannelAddPanel(PanelWidgetGroup channelAddPanel, NewTextFieldWidget<?> textFieldAdd) {
         channelAddPanel.addWidget(new TJToggleButtonWidget(10, 35, 81, 18, () -> false,
                 (BooleanConsumer) b -> channelAddPanel.closePanel())
-                .setDisplayText("machine.universal.cancel")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("machine.universal.cancel")));
         channelAddPanel.addWidget(new TJToggleButtonWidget(91, 35, 81, 18, () -> false, (BooleanConsumer) b -> {
             textFieldAdd.triggerResponse();
             channelAddPanel.closePanel();
-        }).setDisplayText("machine.universal.ok")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+        }).addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("machine.universal.ok")));
         channelAddPanel.addWidget(new AdvancedTextWidget(55, 4, textList ->
                 textList.add(new TextComponentTranslation("machine.universal.toggle.add.channel")), 0x404040));
         channelAddPanel.addWidget(textFieldAdd);
@@ -342,8 +326,7 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
                 .setButtonSupplier(this.getEnderProfile()::isPublic)
                 .setButtonId(player.getUniqueID().toString())
                 .setToggleButtonResponder(this.getEnderProfile()::setPublic)
-                .setToggleTexture(UNLOCK_LOCK)
-                .useToggleTexture(true));
+                .addToggleTextures(UNLOCK_LOCK));
         tab.add(new NewTextFieldWidget<>(30, 147, 116, 18, true)
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .setTextResponder((result, id) -> search[1] = result)
@@ -359,30 +342,25 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
             } else if (value) {
                 frequencyAddPanel.openPanel();
             }
-        }).setTitleHoverTooltipText("machine.universal.toggle.add.frequency")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true)
-                .setDisplayText("O"));
+        }).addHoverTooltip("machine.universal.toggle.add.frequency")
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.text("O")));
         tab.add(new TJToggleButtonWidget(7, 142, 18, 18, allowedPlayersPanel::isPanelOpen, (BooleanConsumer) value -> {
             if (!value && allowedPlayersPanel.isPanelOpen()) {
                 allowedPlayersPanel.closePanel();
             } else if (value) {
                 allowedPlayersPanel.openPanel();
             }
-        }).setTitleHoverTooltipText("metaitem.ender_cover.allowed_players_list")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .addBackgroundTextures(LIST_OVERLAY)
-                .useToggleTexture(true));
+        }).addHoverTooltip("metaitem.ender_cover.allowed_players_list")
+                .addToggleTextures(TOGGLE_BUTTON_BACK, LIST_OVERLAY));
         tab.add(new TJToggleButtonWidget(151, 142, 18, 18, frequencySearchPanel::isPanelOpen, (BooleanConsumer) value -> {
             if (!value && frequencySearchPanel.isPanelOpen()) {
                 frequencySearchPanel.closePanel();
             } else if (value) {
                 frequencySearchPanel.openPanel();
             }
-        }).setItemDisplay(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11))
-                .setTitleHoverTooltipText("machine.universal.search.settings")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+        }).addHoverTooltip("machine.universal.search.settings")
+                .addToggleTextures(TOGGLE_BUTTON_BACK, // infinity bimetal gear
+                        TJTextureArea.item(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11))));
         this.addSearchTextWidgets(frequencySearchPanel, patternFlags, 1);
         this.createFrequencyRenamePanel(frequencyRenamePanel, textFieldRename);
         this.createFrequencyAddPanel(frequencyAddPanel, textFieldAdd);
@@ -402,15 +380,11 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
     private void createFrequencyRenamePanel(PanelWidgetGroup frequencyRenamePanel, NewTextFieldWidget<?> textFieldRename) {
         frequencyRenamePanel.addWidget(new TJToggleButtonWidget(10, 35, 81, 18, () -> false, (BooleanConsumer) b ->
                 frequencyRenamePanel.closePanel())
-                .setDisplayText("machine.universal.cancel")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("machine.universal.cancel")));
         frequencyRenamePanel.addWidget(new TJToggleButtonWidget(91, 35, 81, 18, () -> false, (BooleanConsumer) b -> {
             textFieldRename.triggerResponse();
             frequencyRenamePanel.closePanel();
-        }).setDisplayText("machine.universal.ok")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+        }).addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("machine.universal.ok")));
         frequencyRenamePanel.addWidget(new TJImageWidget(10, 15, 162, 18, DISPLAY));
         frequencyRenamePanel.addWidget(new AdvancedTextWidget(45, 4, (textList) -> {
             final int index = textFieldRename.getTextId().lastIndexOf(":");
@@ -423,15 +397,11 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
     private void createFrequencyAddPanel(PanelWidgetGroup frequencyAddPanel, NewTextFieldWidget<?> textFieldAdd) {
         frequencyAddPanel.addWidget(new TJToggleButtonWidget(10, 35, 81, 18, () -> false,
                 (BooleanConsumer) b -> frequencyAddPanel.closePanel())
-                .setDisplayText("machine.universal.cancel")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("machine.universal.cancel")));
         frequencyAddPanel.addWidget(new TJToggleButtonWidget(91, 35, 81, 18, () -> false, (BooleanConsumer) b -> {
             textFieldAdd.triggerResponse();
             frequencyAddPanel.closePanel();
-        }).setDisplayText("machine.universal.ok")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+        }).addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("machine.universal.ok")));
         frequencyAddPanel.addWidget(new TJImageWidget(10, 15, 162, 18, DISPLAY));
         frequencyAddPanel.addWidget(new AdvancedTextWidget(55, 4, textList ->
                 textList.add(new TextComponentTranslation("machine.universal.toggle.add.frequency")), 0x404040));
@@ -449,7 +419,7 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
                                            ObjectReference<UUID> playerUUID) {
         allowedPlayersPanel.addWidget(new TJImageWidget(3, 25, 176, 80, MULTIBLOCK_DISPLAY_BASE));
         allowedPlayersPanel.addWidget(new ButtonWidget<>(166, 4, 12, 12, "", clickData -> allowedPlayersPanel.closePanel())
-                .setTitleHoverTooltipText("tj.machine.universal.close_panel")
+                .addHoverTooltip("tj.machine.universal.close_panel")
                 .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
         allowedPlayersPanel.addWidget(new ScrollingWidgetGroup<>(3, 25, 178, 80)
                 .addSubWidget(new TJAdvancedTextWidget(2, 3, this.addPlayerDisplayText(searchResults, patternFlags, search),
@@ -487,10 +457,9 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
                     } else if (value) {
                         playerSearchPanel.openPanel();
                     }
-                }).setItemDisplay(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11))
-                .setHoverTooltipText("machine.universal.search.settings")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                }).addHoverTooltip("machine.universal.search.settings")
+                .addToggleTextures(TOGGLE_BUTTON_BACK, // infinity bimetal gear
+                        TJTextureArea.item(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11))));
     }
 
     private void createPlayerPermissionPanel(PanelWidgetGroup playerPermissionPanel, ObjectReference<UUID> playerUUID) {
@@ -498,56 +467,55 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
                 textList.add(new TextComponentTranslation("metaitem.ender_cover.edit_permission", playerUUID.getValue())), 0x404040));
         playerPermissionPanel.addWidget(new ButtonWidget<>(166, 4, 12, 12, "", clickData ->
                 playerPermissionPanel.closePanel())
-                .setTitleHoverTooltipText("tj.machine.universal.close_panel")
+                .addHoverTooltip("tj.machine.universal.close_panel")
                 .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
         playerPermissionPanel.addWidget(new TJToggleButtonWidget(3, 25, 88, 18,
                 () -> this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.CAN_SEE_ENTRIES) != 0,
                 (toggle, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.CAN_SEE_ENTRIES, toggle ? 1 : 0))
-                .setToggleDisplayText("machine.universal.false", "machine.universal.true")
-                .setHoverTooltipText("metaitem.ender_cover.permission.0")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.false"))
+                .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.true"))
+                .addHoverTooltip("metaitem.ender_cover.permission.0")
+                .addToggleTextures(TOGGLE_BUTTON_BACK));
         playerPermissionPanel.addWidget(new TJToggleButtonWidget(91, 25, 88, 18,
                 () -> this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.CAN_MODIFY_ENTRIES) != 0,
                 (toggle, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.CAN_MODIFY_ENTRIES, toggle ? 1 : 0))
-                .setToggleDisplayText("machine.universal.false", "machine.universal.true")
-                .setHoverTooltipText("metaitem.ender_cover.permission.1")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.false"))
+                .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.true"))
+                .addHoverTooltip("metaitem.ender_cover.permission.1")
+                .addToggleTextures(TOGGLE_BUTTON_BACK));
         playerPermissionPanel.addWidget(new TJToggleButtonWidget(3, 43, 88, 18,
                 () -> this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.CAN_USE_ENTRY) != 0,
                 (toggle, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.CAN_USE_ENTRY, toggle ? 1 : 0))
-                .setToggleDisplayText("machine.universal.false", "machine.universal.true")
-                .setHoverTooltipText("metaitem.ender_cover.permission.2")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.false"))
+                .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.true"))
+                .addHoverTooltip("metaitem.ender_cover.permission.2")
+                .addToggleTextures(TOGGLE_BUTTON_BACK));
         playerPermissionPanel.addWidget(new TJToggleButtonWidget(91, 43, 88, 18,
                 () -> this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.CAN_SEE_CHANNELS) != 0,
                 (toggle, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.CAN_SEE_CHANNELS, toggle ? 1 : 0))
-                .setToggleDisplayText("machine.universal.false", "machine.universal.true")
-                .setHoverTooltipText("metaitem.ender_cover.permission.3")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.false"))
+                .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.true"))
+                .addHoverTooltip("metaitem.ender_cover.permission.3")
+                .addToggleTextures(TOGGLE_BUTTON_BACK));
         playerPermissionPanel.addWidget(new TJToggleButtonWidget(3, 61, 88, 18,
                 () -> this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.CAN_MODIFY_CHANNELS) != 0,
                 (toggle, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.CAN_MODIFY_CHANNELS, toggle ? 1 : 0))
-                .setToggleDisplayText("machine.universal.false", "machine.universal.true")
-                .setHoverTooltipText("metaitem.ender_cover.permission.4")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.false"))
+                .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.true"))
+                .addHoverTooltip("metaitem.ender_cover.permission.4")
+                .addToggleTextures(TOGGLE_BUTTON_BACK));
         playerPermissionPanel.addWidget(new TJToggleButtonWidget(91, 61, 88, 18,
                 () -> this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.CAN_USE_CHANNEL) != 0,
                 (toggle, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.CAN_USE_CHANNEL, toggle ? 1 : 0))
-                .setToggleDisplayText("machine.universal.false", "machine.universal.true")
-                .setHoverTooltipText("metaitem.ender_cover.permission.5")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.false"))
+                .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.true"))
+                .addHoverTooltip("metaitem.ender_cover.permission.5")
+                .addToggleTextures(TOGGLE_BUTTON_BACK));
         playerPermissionPanel.addWidget(new NewTextFieldWidget<>(5, 79, 174, 18, true,
                 () -> String.valueOf(this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.MAX_THROUGHPUT)),
                 (text, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.MAX_THROUGHPUT, Long.parseLong(text)))
                 .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
-                .setTooltipText("metaitem.ender_cover.permission.6")
-                .setUpdateOnTyping(true));
+                .setTooltipText("metaitem.ender_cover.permission.6"));
     }
 
     private void addSearchTextWidgets(PanelWidgetGroup widgetGroup, int[][] patternFlags, int i) {
@@ -555,71 +523,53 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
         widgetGroup.addWidget(new AdvancedTextWidget(5, 76, textList ->
                 textList.add(new TextComponentTranslation("string.regex.flag", this.getFlags(patternFlags[i]))), 0x404040));
         widgetGroup.addWidget(new ButtonWidget<>(44, 4, 12, 12, "", clickData -> widgetGroup.closePanel())
-                .setTitleHoverTooltipText("tj.machine.universal.close_panel")
+                .addHoverTooltip("tj.machine.universal.close_panel")
                 .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
         widgetGroup.addWidget(new TJToggleButtonWidget(3, 20, 18, 18)
                 .setToggleButtonResponder((pressed, s) -> patternFlags[i][0] = pressed ? Pattern.UNIX_LINES : 0)
-                .setDisplayText("string.regex.pattern.unix_lines.flag")
-                .setHoverTooltipText("string.regex.pattern.unix_lines")
+                .addHoverTooltip("string.regex.pattern.unix_lines")
                 .setButtonSupplier(() -> patternFlags[i][0] != 0)
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.unix_lines.flag")));
         widgetGroup.addWidget(new TJToggleButtonWidget(21, 20, 18, 18)
                 .setToggleButtonResponder((pressed, s) -> patternFlags[i][1] = pressed ? Pattern.CASE_INSENSITIVE : 0)
-                .setDisplayText("string.regex.pattern.case_insensitive.flag")
-                .setHoverTooltipText("string.regex.pattern.case_insensitive")
+                .addHoverTooltip("string.regex.pattern.case_insensitive")
                 .setButtonSupplier(() -> patternFlags[i][1] != 0)
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.case_insensitive.flag")));
         widgetGroup.addWidget(new TJToggleButtonWidget(39, 20, 18, 18)
                 .setToggleButtonResponder((pressed, s) -> patternFlags[i][2] = pressed ? Pattern.COMMENTS : 0)
-                .setDisplayText("string.regex.pattern.comments.flag")
-                .setHoverTooltipText("string.regex.pattern.comments")
+                .addHoverTooltip("string.regex.pattern.comments")
                 .setButtonSupplier(() -> patternFlags[i][2] != 0)
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.comments.flag")));
         widgetGroup.addWidget(new TJToggleButtonWidget(3, 35, 18, 18)
                 .setToggleButtonResponder((pressed, s) -> patternFlags[i][3] = pressed ? Pattern.MULTILINE : 0)
-                .setDisplayText("string.regex.pattern.multiline.flag")
-                .setHoverTooltipText("string.regex.pattern.multiline")
+                .addHoverTooltip("string.regex.pattern.multiline")
                 .setButtonSupplier(() -> patternFlags[i][3] != 0)
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.multiline.flag")));
         widgetGroup.addWidget(new TJToggleButtonWidget(21, 35, 18, 18)
                 .setToggleButtonResponder((pressed, s) -> patternFlags[i][4] = pressed ? Pattern.LITERAL : 0)
-                .setDisplayText("string.regex.pattern.literal.flag")
-                .setHoverTooltipText("string.regex.pattern.literal")
+                .addHoverTooltip("string.regex.pattern.literal")
                 .setButtonSupplier(() -> patternFlags[i][4] != 0)
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.literal.flag")));
         widgetGroup.addWidget(new TJToggleButtonWidget(39, 35, 18, 18)
                 .setToggleButtonResponder((pressed, s) -> patternFlags[i][5] = pressed ? Pattern.DOTALL : 0)
-                .setDisplayText("string.regex.pattern.dotall.flag")
-                .setHoverTooltipText("string.regex.pattern.dotall")
+                .addHoverTooltip("string.regex.pattern.dotall")
                 .setButtonSupplier(() -> patternFlags[i][5] != 0)
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.dotall.flag")));
         widgetGroup.addWidget(new TJToggleButtonWidget(3, 53, 18, 18)
                 .setToggleButtonResponder((pressed, s) -> patternFlags[i][6] = pressed ? Pattern.UNICODE_CASE : 0)
-                .setDisplayText("string.regex.pattern.unicode_case.flag")
-                .setHoverTooltipText("string.regex.pattern.unicode_case")
+                .addHoverTooltip("string.regex.pattern.unicode_case")
                 .setButtonSupplier(() -> patternFlags[i][6] != 0)
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.unicode_case.flag")));
         widgetGroup.addWidget(new TJToggleButtonWidget(21, 53, 18, 18)
                 .setToggleButtonResponder((pressed, s) -> patternFlags[i][7] = pressed ? Pattern.CANON_EQ : 0)
-                .setDisplayText("string.regex.pattern.canon_eq.flag")
-                .setHoverTooltipText("string.regex.pattern.canon_eq")
+                .addHoverTooltip("string.regex.pattern.canon_eq")
                 .setButtonSupplier(() -> patternFlags[i][7] != 0)
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.canon_eq.flag")));
         widgetGroup.addWidget(new TJToggleButtonWidget(39, 53, 18, 18)
                 .setToggleButtonResponder((pressed, s) -> patternFlags[i][8] = pressed ? Pattern.UNICODE_CHARACTER_CLASS : 0)
-                .setDisplayText("string.regex.pattern.unicode_character_class.flag")
-                .setHoverTooltipText("string.regex.pattern.unicode_character_class")
+                .addHoverTooltip("string.regex.pattern.unicode_character_class")
                 .setButtonSupplier(() -> patternFlags[i][8] != 0)
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.unicode_character_class.flag")));
     }
 
     private int getFlags(int[] flags) {

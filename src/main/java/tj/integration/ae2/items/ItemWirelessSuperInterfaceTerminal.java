@@ -183,24 +183,33 @@ public class ItemWirelessSuperInterfaceTerminal extends ToolWirelessTerminal imp
         final ObjectReference<String> searchInputs = new ObjectReference<>("");
         final ObjectReference<String> searchOutputs = new ObjectReference<>("");
         final ObjectReference<String> searchInterface = new ObjectReference<>("");
-        tab.add(new TJToggleButtonWidget(-18, 88, 16, 16, TJGuiTextures.TOGGLE_INTERFACE_TERMINAL, validPatterns::isValue, validPatterns::setValue)
-                .setToggleTooltipHoverText("gui.tooltips.appliedenergistics2.ToggleShowOnlyInvalidInterfaceOffDesc", "gui.tooltips.appliedenergistics2.ToggleShowOnlyInvalidInterfaceOnDesc")
-                .setToggleTitleTooltipHoverText("gui.tooltips.appliedenergistics2.ToggleShowOnlyInvalidInterface", "gui.tooltips.appliedenergistics2.ToggleShowOnlyInvalidInterface"));
-        tab.add(new TJToggleButtonWidget(-18, 108, 16, 16, TJGuiTextures.TOGGLE_SHOW_INTERFACES, showInterfaces::isValue, showInterfaces::setValue)
-                .setToggleTooltipHoverText("gui.tooltips.appliedenergistics2.ToggleShowFullInterfacesOnDesc", "gui.tooltips.appliedenergistics2.ToggleShowFullInterfacesOffDesc")
-                .setToggleTitleTooltipHoverText("gui.tooltips.appliedenergistics2.ToggleShowFullInterfaces", "gui.tooltips.appliedenergistics2.ToggleShowFullInterfaces"));
-        tab.add(new TJToggleButtonWidget(-18, 128, 16, 16, TJGuiTextures.TOGGLE_CRAFTING_INTERFACES, showCraftingInterfaces::isValue, showCraftingInterfaces::setValue)
-                .setToggleTooltipHoverText("gui.tooltips.appliedenergistics2.ToggleMolecularAssemblersOffDesc", "gui.tooltips.appliedenergistics2.ToggleMolecularAssemblersOnDesc")
-                .setToggleTitleTooltipHoverText("gui.tooltips.appliedenergistics2.ToggleMolecularAssemblers", "gui.tooltips.appliedenergistics2.ToggleMolecularAssemblers"));
-        tab.add(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchInputs::getValue, (s, id) -> searchInputs.setValue(s))
+        tab.add(new TJToggleButtonWidget(-18, 88, 16, 16, TJGuiTextures.TOGGLE_INTERFACE_TERMINAL,
+                validPatterns::isValue, validPatterns::setValue)
+                .addHoverTooltip("gui.tooltips.appliedenergistics2.ToggleShowOnlyInvalidInterface")
+                .addHoverTooltip(false, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.ToggleShowOnlyInvalidInterfaceOffDesc")
+                .addHoverTooltip(true, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.ToggleShowOnlyInvalidInterfaceOnDesc"));
+        tab.add(new TJToggleButtonWidget(-18, 108, 16, 16, TJGuiTextures.TOGGLE_SHOW_INTERFACES,
+                showInterfaces::isValue, showInterfaces::setValue)
+                .addHoverTooltip("gui.tooltips.appliedenergistics2.ToggleShowFullInterfaces")
+                .addHoverTooltip(false, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.ToggleShowFullInterfacesOnDesc")
+                .addHoverTooltip(true, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.ToggleShowFullInterfacesOffDesc"));
+        tab.add(new TJToggleButtonWidget(-18, 128, 16, 16, TJGuiTextures.TOGGLE_CRAFTING_INTERFACES,
+                showCraftingInterfaces::isValue, showCraftingInterfaces::setValue)
+                .addHoverTooltip("gui.tooltips.appliedenergistics2.ToggleMolecularAssemblers")
+                .addHoverTooltip(false, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.ToggleMolecularAssemblersOffDesc")
+                .addHoverTooltip(true, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.ToggleMolecularAssemblersOnDesc"));
+        tab.add(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchInputs::getValue,
+                (s, id) -> searchInputs.setValue(s))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .setTooltipText("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                 .setUpdateOnTyping(true));
-        tab.add(new NewTextFieldWidget<>(7, 20, 90, 12, true, searchOutputs::getValue, (s, id) -> searchOutputs.setValue(s))
+        tab.add(new NewTextFieldWidget<>(7, 20, 90, 12, true, searchOutputs::getValue,
+                (s, id) -> searchOutputs.setValue(s))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .setTooltipText("gui.tooltips.appliedenergistics2.SearchFieldOutputs")
                 .setUpdateOnTyping(true));
-        tab.add(new NewTextFieldWidget<>(7, 34, 90, 12, true, searchInterface::getValue, (s, id) -> searchInterface.setValue(s))
+        tab.add(new NewTextFieldWidget<>(7, 34, 90, 12, true, searchInterface::getValue,
+                (s, id) -> searchInterface.setValue(s))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .setTooltipText("gui.tooltips.appliedenergistics2.SearchFieldNames")
                 .setUpdateOnTyping(true));
@@ -233,9 +242,11 @@ public class ItemWirelessSuperInterfaceTerminal extends ToolWirelessTerminal imp
         final ObjectReference<String> searchName = new ObjectReference<>("");
         final AEGhostItemListWidget<IInterfaceHost> aeItemListConfig = new AEGhostItemListWidget<>(7, 22, 162, 190, gridNode, TileInterface.class, TileDualInterface.class, TileSuperInterface.class, TileSuperDualInterface.class, TileStockingInterface.class, TileStockingDualInterface.class, TileSuperUltimateInterface.class,
                 PartInterface.class, PartDualInterface.class, PartSuperInterface.class, PartSuperDualInterface.class, PartStockingInterface.class, PartStockingDualInterface.class, PartSuperUltimateInterface.class);
-        tab.add(new TJToggleButtonWidget(-18, 88, 16, 16, TJGuiTextures.TOGGLE_SHOW_INTERFACES, showInterfaces::isValue, showInterfaces::setValue)
-                .setToggleTooltipHoverText("gui.tooltips.appliedenergistics2.ToggleShowFullInterfacesOnDesc", "gui.tooltips.appliedenergistics2.ToggleShowFullInterfacesOffDesc")
-                .setToggleTitleTooltipHoverText("gui.tooltips.appliedenergistics2.ToggleShowFullInterfaces", "gui.tooltips.appliedenergistics2.ToggleShowFullInterfaces"));
+        tab.add(new TJToggleButtonWidget(-18, 88, 16, 16, TJGuiTextures.TOGGLE_SHOW_INTERFACES,
+                showInterfaces::isValue, showInterfaces::setValue)
+                        .addHoverTooltip("gui.tooltips.appliedenergistics2.ToggleShowFullInterfaces")
+                        .addHoverTooltip(false, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.ToggleShowFullInterfacesOnDesc")
+                        .addHoverTooltip(true, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.ToggleShowFullInterfacesOffDesc"));
         tab.add(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchName::getValue, (s, id) -> searchName.setValue(s))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .setTooltipText("gui.tooltips.appliedenergistics2.SearchFieldInputs")
@@ -285,9 +296,11 @@ public class ItemWirelessSuperInterfaceTerminal extends ToolWirelessTerminal imp
         final ObjectReference<String> searchName = new ObjectReference<>("");
         final AEItemListWidget<IInterfaceHost> aeItemListStorage = new AEItemListWidget<>(7, 22, 162, 190, gridNode, TileInterface.class, TileDualInterface.class, TileSuperInterface.class, TileSuperDualInterface.class, TileStockingInterface.class, TileStockingDualInterface.class, TilePatternInterface.class, TileSuperUltimateInterface.class,
                 PartInterface.class, PartDualInterface.class, PartSuperInterface.class, PartSuperDualInterface.class, PartStockingInterface.class, PartStockingDualInterface.class, PartPatternInterface.class, PartSuperUltimateInterface.class);
-        tab.add(new TJToggleButtonWidget(-18, 88, 16, 16, TJGuiTextures.TOGGLE_SHOW_INTERFACES, showInterfaces::isValue, showInterfaces::setValue)
-                .setToggleTooltipHoverText("gui.tooltips.appliedenergistics2.ToggleShowFullInterfacesOnDesc", "gui.tooltips.appliedenergistics2.ToggleShowFullInterfacesOffDesc")
-                .setToggleTitleTooltipHoverText("gui.tooltips.appliedenergistics2.ToggleShowFullInterfaces", "gui.tooltips.appliedenergistics2.ToggleShowFullInterfaces"));
+        tab.add(new TJToggleButtonWidget(-18, 88, 16, 16, TJGuiTextures.TOGGLE_SHOW_INTERFACES,
+                showInterfaces::isValue, showInterfaces::setValue)
+                        .addHoverTooltip("gui.tooltips.appliedenergistics2.ToggleShowFullInterfaces")
+                        .addHoverTooltip(false, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.ToggleShowFullInterfacesOnDesc")
+                        .addHoverTooltip(true, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.ToggleShowFullInterfacesOffDesc"));
         tab.add(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchName::getValue, (s, id) -> searchName.setValue(s))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .setTooltipText("gui.tooltips.appliedenergistics2.SearchFieldInputs")

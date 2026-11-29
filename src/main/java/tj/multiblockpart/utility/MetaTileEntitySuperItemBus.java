@@ -126,9 +126,11 @@ public class MetaTileEntitySuperItemBus extends GAMetaTileEntityMultiblockPart i
         widgetGroup.addWidget(new ImageWidget(169, 72 * tier, 18, 18, GuiTextures.DISPLAY));
         widgetGroup.addWidget(new AdvancedTextWidget(170, 5 + 72 * tier, this::addDisplayText, 0xFFFFFF));
         widgetGroup.addWidget(new TJToggleButtonWidget(169, -18 + 72 * tier, 18, 18, TJGuiTextures.TOGGLE_UP_BUTTON, () -> false, this::onIncrement)
-                .setToggleTitleTooltipHoverText("machine.universal.toggle.increment.disabled", "machine.universal.toggle.increment.enabled"));
+                .addHoverTooltip(false, "machine.universal.toggle.increment.disabled")
+                .addHoverTooltip(true, "machine.universal.toggle.increment.enabled"));
         widgetGroup.addWidget(new TJToggleButtonWidget(169, 18 + 72 * tier, 18, 18, TJGuiTextures.TOGGLE_DOWN_BUTTON, () -> false, this::onDecrement)
-                .setToggleTitleTooltipHoverText("machine.universal.toggle.decrement.disabled", "machine.universal.toggle.decrement.enabled"));
+                .addHoverTooltip(false, "machine.universal.toggle.decrement.disabled")
+                .addHoverTooltip(true, "machine.universal.toggle.decrement.enabled"));
         widgetGroup.addWidget(new GhostCircuitWidget(this.ghostCircuitSlot, 169, 40 + 72 * tier));
         for (int i = 0; i < bus.getSlots(); i++) {
             widgetGroup.addWidget(new SlotWidget(bus, i, 7 + 18 * (i % 10), 14 + 18 * (i / 10), true, !this.isExport)

@@ -25,6 +25,7 @@ import net.minecraftforge.common.capabilities.Capability;
 import tj.integration.ae2.ITickSetter;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
+import tj.mui.TJTextureArea;
 import tj.mui.widgets.ButtonWidget;
 import tj.mui.widgets.PopUpWidget;
 import tj.mui.widgets.TJModularUI;
@@ -94,7 +95,8 @@ public class CreativeEnergyCover extends CoverBehavior implements ITickable, Cov
                         .setItemLabel(TJMetaItems.CREATIVE_ENERGY_COVER.getStackForm()).setLocale("metaitem.creative.energy.cover.name"))
                 .widget(new TJToggleButtonWidget(26, 9, 124, 18, GuiTextures.VANILLA_BUTTON, () -> this.simulateVoltage, this::setSimulateVoltage))
                 .widget(new TJToggleButtonWidget(151, 9, 18, 18, GuiTextures.VANILLA_BUTTON, () -> this.isDraining, this::setDraining)
-                        .setToggleDisplayText("machine.universal.mode.transfer.in", "machine.universal.mode.transfer.out"))
+                        .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.mode.transfer.in"))
+                        .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.mode.transfer.out")))
                 .widget(new PopUpWidget<>()
                         .setClickToDefault(false)
                         .setIndexSupplier(() -> this.simulateVoltage ? 1 : 0)
@@ -140,10 +142,10 @@ public class CreativeEnergyCover extends CoverBehavior implements ITickable, Cov
                             return false;
                         }).addPopup(widgetGroup -> false))
                 .widget(new TJToggleButtonWidget(174, 105, 18, 18, TJGuiTextures.TOGGLE_RESET_BUTTON, () -> false, this::onReset)
-                        .setTitleHoverTooltipText("machine.universal.toggle.reset.disabled"))
+                        .addHoverTooltip("machine.universal.toggle.reset.disabled"))
                 .widget(new TJToggleButtonWidget(174, 162, 18, 18, TJGuiTextures.TOGGLE_POWER_BUTTON, this::isWorkingEnabled, this::setWorkingEnabled)
-                        .setToggleTitleTooltipHoverText("machine.universal.toggle.run.mode.disabled",
-                                "machine.universal.toggle.run.mode.enabled"))
+                        .addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
+                        .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"))
                 .widget(new NewTextFieldWidget<>(7, 82, 162, 18, true, () -> String.valueOf(this.ticks), (text, id) ->
                         this.setTickTime(Long.parseLong(text)))
                         .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
@@ -156,10 +158,9 @@ public class CreativeEnergyCover extends CoverBehavior implements ITickable, Cov
                     } else if (value) {
                         panelWidgetGroup.openPanel();
                     }
-                }).setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
-                        .setItemDisplay(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11)) // infinity bimetal gear
-                        .setHoverTooltipText("tj.machine.universal.ticks.operation_configure")
-                        .useToggleTexture(true))
+                }).addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK, // infinity bimetal gear
+                                TJTextureArea.item(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11)))
+                        .addHoverTooltip("tj.machine.universal.ticks.operation_configure"))
                 .widget(panelWidgetGroup)
                 .build();
     }

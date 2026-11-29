@@ -152,12 +152,14 @@ public abstract class ParallelRecipeMapMultiblockController extends TJMultiblock
             workableTab.add(new TJCycleButtonWidget<>(175, 133, 18, 18, BatchMode.class, () -> this.batchMode, this::setBatchMode)
                     .setCycleTextures(BUTTON_BATCH_ONE, BUTTON_BATCH_FOUR, BUTTON_BATCH_SIXTEEN, BUTTON_BATCH_SIXTY_FOUR, BUTTON_BATCH_TWO_HUNDRED_FIFTY_SIX)
                     .setTooltipFormat(() -> ArrayUtils.toArray(String.valueOf(this.batchMode.getAmount())))
-                    .setHoverTooltipText("machine.universal.batch.amount")
+                    .addHoverTooltip("machine.universal.batch.amount")
                     .addBackgroundTextures(EMPTY_BUTTON));
             workableTab.add(new TJToggleButtonWidget(175, 151, 18, 18, TOGGLE_ITEM_VOID_BUTTON, this.recipeLogic::isVoidingItems, this.recipeLogic::setVoidingItems)
-                    .setToggleTitleTooltipHoverText("machine.universal.toggle.item_voiding.disabled", "machine.universal.toggle.item_voiding.enabled"));
+                    .addHoverTooltip(false, "machine.universal.toggle.item_voiding.disabled")
+                    .addHoverTooltip(true, "machine.universal.toggle.item_voiding.enabled"));
             workableTab.add(new TJToggleButtonWidget(175, 169, 18, 18, TOGGLE_FLUID_VOID_BUTTON, this.recipeLogic::isVoidingFluids, this.recipeLogic::setVoidingFluids)
-                    .setToggleTitleTooltipHoverText("machine.universal.toggle.fluid_voiding.disabled", "machine.universal.toggle.fluid_voiding.enabled"));
+                    .addHoverTooltip(false, "machine.universal.toggle.fluid_voiding.disabled")
+                    .addHoverTooltip(true, "machine.universal.toggle.fluid_voiding.enabled"));
             workableTab.add(new ScrollingWidgetGroup<>(10, -11, 185, 140)
                     .addSubWidget(new AdvancedDisplayWidget(0, 2, this::addWorkableDisplayText, 0xFFFFFF)
                             .setClickHandler(this::handleWorkableDisplayClick)
@@ -166,11 +168,13 @@ public abstract class ParallelRecipeMapMultiblockController extends TJMultiblock
         });
         tabBuilder.addTab("tj.multiblock.tab.debug", MetaItems.WRENCH.getStackForm(), debugTab -> {
             debugTab.add(new TJToggleButtonWidget(175, 133, 18, 18, TOGGLE_RESET_BUTTON, () -> false, b -> this.recipeLogic.getRecipeLRUCache().clear())
-                    .setTitleHoverTooltipText("tj.multiblock.parallel.recipe.clear.disabled"));
+                    .addHoverTooltip("tj.multiblock.parallel.recipe.clear.disabled"));
             debugTab.add(new TJToggleButtonWidget(175, 151, 18, 18, TOGGLE_ITEM_VOID_BUTTON, this.recipeLogic::isVoidingItems, this.recipeLogic::setVoidingItems)
-                    .setToggleTitleTooltipHoverText("machine.universal.toggle.item_voiding.disabled", "machine.universal.toggle.item_voiding.enabled"));
+                    .addHoverTooltip(false, "machine.universal.toggle.item_voiding.disabled")
+                    .addHoverTooltip(true, "machine.universal.toggle.item_voiding.enabled"));
             debugTab.add(new TJToggleButtonWidget(175, 169, 18, 18, TOGGLE_FLUID_VOID_BUTTON, this.recipeLogic::isVoidingFluids, this.recipeLogic::setVoidingFluids)
-                    .setToggleTitleTooltipHoverText("machine.universal.toggle.fluid_voiding.disabled", "machine.universal.toggle.fluid_voiding.enabled"));
+                    .addHoverTooltip(false, "machine.universal.toggle.fluid_voiding.disabled")
+                    .addHoverTooltip(true, "machine.universal.toggle.fluid_voiding.enabled"));
             debugTab.add(new ScrollingWidgetGroup<>(10, -11, 185, 140)
                     .addSubWidget(new AdvancedDisplayWidget(0, 2, this::addDebugDisplayText, 0xFFFFFF)
                             .setMaxWidthLimit(180))
@@ -182,7 +186,8 @@ public abstract class ParallelRecipeMapMultiblockController extends TJMultiblock
     protected void mainDisplayTab(List<Widget> widgetGroup) {
         super.mainDisplayTab(widgetGroup);
         widgetGroup.add(new TJToggleButtonWidget(175, 151, 18, 18, TJGuiTextures.TOGGLE_DISTINCT_BUTTON, this.recipeLogic::isDistinct, this.recipeLogic::setDistinct)
-                .setToggleTitleTooltipHoverText("machine.universal.toggle.distinct.mode.disabled", "machine.universal.toggle.distinct.mode.enabled"));
+                .addHoverTooltip(false, "machine.universal.toggle.distinct.mode.disabled")
+                .addHoverTooltip(true, "machine.universal.toggle.distinct.mode.enabled"));
     }
 
     @Override

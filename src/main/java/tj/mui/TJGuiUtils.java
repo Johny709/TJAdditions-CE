@@ -189,23 +189,23 @@ public final class TJGuiUtils {
                     .widget(new ButtonWidget<>(-122, 180, 18, 18, "*2", data ->
                             changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m * 2,
                                     () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                            .addHoverTooltip("gui.pattern_term.auto_fill_pattern.MULTIPLY_2.text")
-                            .addHoverTooltip(TextFormatting.GRAY, "gui.action.MULTIPLY_2.name"))
+                            .addHoverTooltip("gui.action.MULTIPLY_2.name")
+                            .addHoverTooltip(TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.MULTIPLY_2.text"))
                     .widget(new ButtonWidget<>(-122, 198, 18, 18, "/2", data ->
                             changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m / 2,
                                     () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                            .addHoverTooltip("gui.pattern_term.auto_fill_pattern.DIVIDE_2.text")
-                            .addHoverTooltip(TextFormatting.GRAY, "gui.action.DIVIDE_2.name"))
+                            .addHoverTooltip("gui.action.DIVIDE_2.name")
+                            .addHoverTooltip(TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.DIVIDE_2.text"))
                     .widget(new ButtonWidget<>(-104, 180, 18, 18, "*3", data ->
                             changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m * 3,
                                     () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                            .addHoverTooltip("gui.pattern_term.auto_fill_pattern.MULTIPLY_3.text")
-                            .addHoverTooltip(TextFormatting.GRAY, "gui.action.MULTIPLY_3.name"))
+                            .addHoverTooltip("gui.action.MULTIPLY_3.name")
+                            .addHoverTooltip(TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.MULTIPLY_3.text"))
                     .widget(new ButtonWidget<>(-104, 198, 18, 18, "/3", data ->
                             changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m / 3,
                                     () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                            .addHoverTooltip("gui.pattern_term.auto_fill_pattern.DIVIDE_3.text")
-                            .addHoverTooltip(TextFormatting.GRAY, "gui.action.DIVIDE_3.name"))
+                            .addHoverTooltip("gui.action.DIVIDE_3.name")
+                            .addHoverTooltip(TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.DIVIDE_3.text"))
                     .widget(new ButtonWidget<>(-86, 180, 18, 18, "+1", data ->
                             changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m + 1,
                                     () -> writePatternMultiToolToNBT(multiPatternSlots, invTag)))
@@ -537,9 +537,7 @@ public final class TJGuiUtils {
                 player.sendMessage(new TextComponentTranslation("metaitem.ender_cover.operation_false"));
         });
         failPanel.addWidget(new TJToggleButtonWidget(3, 19, 176, 18, () -> false, (BooleanConsumer) b -> failPanel.closePanel())
-                .setDisplayText("machine.universal.ok")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("machine.universal.ok")));
         failPanel.addWidget(new AdvancedTextWidget(30, 4, textList ->
                 textList.add(new TextComponentTranslation("metaitem.ender_cover.operation_false")), 0x404040));
         return failPanel;

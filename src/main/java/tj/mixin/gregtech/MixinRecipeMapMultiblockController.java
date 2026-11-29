@@ -62,7 +62,8 @@ public abstract class MixinRecipeMapMultiblockController extends MixinMultiblock
     protected void addMainDisplayTab(List<Widget> widgetGroup) {
         super.addMainDisplayTab(widgetGroup);
         widgetGroup.add(new TJToggleButtonWidget(175, 169, 18, 18, TOGGLE_POWER_BUTTON, this.recipeMapWorkable::isWorkingEnabled, this.recipeMapWorkable::setWorkingEnabled)
-                .setToggleTitleTooltipHoverText("machine.universal.toggle.run.mode.disabled", "machine.universal.toggle.run.mode.enabled"));
+                .addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
+                .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"));
     }
 
     @Override

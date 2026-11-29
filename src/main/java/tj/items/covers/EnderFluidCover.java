@@ -20,6 +20,7 @@ import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.IFluidTank;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
+import tj.mui.TJTextureArea;
 import tj.mui.widgets.ButtonWidget;
 import tj.mui.widgets.impl.*;
 import tj.textures.TJSimpleOverlayRenderer;
@@ -104,10 +105,10 @@ public class EnderFluidCover extends AbstractEnderCover<FluidTank> {
     protected void addExtraWidgetsInChannelTab(List<Widget> tab) {
         final PanelWidgetGroup panelWidgetGroup = new PanelWidgetGroup(94, 43, 78, 96, BORDERED_BACKGROUND)
                 .addSubWidget(new TJToggleButtonWidget(3, 75, 18, 18, BUTTON_BLACKLIST, this::isFilterBlacklist, this::setFilterBlacklist)
-                        .setToggleTitleTooltipHoverText("cover.filter.blacklist.disabled",
-                                "cover.filter.blacklist.enabled"));
+                        .addHoverTooltip(false, "cover.filter.blacklist.disabled")
+                        .addHoverTooltip(true, "cover.filter.blacklist.enabled"));
         panelWidgetGroup.addWidget(new ButtonWidget<>(57, 75, 18, 18, "", clickData -> panelWidgetGroup.closePanel())
-                .setTitleHoverTooltipText("tj.machine.universal.close_panel")
+                .addHoverTooltip("tj.machine.universal.close_panel")
                 .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
         tab.add(new TJTankWidget(this::getFluidTank, 7, 38, 18, 18)
                 .setBackgroundTexture(FLUID_SLOT)
@@ -126,10 +127,8 @@ public class EnderFluidCover extends AbstractEnderCover<FluidTank> {
             } else if (value) {
                 panelWidgetGroup.openPanel();
             }
-        }).setItemDisplay(MetaItems.FLUID_FILTER.getStackForm())
-                .setTitleHoverTooltipText("cover.pump.fluid_filter.title")
-                .setToggleTexture(TOGGLE_BUTTON_BACK)
-                .useToggleTexture(true));
+        }).addHoverTooltip("cover.pump.fluid_filter.title")
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.item(MetaItems.FLUID_FILTER.getStackForm())));
         tab.add(panelWidgetGroup);
     }
 

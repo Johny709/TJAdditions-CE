@@ -86,7 +86,7 @@ public abstract class MixinGARecipeMapMultiblockController extends MixinRecipeMa
         super.addNewTabs(tabBuilder);
         tabBuilder.addTab("tj.multiblock.tab.debug", MetaItems.WRENCH.getStackForm(), debugTab -> {
             debugTab.add(new TJToggleButtonWidget(175, 133, 18, 18, TOGGLE_RESET_BUTTON, () -> false, b -> this.recipeMapWorkable.previousRecipe.clear())
-                    .setTitleHoverTooltipText("tj.multiblock.parallel.recipe.clear.disabled"));
+                    .addHoverTooltip("tj.multiblock.parallel.recipe.clear.disabled"));
             debugTab.add(new ScrollingWidgetGroup<>(10, -11, 185, 140)
                     .addSubWidget(new AdvancedDisplayWidget(0, 0, this::configureDebugDisplayText, 0xFFFFFF)
                             .setMaxWidthLimit(180))
@@ -99,7 +99,8 @@ public abstract class MixinGARecipeMapMultiblockController extends MixinRecipeMa
         super.addMainDisplayTab(widgetGroup);
         if (this.canDistinct)
             widgetGroup.add(new TJToggleButtonWidget(175, 151, 18, 18, TJGuiTextures.TOGGLE_DISTINCT_BUTTON, () -> this.isDistinct, this::setDistinctMode)
-                    .setToggleTitleTooltipHoverText("machine.universal.toggle.distinct.mode.disabled", "machine.universal.toggle.distinct.mode.enabled"));
+                    .addHoverTooltip(false, "machine.universal.toggle.distinct.mode.disabled")
+                    .addHoverTooltip(true, "machine.universal.toggle.distinct.mode.enabled"));
     }
 
     @Override

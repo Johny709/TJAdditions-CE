@@ -66,14 +66,14 @@ public abstract class MixinGASimpleMachineMetaTileEntity extends MixinGAWorkable
             if (this.exportItems.getSlots() > 0) {
                 uiBuilder.widget(new TJToggleButtonWidget(leftButtonStart.getAndIncrement(18), 26 + offsetY, 18, 18,
                         GuiTextures.BUTTON_ITEM_OUTPUT, this::isAutoOutputItems, this::setAutoOutputItems)
-                        .setToggleTitleTooltipHoverText("gregtech.gui.item_auto_output.tooltip.disabled",
-                                "gregtech.gui.item_auto_output.tooltip.enabled"));
+                        .addHoverTooltip(false, "gregtech.gui.item_auto_output.tooltip.disabled")
+                        .addHoverTooltip(true, "gregtech.gui.item_auto_output.tooltip.enabled"));
             }
             if (this.exportFluids.getTanks() > 0) {
                 uiBuilder.widget(new TJToggleButtonWidget(leftButtonStart.getAndIncrement(18), 26 + offsetY, 18, 18,
                         GuiTextures.BUTTON_FLUID_OUTPUT, this::isAutoOutputFluids, this::setAutoOutputFluids)
-                        .setToggleTitleTooltipHoverText("gregtech.gui.fluid_auto_output.tooltip.disabled",
-                                "gregtech.gui.fluid_auto_output.tooltip.enabled"));
+                        .addHoverTooltip(false, "gregtech.gui.fluid_auto_output.tooltip.disabled")
+                        .addHoverTooltip(true, "gregtech.gui.fluid_auto_output.tooltip.enabled"));
             }
             uiBuilder.bindPlayerInventory(player.inventory, 48 + offsetY)
                     .widget(new ImageWidget(79, 42, 18, 18, GuiTextures.INDICATOR_NO_ENERGY)
@@ -84,12 +84,12 @@ public abstract class MixinGASimpleMachineMetaTileEntity extends MixinGAWorkable
                     .widget(new TJCycleButtonWidget<>(leftButtonStart.getAndIncrement(18), 26 + offsetY, 18, 18, VoltageOverclock.class,
                             () -> VoltageOverclock.values()[this.workable.getOverclockTier()],
                             voltage -> this.workable.setOverclockTier(Math.min(this.getTier() + 1, voltage.ordinal())))
-                            .setTitleHoverTooltipText("gregtech.gui.overclock.description")
+                            .addHoverTooltip("gregtech.gui.overclock.description")
                             .addBackgroundTextures(TJGuiTextures.EMPTY_BUTTON))
                     .widget(new TJToggleButtonWidget(leftButtonStart.getAndIncrement(18), 26 + offsetY, 18, 18, GuiTextures.TOGGLE_BUTTON_BACK,
                             this.workable::isCheckOutputsFitBeforeStarting, this.workable::setCheckOutputsFitBeforeStarting)
-                            .setToggleTitleTooltipHoverText("gregtech.multiblock.check_output_fit_before.disabled",
-                                    "gregtech.multiblock.check_output_fit_before.enabled"))
+                            .addHoverTooltip(false, "gregtech.multiblock.check_output_fit_before.disabled")
+                            .addHoverTooltip(true, "gregtech.multiblock.check_output_fit_before.enabled"))
                     .widget(new GhostCircuitWidget(this.ghostCircuitInventory, 151, 26 + offsetY))
                     .image(-28, 0, 26, 104, GuiTextures.BORDERED_BACKGROUND)
                     .image(-28, 138, 26, 26, GuiTextures.BORDERED_BACKGROUND)
@@ -107,8 +107,8 @@ public abstract class MixinGASimpleMachineMetaTileEntity extends MixinGAWorkable
                             .setBackgroundTexture(GuiTextures.SLOT, GuiTextures.CHARGER_OVERLAY))
                     .widget(new TJToggleButtonWidget(-24, 142, 18, 18, TJGuiTextures.TOGGLE_POWER_BUTTON, this.workable::isWorkingEnabled,
                             this.workable::setWorkingEnabled)
-                            .setToggleTitleTooltipHoverText("machine.universal.toggle.run.mode.disabled",
-                                    "machine.universal.toggle.run.mode.enabled"))
+                            .addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
+                            .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"))
                     .widget(displayWidget);
         }));
     }

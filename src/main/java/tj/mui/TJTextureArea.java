@@ -2,9 +2,12 @@ package tj.mui;
 
 import gregtech.api.gui.resources.AdoptableTextureArea;
 import gregtech.api.gui.resources.TextureArea;
+import net.minecraft.block.Block;
+import net.minecraft.client.resources.I18n;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fml.common.FMLCommonHandler;
 import tj.TJ;
 
 public final class TJTextureArea {
@@ -41,11 +44,21 @@ public final class TJTextureArea {
         return item(new ItemStack(item));
     }
 
+    public static TextureArea item(Block block) {
+        return item(new ItemStack(block));
+    }
+
     public static TextureArea item(ItemStack item) {
         return new ItemTextureArea(item);
     }
 
     public static TextureArea text(String text) {
         return new TextTextureArea(text);
+    }
+
+    public static TextureArea lang(String lang, Object... args) {
+        if (FMLCommonHandler.instance().getSide().isClient())
+            lang = I18n.format(lang, args);
+        return new TextTextureArea(lang);
     }
 }

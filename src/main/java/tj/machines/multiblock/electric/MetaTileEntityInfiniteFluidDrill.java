@@ -112,7 +112,8 @@ public class MetaTileEntityInfiniteFluidDrill extends TJMultiblockControllerBase
     protected void mainDisplayTab(List<Widget> widgetGroup) {
         super.mainDisplayTab(widgetGroup);
         widgetGroup.add(new TJToggleButtonWidget(175, 151, 18, 18, TJGuiTextures.TOGGLE_FLUID_VOID_BUTTON, this.workableHandler::isVoidingFluids, this.workableHandler::setVoidingFluids)
-                .setToggleTitleTooltipHoverText("machine.universal.toggle.fluid_voiding.disabled", "machine.universal.toggle.fluid_voiding.enabled"));
+                .addHoverTooltip(false, "machine.universal.toggle.fluid_voiding.disabled")
+                .addHoverTooltip(true, "machine.universal.toggle.fluid_voiding.enabled"));
     }
 
     @Override

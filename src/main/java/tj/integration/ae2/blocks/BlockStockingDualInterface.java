@@ -19,6 +19,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
@@ -152,11 +153,15 @@ public class BlockStockingDualInterface extends BlockInterface {
                     .setActiveBackgroundTexture(GuiTextures.SLOT));
         }
         tab.add(selectionWidgetGroup);
-        tab.add(new TJToggleButtonWidget(-18, 58, 16, 16, TJGuiTextures.TOGGLE_AUTO_PULL, () -> duality.getConfigManager().getSetting(Settings.BLOCK).ordinal() == 0, superDualInterface::setItemAutoPull)
-                .setToggleTooltipHoverText("tile.me.stocking_interface.auto_pull", "tile.me.stocking_interface.auto_pull"));
-        tab.add(new TJToggleButtonWidget(-18, 76, 16, 16, TJGuiTextures.TOGGLE_BLOCKING_MODE, () -> duality.getConfigManager().getSetting(Settings.STICKY_MODE).ordinal() == 0, superDualInterface::setItemAutoPush)
-                .setToggleTooltipHoverText("tile.me.stocking_interface.auto_push", "tile.me.stocking_interface.auto_push")
-                .setInvertTexture(true));
+        tab.add(new TJToggleButtonWidget(-18, 58, 16, 16, TJGuiTextures.TOGGLE_AUTO_PULL,
+                () -> duality.getConfigManager().getSetting(Settings.BLOCK).ordinal() == 0, superDualInterface::setItemAutoPull)
+                .addHoverTooltip("tile.me.stocking_interface.auto_pull")
+                .addHoverTooltip(TextFormatting.GRAY, "tile.me.stocking_interface.auto_pull.description",
+                        superDualInterface.getInterfaceDuality().getConfig().getSlots()));
+        tab.add(new TJToggleButtonWidget(-18, 76, 16, 16, TJGuiTextures.TOGGLE_BLOCKING_MODE,
+                () -> duality.getConfigManager().getSetting(Settings.STICKY_MODE).ordinal() == 0, superDualInterface::setItemAutoPush)
+                .addHoverTooltip("tile.me.stocking_interface.auto_push")
+                .addHoverTooltip(TextFormatting.GRAY, "tile.me.stocking_interface.auto_push.description"));
         tab.add(TJGuiUtils.createItemConfigPanel(superDualInterface, selectionWidgetGroup));
     }
 
@@ -179,10 +184,14 @@ public class BlockStockingDualInterface extends BlockInterface {
         }
         tab.add(new LabelWidget(7, 181, "gui.appliedenergistics2.StoredFluids"));
         tab.add(new LabelWidget(7, 23, "gui.appliedenergistics2.Config"));
-        tab.add(new TJToggleButtonWidget(-18, 58, 16, 16, TJGuiTextures.TOGGLE_AUTO_PULL, () -> duality.getConfigManager().getSetting(Settings.BLOCK).ordinal() == 0, superDualInterface::setFluidAutoPull)
-                .setToggleTooltipHoverText("tile.me.stocking_fluid_interface.auto_pull", "tile.me.stocking_fluid_interface.auto_pull"));
-        tab.add(new TJToggleButtonWidget(-18, 76, 16, 16, TJGuiTextures.TOGGLE_BLOCKING_MODE, () -> duality.getConfigManager().getSetting(Settings.STICKY_MODE).ordinal() == 0, superDualInterface::setFluidAutoPush)
-                .setToggleTooltipHoverText("tile.me.stocking_fluid_interface.auto_push", "tile.me.stocking_fluid_interface.auto_push")
-                .setInvertTexture(true));
+        tab.add(new TJToggleButtonWidget(-18, 58, 16, 16, TJGuiTextures.TOGGLE_AUTO_PULL,
+                () -> duality.getConfigManager().getSetting(Settings.BLOCK).ordinal() == 0, superDualInterface::setFluidAutoPull)
+                .addHoverTooltip("tile.me.stocking_fluid_interface.auto_pull")
+                .addHoverTooltip(TextFormatting.GRAY, "tile.me.stocking_fluid_interface.auto_pull.description",
+                        superDualInterface.getDualityFluidInterface().getConfig().getSlots()));
+        tab.add(new TJToggleButtonWidget(-18, 76, 16, 16, TJGuiTextures.TOGGLE_BLOCKING_MODE,
+                () -> duality.getConfigManager().getSetting(Settings.STICKY_MODE).ordinal() == 0, superDualInterface::setFluidAutoPush)
+                .addHoverTooltip("tile.me.stocking_fluid_interface.auto_push")
+                .addHoverTooltip(TextFormatting.GRAY, "tile.me.stocking_fluid_interface.auto_push.description"));
     }
 }

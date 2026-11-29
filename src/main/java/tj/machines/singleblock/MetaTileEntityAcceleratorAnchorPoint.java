@@ -114,7 +114,8 @@ public class MetaTileEntityAcceleratorAnchorPoint extends MetaTileEntity impleme
         WidgetGroup widgetGroup = new WidgetGroup();
         widgetGroup.addWidget(new AdvancedTextWidget(15, 25, this::addDisplayText, 0xFFFFFF));
         widgetGroup.addWidget(new TJToggleButtonWidget(10, 60, 150, 20, this::isInverted, this::setInverted)
-                .setToggleTitleTooltipHoverText("cover.machine_controller.normal", "cover.machine_controller.inverted"));
+                .addHoverTooltip(false, "cover.machine_controller.normal")
+                .addHoverTooltip(true, "cover.machine_controller.inverted"));
         return ModularUI.builder(GuiTextures.BORDERED_BACKGROUND, 176, 187)
                 .widget(new TJLabelWidget(7, -18, 166, 18, TJGuiTextures.MACHINE_LABEL_2)
                         .setItemLabel(this.getStackForm()).setLocale(this.getMetaFullName()))

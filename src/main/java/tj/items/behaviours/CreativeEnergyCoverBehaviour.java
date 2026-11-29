@@ -18,6 +18,7 @@ import net.minecraft.world.World;
 import tj.integration.ae2.ITickSetter;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
+import tj.mui.TJTextureArea;
 import tj.mui.widgets.ButtonWidget;
 import tj.mui.widgets.PopUpWidget;
 import tj.mui.widgets.TJModularUI;
@@ -92,7 +93,8 @@ public class CreativeEnergyCoverBehaviour implements IItemBehaviour, ItemUIFacto
                         .setItemLabel(TJMetaItems.CREATIVE_ENERGY_COVER.getStackForm()).setLocale("metaitem.creative.energy.cover.name"))
                 .widget(new TJToggleButtonWidget(26, 27, 124, 18, GuiTextures.VANILLA_BUTTON, simulateVoltage::isValue, setSimulateVoltage))
                 .widget(new TJToggleButtonWidget(151, 27, 18, 18, GuiTextures.VANILLA_BUTTON, draining::isValue, setDraining)
-                        .setToggleTitleTooltipHoverText("machine.universal.mode.transfer.in", "machine.universal.mode.transfer.out"))
+                        .addHoverTooltip(false, "machine.universal.mode.transfer.in")
+                        .addHoverTooltip(true, "machine.universal.mode.transfer.out"))
                 .widget(new PopUpWidget<>()
                         .setClickToDefault(false)
                         .setIndexSupplier(() -> simulateVoltage.isValue() ? 1 : 0)
@@ -105,7 +107,7 @@ public class CreativeEnergyCoverBehaviour implements IItemBehaviour, ItemUIFacto
                             widgetGroup.addWidget(new ButtonWidget<>(7, 45, 18, 18, "-", minus -> setEnergyRate.accept(String.valueOf((double) energyRate.getValue() / 2), "")));
                             widgetGroup.addWidget(new ButtonWidget<>(151, 45, 18, 18, "+", plus -> setEnergyRate.accept(String.valueOf((double) energyRate.getValue() * 2), "")));
                             widgetGroup.addWidget(new TJToggleButtonWidget(151, 63, 18, 18, TOGGLE_RESET_BUTTON, () -> false, reset -> setEnergyRate.accept(String.valueOf(Long.MAX_VALUE), ""))
-                                    .setTitleHoverTooltipText("machine.universal.toggle.reset.disabled"));
+                                    .addHoverTooltip("machine.universal.toggle.reset.disabled"));
                             widgetGroup.addWidget(new LabelWidget(32, 32, "metaitem.creative_energy_cover.simulate_voltage", false));
                             return false;
                         }).addPopup(widgetGroup -> false))
@@ -132,11 +134,11 @@ public class CreativeEnergyCoverBehaviour implements IItemBehaviour, ItemUIFacto
                         }).addPopup(widgetGroup -> false))
                 .widget(new TJToggleButtonWidget(174, 105, 18, 18, TJGuiTextures.TOGGLE_RESET_BUTTON,
                         () -> false, b -> compound.setInteger("speed", 1))
-                        .setTitleHoverTooltipText("machine.universal.toggle.reset.disabled"))
+                        .addHoverTooltip("machine.universal.toggle.reset.disabled"))
                 .widget(new TJToggleButtonWidget(174, 163, 18, 18, TJGuiTextures.TOGGLE_POWER_BUTTON,
                         () -> compound.getBoolean("active"), b -> compound.setBoolean("active", !compound.getBoolean("active")))
-                        .setToggleTitleTooltipHoverText("machine.universal.toggle.run.mode.disabled",
-                                "machine.universal.toggle.run.mode.enabled"))
+                        .addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
+                        .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"))
                 .widget(new NewTextFieldWidget<>(7, 82, 162, 18, true, () -> String.valueOf(tickSetter.getTickTime()),
                         (text, id) -> tickSetter.setTickTime(Long.parseLong(text)))
                         .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
@@ -149,10 +151,9 @@ public class CreativeEnergyCoverBehaviour implements IItemBehaviour, ItemUIFacto
                     } else if (value) {
                         panelWidgetGroup.openPanel();
                     }
-                }).setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
-                        .setItemDisplay(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11)) // infinity bimetal gear
-                        .setHoverTooltipText("tj.machine.universal.ticks.operation_configure")
-                        .useToggleTexture(true))
+                }).addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK, // infinity bimetal gear
+                                TJTextureArea.item(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11)))
+                        .addHoverTooltip("tj.machine.universal.ticks.operation_configure"))
                 .widget(panelWidgetGroup)
                 .bindPlayerInventory(stack)
                 .bindOpenListener(() -> {

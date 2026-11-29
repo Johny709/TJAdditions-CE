@@ -194,22 +194,22 @@ public class MetaTileEntityFarmingStation extends TJTieredWorkableMetaTileEntity
                         .setAlwaysShowFull(true))
                 .widget(new TJToggleButtonWidget(133, 78, 18, 18, TJGuiTextures.TOGGLE_BOX,
                         () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.addPlayerToSeeBoundingBox(player.getUniqueID()))
-                        .setTitleHoverTooltipText("tj.machine.farming_station.harvest_area_box"))
+                        .addHoverTooltip("tj.machine.farming_station.harvest_area_box"))
                 .widget(new TJToggleButtonWidget(151, 78, 18, 18, TOGGLE_ITEM_VOID_BUTTON, this.workableHandler::isVoidOutputs,
                         this.workableHandler::setVoidOutputs)
-                        .setToggleTitleTooltipHoverText("machine.universal.toggle.item_voiding.disabled",
-                                "machine.universal.toggle.item_voiding.enabled"))
+                        .addHoverTooltip(false, "machine.universal.toggle.item_voiding.disabled")
+                        .addHoverTooltip(true, "machine.universal.toggle.item_voiding.enabled"))
                 .widget(new TJToggleButtonWidget(-24, 158, 18, 18, TOGGLE_POWER_BUTTON, this.workableHandler::isWorkingEnabled,
                         this.workableHandler::setWorkingEnabled)
-                        .setToggleTitleTooltipHoverText("machine.universal.toggle.run.mode.disabled",
-                                "machine.universal.toggle.run.mode.enabled"))
+                        .addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
+                        .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"))
                 .widget(new TJToggleButtonWidget(7, 78, 18, 18, BUTTON_ITEM_OUTPUT, this::isAutoOutputItems, this::setItemAutoOutput)
-                        .setToggleTitleTooltipHoverText("gregtech.gui.item_auto_output.tooltip.disabled",
-                                "gregtech.gui.item_auto_output.tooltip.enabled"))
+                        .addHoverTooltip(false, "gregtech.gui.item_auto_output.tooltip.disabled")
+                        .addHoverTooltip(true, "gregtech.gui.item_auto_output.tooltip.enabled"))
                 .widget(new TJToggleButtonWidget(79, 78, 18, 18, BUTTON_ALLOW_IMPORT_EXPORT, this.workableHandler::isOutputTools,
                         this.workableHandler::setOutputTools)
-                        .setToggleTitleTooltipHoverText("tj.machine.farming_station.tool_output.tooltip.disabled",
-                                "tj.machine.farming_station.tool_output.tooltip.enabled"))
+                        .addHoverTooltip(false, "tj.machine.farming_station.tool_output.tooltip.disabled")
+                        .addHoverTooltip(true, "tj.machine.farming_station.tool_output.tooltip.enabled"))
                 .widget(new ImageWidget(79, 58, 18, 18, INDICATOR_NO_ENERGY)
                         .setPredicate(this.workableHandler::hasNotEnoughEnergy))
                 .widget(new ImageWidget(79, 60, 18, 18, GuiTextures.CAUTION_ICON)

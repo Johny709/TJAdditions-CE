@@ -6,19 +6,20 @@ import gregtech.api.gui.resources.TextureArea;
 import gregtech.api.util.Position;
 import gregtech.api.util.Size;
 import gregtech.api.util.function.BooleanConsumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.renderer.GlStateManager;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.resources.I18n;
-import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import tj.mui.TJGuiTextures;
 import tj.mui.widgets.ButtonWidget;
 import tj.util.consumers.QuadConsumer;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
@@ -26,24 +27,20 @@ import java.util.function.Consumer;
 
 public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
 
+    private final Int2ObjectMap<List<TextureArea>> toggleBackgroundTextures = new Int2ObjectOpenHashMap<>();
+    private final Int2ObjectMap<List<String>> toggleTooltips = new Int2ObjectOpenHashMap<>();
+    private final List<TextureArea> toggleTextures = new ArrayList<>();
     private BiConsumer<Boolean, String> toggleButtonResponder;
     private BooleanSupplier isPressedCondition;
     private BooleanConsumer buttonBoolResponder;
-    private TextureArea toggleTexture;
-    private TextureArea activeTexture;
-    private TextureArea baseTexture;
-    private String activeTooltipHoverText;
-    private String baseTooltipHoverText;
-    private String activeTitleTooltipHoverText;
-    private String baseTitleTooltipHoverText;
-    private String activeDisplayText;
-    private String baseDisplayText;
-    private boolean useToggleTexture;
-    private boolean invertTexture;
     private boolean isPressed;
 
     public TJToggleButtonWidget(int x, int y, int width, int height) {
         super(x, y, width, height);
+        this.toggleTooltips.put(0, new ArrayList<>());
+        this.toggleTooltips.put(1, new ArrayList<>());
+        this.toggleBackgroundTextures.put(0, new ArrayList<>());
+        this.toggleBackgroundTextures.put(1, new ArrayList<>());
     }
 
     public TJToggleButtonWidget(int x, int y, int width, int height, BooleanSupplier isPressedCondition, BooleanConsumer buttonBoolResponder) {
@@ -74,8 +71,7 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
         this(x, y, width, height);
         this.isPressedCondition = isPressedCondition;
         this.buttonBoolResponder = buttonBoolResponder;
-        this.toggleTexture = toggleTexture;
-        this.useToggleTexture(true);
+        this.addToggleTextures(toggleTexture);
     }
 
     /**
@@ -85,7 +81,7 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
     @Nonnull
     public TJToggleButtonWidget setButtonSupplier(BooleanSupplier isPressedCondition) {
         this.isPressedCondition = isPressedCondition;
-        return this;
+        return this.thisWidget();
     }
 
     /**
@@ -94,120 +90,83 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
      */
     public TJToggleButtonWidget setToggleButtonResponder(BiConsumer<Boolean, String> toggleButtonResponder) {
         this.toggleButtonResponder = toggleButtonResponder;
-        return this;
+        return this.thisWidget();
     }
 
     /**
-     * Toggle this mode to use button texture with On-Off state. Default: false.
-     * @param useToggleTexture set to use toggle button texture
+     * These textures will be placed after {@link #addBackgroundTextures(TextureArea...)}
      */
-    public TJToggleButtonWidget useToggleTexture(boolean useToggleTexture) {
-        this.useToggleTexture = useToggleTexture;
-        return this;
+    public TJToggleButtonWidget addToggleTextures(TextureArea... toggleTextures) {
+        this.toggleTextures.addAll(Arrays.asList(toggleTextures));
+        return this.thisWidget();
     }
 
     /**
-     * Set texture for button with an On-Off state. {@link #useToggleTexture(boolean)} must be set to true.
-     * @param toggleTexture toggle button texture
+     * These textures will be placed after {@link #addBackgroundTextures(TextureArea...)}, and {@link #addToggleTextures(TextureArea...)}
+     * @param active if set to true, then these textures will only be displayed if button is pressed.
+     *               if set to false, then these textures will only be displayed if button is not pressed.
+     * @param textureAreas the textures to display.
      */
-    public TJToggleButtonWidget setToggleTexture(TextureArea toggleTexture) {
-        this.toggleTexture = toggleTexture;
-        return this;
+    public TJToggleButtonWidget addBackgroundTextures(boolean active, TextureArea... textureAreas) {
+        this.toggleBackgroundTextures.get(active ? 1 : 0).addAll(Arrays.asList(textureAreas));
+        return this.thisWidget();
     }
 
     /**
-     * Set to invert toggle texture of button. Default: false.
-     * @param invertTexture invert toggle texture
+     * The text defined here will be placed after the ones in {@link #addHoverTooltip(TextFormatting, String, Object...)},
+     * {@link #addHoverTooltip(String, Object)}, {@link #addHoverTooltip(String)}
+     * @param active if set to true, then this text will only be displayed if button is pressed.
+     *               if set to false, then this text will only be displayed if button is not pressed.
      */
-    public TJToggleButtonWidget setInvertTexture(boolean invertTexture) {
-        this.invertTexture = invertTexture;
-        return this;
+    public TJToggleButtonWidget addHoverTooltip(boolean active, String lang) {
+        return this.addHoverTooltip(active, lang, new Object[0]);
     }
 
     /**
-     * {@link #useToggleTexture(boolean)} must be set to false.
-     * @param baseTexture The texture shown when the button is pressed.
-     * @param activeTexture The texture shown when the button is pressed.
+     * The text defined here will be placed after the ones in {@link #addHoverTooltip(TextFormatting, String, Object...)},
+     * {@link #addHoverTooltip(String, Object)}, and {@link #addHoverTooltip(String)}
+     * @param active if set to true, then this text will only be displayed if button is pressed.
+     *               if set to false, then this text will only be displayed if button is not pressed.
      */
-    public TJToggleButtonWidget setActiveTexture(TextureArea baseTexture, TextureArea activeTexture) {
-        this.baseTexture = baseTexture;
-        this.activeTexture = activeTexture;
-        return this;
+    public TJToggleButtonWidget addHoverTooltip(boolean active, String lang, Object... args) {
+        return this.addHoverTooltip(active, TextFormatting.WHITE, lang, args);
     }
 
     /**
-     * This will attempt to translate the text if they're a lang string.
-     * @param baseDisplayText The text shown on the button when it's not pressed.
-     * @param activeDisplayText The text shown on the button when it's pressed.
+     * The text defined here will be placed after the ones in {@link #addHoverTooltip(TextFormatting, String, Object...)},
+     * {@link #addHoverTooltip(String, Object)}, {@link #addHoverTooltip(String)}
+     * @param active if set to true, then this text will only be displayed if button is pressed.
+     *               if set to false, then this text will only be displayed if button is not pressed.
      */
-    public TJToggleButtonWidget setToggleDisplayText(String baseDisplayText, String activeDisplayText) {
-        this.baseDisplayText = baseDisplayText;
-        this.activeDisplayText = activeDisplayText;
-        return this;
+    public TJToggleButtonWidget addHoverTooltip(boolean active, TextFormatting textFormatting, String lang, Object... args) {
+        if (isClientSide())
+            lang = textFormatting.toString() + I18n.format(lang, args);
+        this.toggleTooltips.get(active ? 1 : 0).add(lang);
+        return this.thisWidget();
     }
 
-    /**
-     * Button title hover tooltip.
-     * Text that will be displayed upon hovering over this button.
-     * This will attempt to translate the text if they're a lang string.
-     * @param baseTitleTooltipHoverText The text shown on the button when it's not pressed.
-     * @param activeTitleTooltipHoverText The text shown on the button when it's pressed.
-     */
-    public TJToggleButtonWidget setToggleTitleTooltipHoverText(String baseTitleTooltipHoverText, String activeTitleTooltipHoverText) {
-        this.baseTitleTooltipHoverText = baseTitleTooltipHoverText;
-        this.activeTitleTooltipHoverText = activeTitleTooltipHoverText;
-        return this;
-    }
-
-    /**
-     * Button description hover tooltip.
-     * Text that will be displayed upon hovering over this button.
-     * This will attempt to translate the text if they're a lang string.
-     * @param baseTooltipHoverText The text shown on the button when it's not pressed.
-     * @param activeTooltipHoverText The text shown on the button when it's pressed.
-     */
-    public TJToggleButtonWidget setToggleTooltipHoverText(String baseTooltipHoverText, String activeTooltipHoverText) {
-        this.baseTooltipHoverText = baseTooltipHoverText;
-        this.activeTooltipHoverText = activeTooltipHoverText;
-        return this;
-    }
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void drawInForeground(int mouseX, int mouseY) {
-        if (!this.isActive || !this.isMouseOverElement(mouseX, mouseY)) return;
-        final List<String> hover = new ArrayList<>();
-        if (this.baseTitleTooltipHoverText != null && this.activeTitleTooltipHoverText != null)
-            hover.add(I18n.format(this.isPressed ? this.activeTitleTooltipHoverText : this.baseTitleTooltipHoverText));
-        if (this.baseTooltipHoverText != null && this.activeTooltipHoverText != null)
-            hover.add("§7" + I18n.format(this.isPressed ? this.activeTooltipHoverText : this.baseTooltipHoverText));
-        this.drawHoveringText(ItemStack.EMPTY, hover, 300, mouseX, mouseY);
-        super.drawInForeground(mouseX, mouseY);
+    protected void drawTooltips(int mouseX, int mouseY, List<String> tooltips) {
+        super.drawTooltips(mouseX, mouseY, tooltips);
+        tooltips.addAll(this.toggleTooltips.get(this.isPressed ? 1 : 0));
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public void drawInBackground(int mouseX, int mouseY, IRenderContext context) {
-        if (!this.isActive) return;
-        final Position pos = this.getPosition();
         final Size size = this.getSize();
-        GlStateManager.color(1, 1, 1, 1);
-        if (!this.useToggleTexture) {
-            if (this.invertTexture != this.isPressedCondition.getAsBoolean()) {
-                this.activeTexture.draw(pos.getX(), pos.getY(), size.getWidth(), size.getHeight());
-            } else this.baseTexture.draw(pos.getX(), pos.getY(), size.getWidth(), size.getHeight());
-        } else if (this.toggleTexture instanceof SizedTextureArea) {
-            ((SizedTextureArea) this.toggleTexture).drawHorizontalCutSubArea(pos.x, pos.y, size.width, size.height, this.isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0, 0.5);
-        } else this.toggleTexture.drawSubArea(pos.x, pos.y, size.width, size.height, 0.0, this.invertTexture != this.isPressed ? 0.5 : 0.0, 1.0, 0.5);
-        if (this.baseDisplayText != null && this.activeDisplayText != null) {
-            final FontRenderer fontRenderer = Minecraft.getMinecraft().fontRenderer;
-            final String text = I18n.format(this.isPressed ? this.activeDisplayText : this.baseDisplayText);
-            fontRenderer.drawString(text,
-                    this.getPosition().getX() + this.getSize().getWidth() / 2 - fontRenderer.getStringWidth(text) / 2,
-                    this.getPosition().getY() + this.getSize().getHeight() / 2 - fontRenderer.FONT_HEIGHT / 2, this.textColor);
-            GlStateManager.color(1.0f, 1.0f, 1.0f);
-        }
+        final Position pos = this.getPosition();
         super.drawInBackground(mouseX, mouseY, context);
+        for (TextureArea textureArea : this.toggleTextures)
+            if (textureArea instanceof SizedTextureArea) {
+                ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(pos.x, pos.y, size.width, size.height,
+                        this.isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0,
+                        0.5);
+            } else textureArea.drawSubArea(pos.x, pos.y, size.width, size.height, 0.0, this.isPressed ? 0.5 : 0.0, 1.0, 0.5);
+        for (TextureArea textureArea : this.toggleBackgroundTextures.get(this.isPressed ? 1 : 0))
+            textureArea.draw(pos.x, pos.y, size.width, size.height);
         if (this.isMouseOverElement(mouseX, mouseY))
             drawSelectionOverlay(pos.getX(), pos.getY(), size.getWidth(), size.getHeight());
     }

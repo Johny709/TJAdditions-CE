@@ -141,7 +141,7 @@ public class MetaTileEntityAdvancedLargeChunkMiner extends TJMultiblockControlle
     protected void mainDisplayTab(List<Widget> widgetGroup) {
         super.mainDisplayTab(widgetGroup);
         widgetGroup.add(new TJToggleButtonWidget(175, 151, 18, 18, TJGuiTextures.TOGGLE_RESET_BUTTON, () -> false, this.workableHandler::setDone)
-                .setTitleHoverTooltipText("machine.universal.toggle.reset.disabled"));
+                .addHoverTooltip("machine.universal.toggle.reset.disabled"));
     }
 
     @Override
@@ -193,21 +193,23 @@ public class MetaTileEntityAdvancedLargeChunkMiner extends TJMultiblockControlle
                         return false;
                     }).addPopup(40, 40, 0, 0, new TJToggleButtonWidget(175, this.getOffsetY(134), 18, 18)
                             .addBackgroundTextures(TJGuiTextures.ORE_DICTIONARY_FILTER)
-                            .setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
-                            .useToggleTexture(true), widgetGroup -> {
+                            .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK), widgetGroup -> {
                         PanelWidgetGroup panelWidgetGroup = new PanelWidgetGroup(0, -3, 135, 45, GuiTextures.BORDERED_BACKGROUND)
                                 .addSubWidget(new TJToggleButtonWidget(113, 23, 18, 18, GuiTextures.BUTTON_BLACKLIST, this.workableHandler::isBlacklist, this.workableHandler::setBlacklist)
-                                        .setToggleTitleTooltipHoverText("tj.multiblock.advanced_large_miner.blacklist.disabled", "tj.multiblock.advanced_large_miner.blacklist.enabled"));
+                                        .addHoverTooltip(false, "tj.multiblock.advanced_large_miner.blacklist.disabled")
+                                        .addHoverTooltip(true, "tj.multiblock.advanced_large_miner.blacklist.enabled"));
                         this.workableHandler.getOreDictFilter().initUI(panelWidgetGroup::addSubWidget);
                         widgetGroup.addWidget(panelWidgetGroup);
                         return false;
                     }));
             tab.add(new TJToggleButtonWidget(175, 151, 18, 18, TJGuiTextures.TOGGLE_ITEM_VOID_BUTTON, this.workableHandler::isVoidItems, this.workableHandler::setVoidItems)
-                    .setToggleTitleTooltipHoverText("machine.universal.toggle.item_voiding.disabled", "machine.universal.toggle.item_voiding.enabled"));
+                    .addHoverTooltip(false, "machine.universal.toggle.item_voiding.disabled")
+                    .addHoverTooltip(true, "machine.universal.toggle.item_voiding.enabled"));
             tab.add(new TJToggleButtonWidget(175, 169, 18, 18, GuiTextures.BUTTON_BLACKLIST, this.workableHandler::isBlacklistBlock, this.workableHandler::setBlacklistBlock)
-                    .setToggleTitleTooltipHoverText("tj.multiblock.advanced_large_miner.blacklist_block.disabled", "tj.multiblock.advanced_large_miner.blacklist_block.enabled"));
+                    .addHoverTooltip(false, "tj.multiblock.advanced_large_miner.blacklist_block.disabled")
+                    .addHoverTooltip(true, "tj.multiblock.advanced_large_miner.blacklist_block.enabled"));
             tab.add(new TJToggleButtonWidget(175, 191, 18, 18, TJGuiTextures.TOGGLE_BOX, () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.addPlayerToSeeBoundingBox(player.getUniqueID()))
-                    .setTitleHoverTooltipText("tj.multiblock.advanced_large_miner.mining_area_bounding_box"));
+                    .addHoverTooltip("tj.multiblock.advanced_large_miner.mining_area_bounding_box"));
         });
     }
 

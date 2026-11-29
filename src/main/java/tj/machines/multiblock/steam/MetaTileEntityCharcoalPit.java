@@ -21,7 +21,6 @@ import gregtech.common.sound.GTSoundEvents;
 import net.minecraft.block.*;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemFlintAndSteel;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -40,10 +39,12 @@ import tj.machines.controllers.TJMultiblockControllerBase;
 import tj.machines.controllers.GUIDisplayBuilder;
 import tj.capability.AbstractWorkableHandler;
 import tj.capability.impl.handler.ICharcoalHandler;
+import tj.mui.TJTextureArea;
 import tj.mui.widgets.impl.TJLabelWidget;
 import tj.mui.widgets.impl.ButtonPopUpWidget;
 import tj.mui.widgets.impl.TJToggleButtonWidget;
 import tj.mui.widgets.impl.PanelWidgetGroup;
+import tj.util.TJItemUtils;
 import tj.util.references.IntegerReference;
 import tj.util.references.ObjectReference;
 
@@ -52,6 +53,7 @@ import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.Consumer;
 
+import static gregtech.api.gui.GuiTextures.TOGGLE_BUTTON_BACK;
 import static gregtech.api.multiblock.BlockPattern.RelativeDirection.*;
 import static gregtech.api.unification.material.Materials.Charcoal;
 
@@ -135,10 +137,9 @@ public class MetaTileEntityCharcoalPit extends TJMultiblockControllerBase implem
         widgetGroup.add(new ButtonPopUpWidget<>(0, 0, 0, 0)
                 .addPopup(widgetGroup1 -> true)
                 .addPopup(new TJToggleButtonWidget(175, 152, 18, 18)
-                        .setItemDisplay(new ItemStack(Item.getByNameOrId("enderio:item_material"), 1, 11))
-                        .setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
-                        .setHoverTooltipText("tj.multiblock.tab.settings")
-                        .useToggleTexture(true), widgetGroup1 -> {
+                        .addToggleTextures(TOGGLE_BUTTON_BACK, // infinity bimetal gear
+                                TJTextureArea.item(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11)))
+                        .addHoverTooltip("tj.multiblock.tab.settings"), widgetGroup1 -> {
                     widgetGroup1.addWidget(new PanelWidgetGroup(12, 60, 160, 120, GuiTextures.BORDERED_BACKGROUND)
                             .addSubWidget(new TJLabelWidget(0, -1, 160, 18, null)
                                     .setLocale("tj.multiblock.charcoal_pit.window_settings")
@@ -156,30 +157,30 @@ public class MetaTileEntityCharcoalPit extends TJMultiblockControllerBase implem
                                     .setDynamicLocale(depth::toString)
                                     .setCanSlide(false))
                             .addSubWidget(new TJToggleButtonWidget(35, 30, 18, 18, () -> false, subtractWidthHeight) // subtract button 1
-                                    .setToggleDisplayText("§c-", "§c-")
-                                    .setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
-                                    .setDynamicButtonId(widthHeight::toString)
-                                    .useToggleTexture(true))
+                                    .addBackgroundTextures(false, TJTextureArea.text("§c-"))
+                                    .addBackgroundTextures(true, TJTextureArea.text("§c-"))
+                                    .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK)
+                                    .setDynamicButtonId(widthHeight::toString))
                             .addSubWidget(new TJToggleButtonWidget(35, 65, 18, 18, () -> false, subtractDepth) // subtract button 2
-                                    .setToggleDisplayText("§c-", "§c-")
-                                    .setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
-                                    .setDynamicButtonId(depth::toString)
-                                    .useToggleTexture(true))
+                                    .addBackgroundTextures(false, TJTextureArea.text("§c-"))
+                                    .addBackgroundTextures(true, TJTextureArea.text("§c-"))
+                                    .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK)
+                                    .setDynamicButtonId(depth::toString))
                             .addSubWidget(new TJToggleButtonWidget(110, 30, 18, 18, () -> false, addWidthHeight) // add button 1
-                                    .setToggleDisplayText("§9+", "§9+")
+                                    .addBackgroundTextures(false, TJTextureArea.text("§c-"))
+                                    .addBackgroundTextures(true, TJTextureArea.text("§c-"))
                                     .setDynamicButtonId(widthHeight::toString)
-                                    .setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
-                                    .useToggleTexture(true))
+                                    .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK))
                             .addSubWidget(new TJToggleButtonWidget(110, 65, 18, 18, () -> false, addDepth) // add button 2
-                                    .setToggleDisplayText("§9+", "§9+")
-                                    .setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
-                                    .setDynamicButtonId(depth::toString)
-                                    .useToggleTexture(true))
+                                    .addBackgroundTextures(false, TJTextureArea.text("§c-"))
+                                    .addBackgroundTextures(true, TJTextureArea.text("§c-"))
+                                    .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK)
+                                    .setDynamicButtonId(depth::toString))
                             .addSubWidget(new TJToggleButtonWidget(3, 99, 154, 18, () -> false, this::setSize) // ok button
-                                    .setToggleDisplayText("machine.universal.ok", "machine.universal.ok")
-                                    .setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
-                                    .setDynamicButtonId(result::getValue)
-                                    .useToggleTexture(true)));
+                                    .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.ok"))
+                                    .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.ok"))
+                                    .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK)
+                                    .setDynamicButtonId(result::getValue)));
                     return false;
                 }));
     }

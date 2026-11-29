@@ -1390,7 +1390,11 @@ tile.me.crafting_storage.262144k.name=§b262144k§f Crafting Storage
 tile.me.crafting_storage.1048m.name=§51048m§f Crafting Storage
 tile.me.crafting_storage.singularity.name=§dDigital Singularity Crafting Storage
 
-tile.me.stocking_interface.auto_pull=Auto-Pull from ME mode will automatically stock the first 36 items in the ME system
-tile.me.stocking_fluid_interface.auto_pull=Auto-Pull from ME mode will automatically stock the first 36 fluids in the ME system
-tile.me.stocking_interface.auto_push=Auto-Push items into adjacent item inventories.
-tile.me.stocking_fluid_interface.auto_push=Auto-Push fluids into adjacent fluid tanks.
+tile.me.stocking_interface.auto_pull=Auto Pull
+tile.me.stocking_interface.auto_pull.description=Auto-Pull from ME mode will automatically stock the first %,d items in the ME system
+tile.me.stocking_fluid_interface.auto_pull=Auto Pull
+tile.me.stocking_fluid_interface.auto_pull.description=Auto-Pull from ME mode will automatically stock the first %,d fluids in the ME system
+tile.me.stocking_interface.auto_push=Auto Push
+tile.me.stocking_interface.auto_push.description=Auto-Push items into adjacent item inventories.
+tile.me.stocking_fluid_interface.auto_push=Auto Push
+tile.me.stocking_fluid_interface.auto_push.description=Auto-Push fluids into adjacent fluid tanks.

@@ -23,6 +23,7 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.templates.FluidHandlerItemStack;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
+import tj.mui.TJTextureArea;
 import tj.mui.widgets.ButtonWidget;
 import tj.mui.widgets.impl.NewTextFieldWidget;
 import tj.mui.widgets.impl.TJLabelWidget;
@@ -64,11 +65,11 @@ public class GaugeDropperBehavior implements IItemBehaviour, ItemUIFactory, IIte
                 .widget(new ButtonWidget<>(7, 30, 18, 18, "*2", plus -> compound.setInteger("capacity", Math.max(1, Math.min(1000, compound.getInteger("capacity") * 2)))))
                 .widget(new ButtonWidget<>(151, 30, 18, 18, "/2", minus -> compound.setInteger("capacity", Math.max(1, compound.getInteger("capacity") / 2))))
                 .widget(new TJToggleButtonWidget(151, 48, 18, 18, TOGGLE_RESET_BUTTON, () -> false, reset -> compound.setInteger("capacity", 1000))
-                        .setTitleHoverTooltipText("machine.universal.toggle.reset.disabled"))
+                        .addHoverTooltip("machine.universal.toggle.reset.disabled"))
                 .widget(new TJToggleButtonWidget(27, 48, 119, 18, () -> compound.getBoolean("voiding"), (bool, str) -> compound.setBoolean("voiding", bool))
-                        .setToggleDisplayText("machine.universal.toggle.fluid_voiding.disabled", "machine.universal.toggle.fluid_voiding.enabled")
-                        .setToggleTexture(GuiTextures.TOGGLE_BUTTON_BACK)
-                        .useToggleTexture(true))
+                        .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.toggle.fluid_voiding.disabled"))
+                        .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.toggle.fluid_voiding.enabled"))
+                        .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK))
                 .widget(TJGuiUtils.bindPlayerInventory(new WidgetGroup(), player.inventory, 7, 84, playerStack))
                 .bindCloseListener(() -> playerStack.getOrCreateSubCompound("settings").merge(compound))
                 .build(holder, player);

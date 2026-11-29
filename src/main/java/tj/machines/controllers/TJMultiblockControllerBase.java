@@ -346,9 +346,11 @@ public abstract class TJMultiblockControllerBase extends MultiblockControllerBas
                         .setMaxWidthLimit(180))
                 .setResetScrollOnSizeChange(true));
         widgetGroup.add(new TJToggleButtonWidget(175, 169, 18, 18, TOGGLE_POWER_BUTTON, this::isWorkingEnabled, this::setWorkingEnabled)
-                .setToggleTitleTooltipHoverText("machine.universal.toggle.run.mode.disabled", "machine.universal.toggle.run.mode.enabled"));
+                .addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
+                .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"));
         widgetGroup.add(new TJToggleButtonWidget(175, 133, 18, 18, TOGGLE_CAUTION_BUTTON, this::getDoStructureCheck, this::setDoStructureCheck)
-                .setToggleTitleTooltipHoverText("machine.universal.toggle.check.mode.disabled", "machine.universal.toggle.check.mode.enabled"));
+                .addHoverTooltip(false, "machine.universal.toggle.check.mode.disabled")
+                .addHoverTooltip(true, "machine.universal.toggle.check.mode.enabled"));
     }
 
     @OverridingMethodsMustInvokeSuper

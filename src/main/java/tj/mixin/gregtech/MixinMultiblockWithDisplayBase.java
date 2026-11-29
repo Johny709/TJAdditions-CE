@@ -115,7 +115,8 @@ public abstract class MixinMultiblockWithDisplayBase extends MultiblockControlle
                         .setMaxWidthLimit(180))
                 .setResetScrollOnSizeChange(true));
         widgetGroup.add(new TJToggleButtonWidget(175, 133, 18, 18, TOGGLE_CAUTION_BUTTON, this::isStructureCheck, this::doStructureCheck)
-                .setToggleTitleTooltipHoverText("machine.universal.toggle.check.mode.disabled", "machine.universal.toggle.check.mode.enabled"));
+                .addHoverTooltip(false, "machine.universal.toggle.check.mode.disabled")
+                .addHoverTooltip(true, "machine.universal.toggle.check.mode.enabled"));
     }
 
     @Unique

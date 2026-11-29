@@ -26,9 +26,6 @@ public class ButtonWidget<R extends ButtonWidget<R>> extends TJWidget<R> {
     protected Consumer<ClickData> buttonResponder2;
     protected String[] format;
     protected String buttonId;
-    protected String titleHoverTooltipText;
-    protected String hoverTooltipText;
-    protected ItemStack displayItem;
     protected int textColor = 0xFFFFFF;
     protected long buttonIdAsLong;
 
@@ -48,27 +45,6 @@ public class ButtonWidget<R extends ButtonWidget<R>> extends TJWidget<R> {
      */
     public R setButtonResponderWithMouse(QuadConsumer<String, Integer, Integer, Integer> textResponderWithMouse) {
         this.textResponderWithMouse = textResponderWithMouse;
-        return this.thisWidget();
-    }
-
-    /**
-     * Button title hover tooltip
-     * Translates the passed in String for display when cursor is hovering over this widget.
-     * @param titleHoverTooltipText The String text to translate
-     */
-    public R setTitleHoverTooltipText(String titleHoverTooltipText) {
-        this.titleHoverTooltipText = titleHoverTooltipText;
-        return this.thisWidget();
-    }
-
-    /**
-     * Button description hover tooltip
-     * Translates the passed in String for display when cursor is hovering over this widget.
-     * @param hoverTooltipText The String text to translate
-     */
-    public R setHoverTooltipText(String hoverTooltipText) {
-        Preconditions.checkNotNull(hoverTooltipText, "tooltipText");
-        this.hoverTooltipText = hoverTooltipText;
         return this.thisWidget();
     }
 
@@ -122,33 +98,6 @@ public class ButtonWidget<R extends ButtonWidget<R>> extends TJWidget<R> {
      */
     public R appendButtonId(UnaryOperator<String> buttonId) {
         this.buttonId = buttonId.apply(this.buttonId);
-        return this.thisWidget();
-    }
-
-    /**
-     * Set item to display on button.
-     * @param displayItem ItemStack
-     */
-    public R setItemDisplay(ItemStack displayItem) {
-        this.displayItem = displayItem;
-        return this.thisWidget();
-    }
-
-    /**
-     * Set text to display on button.
-     * @param displayText text
-     */
-    public R setDisplayText(String displayText) {
-        this.addBackgroundTextures(TJTextureArea.text(displayText));
-        return this.thisWidget();
-    }
-
-    /**
-     * Color of display text.
-     * @param textColor hex color
-     */
-    public R setDisplayTextColor(int textColor) {
-        this.textColor = textColor;
         return this.thisWidget();
     }
 
@@ -222,13 +171,6 @@ public class ButtonWidget<R extends ButtonWidget<R>> extends TJWidget<R> {
                 this.writeUpdateInfo(2, buffer -> buffer.writeString(this.buttonId));
             }
         }
-        if (this.dynamicTooltipText != null) {
-            final String tooltipText = this.dynamicTooltipText.get();
-            if (this.hoverTooltipText == null || !this.hoverTooltipText.equals(tooltipText)) {
-                this.hoverTooltipText = tooltipText;
-                this.writeUpdateInfo(3, buffer -> buffer.writeString(this.hoverTooltipText));
-            }
-        }
     }
 
     @Override
@@ -242,8 +184,6 @@ public class ButtonWidget<R extends ButtonWidget<R>> extends TJWidget<R> {
             }
         } else if (id == 2) {
             this.buttonId = buffer.readString(Short.MAX_VALUE);
-        } else if (id == 3) {
-            this.hoverTooltipText = buffer.readString(Short.MAX_VALUE);
         }
     }
 }
