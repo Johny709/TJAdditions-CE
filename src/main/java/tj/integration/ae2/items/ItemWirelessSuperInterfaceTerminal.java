@@ -201,17 +201,17 @@ public class ItemWirelessSuperInterfaceTerminal extends ToolWirelessTerminal imp
         tab.add(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchInputs::getValue,
                 (s, id) -> searchInputs.setValue(s))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
-                .setTooltipText("gui.tooltips.appliedenergistics2.SearchFieldInputs")
+                .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                 .setUpdateOnTyping(true));
         tab.add(new NewTextFieldWidget<>(7, 20, 90, 12, true, searchOutputs::getValue,
                 (s, id) -> searchOutputs.setValue(s))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
-                .setTooltipText("gui.tooltips.appliedenergistics2.SearchFieldOutputs")
+                .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldOutputs")
                 .setUpdateOnTyping(true));
         tab.add(new NewTextFieldWidget<>(7, 34, 90, 12, true, searchInterface::getValue,
                 (s, id) -> searchInterface.setValue(s))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
-                .setTooltipText("gui.tooltips.appliedenergistics2.SearchFieldNames")
+                .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldNames")
                 .setUpdateOnTyping(true));
         tab.add(new ImageWidget(6, 49, 164, 164, TJGuiTextures.BLANK_SLOT));
         tab.add(aeItemListWidget.setSlotPredicate((slot, interfaceHost) -> slot / 9 <= interfaceHost.getInterfaceDuality().getInstalledUpgrades(Upgrades.PATTERN_EXPANSION))
@@ -249,7 +249,7 @@ public class ItemWirelessSuperInterfaceTerminal extends ToolWirelessTerminal imp
                         .addHoverTooltip(true, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.ToggleShowFullInterfacesOffDesc"));
         tab.add(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchName::getValue, (s, id) -> searchName.setValue(s))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
-                .setTooltipText("gui.tooltips.appliedenergistics2.SearchFieldInputs")
+                .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                 .setUpdateOnTyping(true));
         tab.add(new ImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
         tab.add(aeItemListConfig.setInventorySupplier(interfaceHost -> interfaceHost.getInterfaceDuality().getConfig())
@@ -303,7 +303,7 @@ public class ItemWirelessSuperInterfaceTerminal extends ToolWirelessTerminal imp
                         .addHoverTooltip(true, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.ToggleShowFullInterfacesOffDesc"));
         tab.add(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchName::getValue, (s, id) -> searchName.setValue(s))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
-                .setTooltipText("gui.tooltips.appliedenergistics2.SearchFieldInputs")
+                .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                 .setUpdateOnTyping(true));
         tab.add(new ImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
         tab.add(aeItemListStorage.setInventorySupplier(interfaceHost -> interfaceHost.getInterfaceDuality().getStorage())

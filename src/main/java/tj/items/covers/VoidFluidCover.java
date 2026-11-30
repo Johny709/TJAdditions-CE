@@ -116,7 +116,7 @@ public class VoidFluidCover extends CoverBehavior implements CoverWithUI, ITicka
                 .widget(new NewTextFieldWidget<>(7, 82, 162, 18, true, () -> String.valueOf(this.tickTime),
                         (text, id) -> this.setTickTime(Long.parseLong(text)))
                         .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
-                        .setTooltipText("machine.universal.ticks.operation")
+                        .addHoverTooltip("machine.universal.ticks.operation")
                         .setUpdateOnTyping(true)
                         .setMaxStringLength(11))
                 .widget(new TJToggleButtonWidget(174, 82, 18, 18, panelWidgetGroup::isPanelOpen, (BooleanConsumer) value -> {

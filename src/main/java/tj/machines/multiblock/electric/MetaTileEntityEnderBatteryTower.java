@@ -46,7 +46,6 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import org.apache.commons.lang3.ArrayUtils;
 import tj.TJValues;
 import tj.mui.TJGuiUtils;
 import tj.mui.TJTextureArea;
@@ -163,14 +162,14 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
         final NewTextFieldWidget<?> textFieldRename = new NewTextFieldWidget<>(12, 15, 159, 18, true)
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .setBackgroundText("machine.universal.toggle.rename.channel")
-                .setTooltipText("machine.universal.toggle.rename.channel")
+                .addHoverTooltip("machine.universal.toggle.rename.channel")
                 .setTextResponder(this.getEnderProfile()::editChannel)
                 .setMaxStringLength(256);
         final NewTextFieldWidget<?> textFieldAdd = new NewTextFieldWidget<>(12, 15, 159, 18, true)
                 .setTextResponder((key, id) -> this.getEnderProfile().addChannel(key, id, this))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .setBackgroundText("machine.universal.toggle.add.channel")
-                .setTooltipText("machine.universal.toggle.add.channel")
+                .addHoverTooltip("machine.universal.toggle.add.channel")
                 .setTextId(player.getUniqueID().toString())
                 .setMaxStringLength(256);
 
@@ -202,7 +201,7 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
                 .setTextResponder((key, id) -> this.getEnderProfile().setChannel(key, id, this))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .setBackgroundText("machine.universal.toggle.current.channel")
-                .setTooltipText("machine.universal.toggle.current.channel")
+                .addHoverTooltip("machine.universal.toggle.current.channel")
                 .setTextId(player.getUniqueID().toString())
                 .setTextSupplier(this::getChannel)
                 .setMaxStringLength(256)
@@ -210,11 +209,11 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
         tab.add(new NewTextFieldWidget<>(33, -10, 137, 18, true)
                 .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
                 .setBackgroundText("metaitem.ender_cover.transfer")
-                .setTooltipText("metaitem.ender_cover.transfer")
-                .setTooltipFormat(this::getTooltipFormat)
                 .setTextResponder(this::setTransferRate)
                 .setTextSupplier(this::getTransferRate)
-                .setUpdateOnTyping(true));
+                .setUpdateOnTyping(true)
+                .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("metaitem.ender_cover.transfer",
+                        this.getTransferRate()))));
         tab.add(new NewTextFieldWidget<>(30, this.getOffsetY(86), 138, 18, true)
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .setTextResponder((result, id) -> search[0] = result)
@@ -302,13 +301,13 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
                 .setTextResponder((key, id) -> this.getEnderProfile().renameFrequency(key, id, this))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .setBackgroundText("machine.universal.toggle.rename.frequency")
-                .setTooltipText("machine.universal.toggle.rename.frequency")
+                .addHoverTooltip("machine.universal.toggle.rename.frequency")
                 .setMaxStringLength(256);
         final NewTextFieldWidget<?> textFieldAdd = new NewTextFieldWidget<>(12, 15, 159, 18, true)
                 .setTextResponder((key, id) -> this.getEnderProfile().addFrequency(key, id, this))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .setBackgroundText("machine.universal.toggle.add.frequency")
-                .setTooltipText("machine.universal.toggle.add.frequency")
+                .addHoverTooltip("machine.universal.toggle.add.frequency")
                 .setTextId(player.getUniqueID().toString())
                 .setMaxStringLength(256);
 
@@ -343,7 +342,7 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
                 .setTextResponder((key, id) -> this.getEnderProfile().setFrequency(key, id, this))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .setBackgroundText("machine.universal.toggle.current.frequency")
-                .setTooltipText("machine.universal.toggle.current.frequency")
+                .addHoverTooltip("machine.universal.toggle.current.frequency")
                 .setTextId(player.getUniqueID().toString())
                 .setTextSupplier(this::getFrequency)
                 .setMaxStringLength(256)
@@ -543,7 +542,7 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
                 () -> String.valueOf(this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.MAX_THROUGHPUT)),
                 (text, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.MAX_THROUGHPUT, Long.parseLong(text)))
                 .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
-                .setTooltipText("metaitem.ender_cover.permission.6")
+                .addHoverTooltip("metaitem.ender_cover.permission.6")
                 .setUpdateOnTyping(true));
     }
 
@@ -899,10 +898,6 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
     @Override
     protected int getExtended() {
         return 18;
-    }
-
-    private String[] getTooltipFormat() {
-        return ArrayUtils.toArray(getTransferRate());
     }
 
     private void setTransferRate(String amount, String id) {

@@ -1,6 +1,5 @@
 package tj.mui.widgets.impl;
 
-import com.google.common.base.Preconditions;
 import gregtech.api.gui.IRenderContext;
 import gregtech.api.util.MCGuiUtil;
 import gregtech.api.util.Position;
@@ -9,15 +8,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.resources.I18n;
-import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import org.apache.commons.lang3.ArrayUtils;
 import tj.mui.widgets.TJWidget;
 
-import java.util.Arrays;
-import java.util.List;
 import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
@@ -38,7 +33,6 @@ public class NewTextFieldWidget<R extends NewTextFieldWidget<R>> extends TJWidge
     protected Supplier<String[]> formatSupplier;
     protected String currentString;
     protected String backgroundText;
-    protected String tooltipText;
     protected String textId;
     protected String[] format;
     protected long textIdLong;
@@ -103,33 +97,6 @@ public class NewTextFieldWidget<R extends NewTextFieldWidget<R>> extends TJWidge
      */
     public R setTextSupplier(Supplier<String> textSupplier) {
         this.textSupplier = textSupplier;
-        return this.thisWidget();
-    }
-
-    /**
-     * The hover text displayed when mouse is hovering over textbox. The passed in text is translated.
-     * @param tooltipText The String text to translate
-     */
-    public R setTooltipText(String tooltipText) {
-        Preconditions.checkNotNull(tooltipText, "tooltipText");
-        this.tooltipText = tooltipText;
-        return this.thisWidget();
-    }
-
-    /**
-     * The format args used for translating series of text for TooltipText. Text is constantly updated by the supplier.
-     *
-     * @apiNote
-     * <p>Very similar to I18n.format() where Object... param is the series of text being translated. See setTooltipText for String translateKey param.
-     * <pre>{@code
-     *     I18n.format(String translateKey, Object... parameters)
-     * }</pre>
-     *
-     * @param formatSupplier translate series of text
-     */
-    public R setTooltipFormat(Supplier<String[]> formatSupplier) {
-        this.formatSupplier = formatSupplier;
-        this.format = new String[formatSupplier.get().length];
         return this.thisWidget();
     }
 
@@ -272,17 +239,6 @@ public class NewTextFieldWidget<R extends NewTextFieldWidget<R>> extends TJWidge
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void drawInForeground(int mouseX, int mouseY) {
-        if (isMouseOverElement(mouseX, mouseY) && this.tooltipText != null) {
-            final String tooltipHoverString = this.tooltipText;
-            final Object[] format = this.format != null ? this.format : ArrayUtils.toArray("");
-            final List<String> hoverList = Arrays.asList(I18n.format(tooltipHoverString, format).split("/n"));
-            this.drawHoveringText(ItemStack.EMPTY, hoverList, 300, mouseX, mouseY);
-        }
-    }
-
-    @Override
-    @SideOnly(Side.CLIENT)
     public void drawInBackground(int mouseX, int mouseY, IRenderContext context) {
         final Size size = this.getSize();
         final Position position = this.getPosition();
@@ -314,23 +270,12 @@ public class NewTextFieldWidget<R extends NewTextFieldWidget<R>> extends TJWidge
 
     @Override
     public void detectAndSendChanges() {
+        super.detectAndSendChanges();
         if (this.textSupplier != null) {
             final String text = this.textSupplier.get();
             if (text != null && !text.equals(this.currentString)) {
                 this.currentString = text;
                 this.writeUpdateInfo(1, buffer -> buffer.writeString(this.currentString));
-            }
-        }
-        if (this.formatSupplier != null) {
-            final String[] format = this.formatSupplier.get();
-            if (!Arrays.equals(format, this.format)) {
-                this.format = format;
-                this.writeUpdateInfo(3, buffer -> {
-                    buffer.writeInt(this.format.length);
-                    for (String f : this.format) {
-                        buffer.writeString(f);
-                    }
-                });
             }
         }
     }

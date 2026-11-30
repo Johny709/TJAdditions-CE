@@ -26,6 +26,7 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
+import net.minecraftforge.fml.relauncher.Side;
 import tj.mui.widgets.WidgetTabBuilder;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
@@ -35,6 +36,7 @@ import tj.mui.widgets.PopUpWidget;
 import tj.items.TJMetaItems;
 import tj.items.handlers.FilteredItemStackHandler;
 import tj.items.handlers.LargeItemStackHandler;
+import tj.util.TextUtils;
 import tj.util.map.Strategies;
 import tj.util.references.BooleanReference;
 import tj.util.references.IntegerReference;
@@ -191,9 +193,9 @@ public class DualCoverBehaviour implements IItemBehaviour, ItemUIFactory {
                     tab.add(new ButtonWidget<>(50, 20, 38, 20,"/2", data -> this.setItemTransferRate(itemTransferRate, compound, itemTransferRate.getValue() / 2D)));
                     tab.add(new ButtonWidget<>(88, 20, 38, 20, "*2", data -> this.setItemTransferRate(itemTransferRate, compound, itemTransferRate.getValue() * 2)));
                     tab.add(new NewTextFieldWidget<>(7, 40, 162, 18, true, () -> String.valueOf(itemTransferRate.getValue()), setItemTransferRate2)
-                            .setTooltipText("tj.machine.universal.item_throughput").setTooltipFormat(() -> new String[]{String.valueOf(itemTransferRate.getValue())})
                             .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
-                            .setUpdateOnTyping(true));
+                            .setUpdateOnTyping(true)
+                            .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("tj.machine.universal.item_throughput", String.valueOf(itemTransferRate.getValue())))));
                     tab.add(new TJCycleButtonWidget<>(7, 65, 78, 20, CoverConveyor.ConveyorMode.class, conveyorMode::getValue, conveyorMode1 -> {
                         conveyorMode.setValue(conveyorMode1);
                         compound.setInteger("conveyorMode", conveyorMode1.ordinal());
@@ -213,7 +215,7 @@ public class DualCoverBehaviour implements IItemBehaviour, ItemUIFactory {
                     };
                     tab.add(new NewTextFieldWidget<>(92, 133, 76, 18, true, () -> String.valueOf(itemTicks.getValue()), setItemTicks)
                             .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
-                            .setTooltipText("machine.universal.ticks.operation")
+                            .addHoverTooltip("machine.universal.ticks.operation")
                             .setUpdateOnTyping(true));
                     tab.add(new ButtonWidget<>(92, 151, 38, 18, "/2", data -> setItemTicks.accept(String.valueOf((long) itemTicks.getValue() / 2), "")));
                     tab.add(new ButtonWidget<>(130, 151, 38, 18, "*2", data -> setItemTicks.accept(String.valueOf((long) itemTicks.getValue() * 2), "")));
@@ -234,9 +236,9 @@ public class DualCoverBehaviour implements IItemBehaviour, ItemUIFactory {
                     tab.add(new ButtonWidget<>(7, 40, 81, 20, "/2", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() / 2D)));
                     tab.add(new ButtonWidget<>(88, 40, 81, 20, "*2", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() * 2)));
                     tab.add(new NewTextFieldWidget<>(7, 60, 162, 18, true, () -> String.valueOf(fluidTransferRate.getValue()), setFluidTransferRate2)
-                            .setTooltipText("tj.machine.universal.fluid_throughput").setTooltipFormat(() -> new String[]{String.valueOf(fluidTransferRate.getValue())})
                             .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
-                            .setUpdateOnTyping(true));
+                            .setUpdateOnTyping(true)
+                            .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("tj.machine.universal.fluid_throughput", String.valueOf(fluidTransferRate.getValue())))));
                     tab.add(new TJCycleButtonWidget<>(7, 85, 78, 18, CoverPump.PumpMode.class, pumpMode::getValue, pumpMode1 -> {
                         pumpMode.setValue(pumpMode1);
                         compound.setInteger("pumpMode", pumpMode1.ordinal());
@@ -256,7 +258,7 @@ public class DualCoverBehaviour implements IItemBehaviour, ItemUIFactory {
                     };
                     tab.add(new NewTextFieldWidget<>(92, 151, 76, 18, true, () -> String.valueOf(fluidTicks.getValue()), setFluidTicks)
                             .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
-                            .setTooltipText("machine.universal.ticks.operation")
+                            .addHoverTooltip("machine.universal.ticks.operation")
                             .setUpdateOnTyping(true));
                     tab.add(new ButtonWidget<>(92, 169, 38, 18, "/2", data -> setFluidTicks.accept(String.valueOf((long) fluidTicks.getValue() / 2), "")));
                     tab.add(new ButtonWidget<>(130, 169, 38, 18, "*2", data -> setFluidTicks.accept(String.valueOf((long) fluidTicks.getValue() * 2), "")));

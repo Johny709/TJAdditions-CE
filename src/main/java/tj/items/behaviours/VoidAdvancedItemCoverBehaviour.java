@@ -93,7 +93,7 @@ public class VoidAdvancedItemCoverBehaviour extends VoidItemCoverBehaviour {
                 .widget(new NewTextFieldWidget<>(7, 103, 162, 18, true, () -> String.valueOf(tickSetter.getTickTime()),
                         (text, id) -> tickSetter.setTickTime(Long.parseLong(text)))
                         .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
-                        .setTooltipText("machine.universal.ticks.operation")
+                        .addHoverTooltip("machine.universal.ticks.operation")
                         .setUpdateOnTyping(true)
                         .setMaxStringLength(11))
                 .widget(new TJToggleButtonWidget(174, 103, 18, 18, panelWidgetGroup::isPanelOpen, (BooleanConsumer) value -> {

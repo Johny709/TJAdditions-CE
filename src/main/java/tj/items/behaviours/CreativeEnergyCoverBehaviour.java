@@ -102,7 +102,7 @@ public class CreativeEnergyCoverBehaviour implements IItemBehaviour, ItemUIFacto
                             widgetGroup.addWidget(new NewTextFieldWidget<>(26, 45, 124, 18, true, energyRate::toString, setEnergyRate)
                                     .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
                                     .setBackgroundText("metaitem.creative_energy_cover.set.energy_rate")
-                                    .setTooltipText("metaitem.creative_energy_cover.set.energy_rate")
+                                    .addHoverTooltip("metaitem.creative_energy_cover.set.energy_rate")
                                     .setUpdateOnTyping(true));
                             widgetGroup.addWidget(new ButtonWidget<>(7, 45, 18, 18, "-", minus -> setEnergyRate.accept(String.valueOf((double) energyRate.getValue() / 2), "")));
                             widgetGroup.addWidget(new ButtonWidget<>(151, 45, 18, 18, "+", plus -> setEnergyRate.accept(String.valueOf((double) energyRate.getValue() * 2), "")));
@@ -118,12 +118,12 @@ public class CreativeEnergyCoverBehaviour implements IItemBehaviour, ItemUIFacto
                             widgetGroup.addWidget(new NewTextFieldWidget<>(26, 45, 124, 18, true, voltage::toString, setVoltage)
                                     .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
                                     .setBackgroundText("metaitem.creative_energy_cover.set.voltage")
-                                    .setTooltipText("metaitem.creative_energy_cover.set.voltage")
+                                    .addHoverTooltip("metaitem.creative_energy_cover.set.voltage")
                                     .setUpdateOnTyping(true));
                             widgetGroup.addWidget(new NewTextFieldWidget<>(26, 63, 124, 18, true, amps::toString, setAmps)
                                     .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
                                     .setBackgroundText("metaitem.creative_energy_cover.set.amps")
-                                    .setTooltipText("metaitem.creative_energy_cover.set.amps")
+                                    .addHoverTooltip("metaitem.creative_energy_cover.set.amps")
                                     .setUpdateOnTyping(true));
                             widgetGroup.addWidget(new ButtonWidget<>(7, 45, 18, 18, "-", minus -> setVoltage.accept(String.valueOf(voltage.getValue() / 2), "")));
                             widgetGroup.addWidget(new ButtonWidget<>(151, 45, 18, 18, "+", plus -> setVoltage.accept(String.valueOf(voltage.getValue() * 2), "")));
@@ -142,7 +142,7 @@ public class CreativeEnergyCoverBehaviour implements IItemBehaviour, ItemUIFacto
                 .widget(new NewTextFieldWidget<>(7, 82, 162, 18, true, () -> String.valueOf(tickSetter.getTickTime()),
                         (text, id) -> tickSetter.setTickTime(Long.parseLong(text)))
                         .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
-                        .setTooltipText("machine.universal.ticks.operation")
+                        .addHoverTooltip("machine.universal.ticks.operation")
                         .setUpdateOnTyping(true)
                         .setMaxStringLength(11))
                 .widget(new TJToggleButtonWidget(174, 82, 18, 18, panelWidgetGroup::isPanelOpen, (BooleanConsumer) value -> {

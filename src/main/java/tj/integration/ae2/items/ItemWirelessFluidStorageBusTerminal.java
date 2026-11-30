@@ -132,7 +132,7 @@ public class ItemWirelessFluidStorageBusTerminal extends ToolWirelessTerminal im
         tab.add(new ImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
         tab.add(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchName::getValue, (s, id) -> searchName.setValue(s))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
-                .setTooltipText("gui.tooltips.appliedenergistics2.SearchFieldInputs")
+                .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                 .setUpdateOnTyping(true));
         tab.add(ghostFluidListWidget.setPredicate(storageBus -> searchName.getValue().isEmpty() || TJFluidUtils.isFluidPresent(storageBus.getConfig(), searchName.getValue()))
                 .setSlotPredicate((slot, storageBus) -> slot / 9 <= (storageBus.getInstalledUpgrades(Upgrades.CAPACITY) + 1))
@@ -170,7 +170,7 @@ public class ItemWirelessFluidStorageBusTerminal extends ToolWirelessTerminal im
         final ObjectReference<String> searchName = new ObjectReference<>("");
         tab.add(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchName::getValue, (s, id) -> searchName.setValue(s))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
-                .setTooltipText("gui.tooltips.appliedenergistics2.SearchFieldInputs")
+                .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                 .setUpdateOnTyping(true));
         tab.add(new ImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
         tab.add(new AEFluidListWidget<PartFluidStorageBus>(7, 22, 162, 190, gridNode, PartFluidStorageBus.class)

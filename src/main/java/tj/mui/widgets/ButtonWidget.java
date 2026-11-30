@@ -29,7 +29,8 @@ public class ButtonWidget<R extends ButtonWidget<R>> extends TJWidget<R> {
 
     public ButtonWidget(int x, int y, int width, int height, String displayText, Consumer<ClickData> buttonResponder2) {
         super(new Position(x, y), new Size(width, height));
-        this.addBackgroundTextures(GuiTextures.VANILLA_BUTTON, TJTextureArea.text(displayText));
+        if (displayText != null)
+            this.addBackgroundTextures(GuiTextures.VANILLA_BUTTON, TJTextureArea.text(displayText));
         this.buttonResponder2 = buttonResponder2;
     }
 

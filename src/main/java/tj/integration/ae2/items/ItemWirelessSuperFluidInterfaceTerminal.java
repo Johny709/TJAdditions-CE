@@ -134,7 +134,7 @@ public class ItemWirelessSuperFluidInterfaceTerminal extends ToolWirelessTermina
         tab.add(new ImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
         tab.add(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchName::getValue, (s, id) -> searchName.setValue(s))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
-                .setTooltipText("gui.tooltips.appliedenergistics2.SearchFieldInputs")
+                .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                 .setUpdateOnTyping(true));
         tab.add(ghostFluidListWidget.setPredicate(iFluidInterfaceHost -> searchName.getValue().isEmpty() || TJFluidUtils.isFluidPresent(iFluidInterfaceHost.getDualityFluidInterface().getConfig(), searchName.getValue()))
                 .setFluidTankSupplier(iFluidInterfaceHost -> iFluidInterfaceHost.getDualityFluidInterface().getConfig())
@@ -173,7 +173,7 @@ public class ItemWirelessSuperFluidInterfaceTerminal extends ToolWirelessTermina
         tab.add(new ImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
         tab.add(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchName::getValue, (s, id) -> searchName.setValue(s))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
-                .setTooltipText("gui.tooltips.appliedenergistics2.SearchFieldInputs")
+                .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                 .setUpdateOnTyping(true));
         tab.add(new AEFluidListWidget<IFluidInterfaceHost>(7, 22, 162, 190, gridNode, TileFluidInterface.class, TileDualInterface.class, TileSuperFluidInterface.class, TileSuperDualInterface.class, TileStockingFluidInterface.class, TileStockingDualInterface.class, TileSuperUltimateInterface.class,
                 PartFluidInterface.class, PartDualInterface.class, PartSuperFluidInterface.class, PartSuperDualInterface.class, PartStockingFluidInterface.class, PartStockingDualInterface.class, PartSuperUltimateInterface.class)

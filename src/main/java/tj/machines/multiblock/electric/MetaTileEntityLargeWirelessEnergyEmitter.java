@@ -61,6 +61,7 @@ import net.minecraftforge.fluids.FluidStack;
 import org.apache.commons.lang3.ArrayUtils;
 import tj.util.TJFluidUtils;
 import tj.util.TJItemUtils;
+import tj.util.TextUtils;
 import tj.util.consumers.QuadConsumer;
 
 import javax.annotation.Nullable;
@@ -143,7 +144,7 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
             NewTextFieldWidget<?> textFieldWidgetRename = new NewTextFieldWidget<>(12, 20, 159, 13)
                     .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                     .setBackgroundText("machine.universal.toggle.rename.entry")
-                    .setTooltipText("machine.universal.toggle.rename.entry")
+                    .addHoverTooltip("machine.universal.toggle.rename.entry")
                     .setTextResponder(this.workableHandler::renameLink)
                     .setMaxStringLength(256);
             AdvancedDisplayWidget displayWidget = new AdvancedDisplayWidget(0, 2, this.addDisplayLinkedEntitiesText(searchResults, patternFlags, search), 0xFFFFFF)
@@ -193,9 +194,9 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
         super.mainDisplayTab(widgetGroup);
         widgetGroup.add(new ImageWidget(28, 114, 141, 18, DISPLAY));
         widgetGroup.add(new NewTextFieldWidget<>(33, 119, 136, 18, () -> String.valueOf(this.workableHandler.getMaxProgress()), (maxProgress, id) -> this.workableHandler.setMaxProgress(maxProgress.isEmpty() ? 1 : Integer.parseInt(maxProgress)))
-                .setTooltipFormat(() -> ArrayUtils.toArray(String.valueOf(this.workableHandler.getMaxProgress())))
                 .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
-                .setTooltipText("machine.universal.tick.speed"));
+                .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("machine.universal.tick.speed",
+                        this.workableHandler.getMaxProgress()))));
         widgetGroup.add(new ButtonWidget<>(7, 114, 18, 18, "+", click -> this.workableHandler.setMaxProgress(MathHelper.clamp(this.workableHandler.getMaxProgress() * 2, 1, Integer.MAX_VALUE))));
         widgetGroup.add(new ButtonWidget<>(175, 114, 18, 18, "-", click -> this.workableHandler.setMaxProgress(MathHelper.clamp(this.workableHandler.getMaxProgress() / 2, 1, Integer.MAX_VALUE))));
         widgetGroup.add(new TJToggleButtonWidget(175, 151, 18, 18, TJGuiTextures.TOGGLE_RESET_BUTTON, () -> false, this.workableHandler::setReset)
