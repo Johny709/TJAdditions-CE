@@ -201,9 +201,9 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
                 .setButtonResponder(uuid -> this.getEnderProfile().onClear(uuid, this))
                 .addHoverTooltip("machine.universal.toggle.clear")
                 .setButtonId(player.getUniqueID().toString())
-                .addToggleTextures(TOGGLE_BUTTON_BACK, BUTTON_CLEAR_GRID));
-        tab.add(new TJCycleButtonWidget<>(30, 161, 116, 18, CoverPump.PumpMode.class, () -> this.pumpMode, this::setPumpMode)
-                .addBackgroundTextures(VANILLA_BUTTON));
+                .addToggleTextures(TOGGLE_BUTTON_BACK)
+                .addBackgroundTextures(BUTTON_CLEAR_GRID));
+        tab.add(new TJCycleButtonWidget<>(30, 161, 116, 18, CoverPump.PumpMode.class, () -> this.pumpMode, this::setPumpMode));
         tab.add(new TJToggleButtonWidget(7, 161, 18, 18, TOGGLE_POWER_BUTTON, this::isWorkingEnabled, this::setWorkingEnabled)
                 .addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
                 .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"));
@@ -350,7 +350,8 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
                 allowedPlayersPanel.openPanel();
             }
         }).addHoverTooltip("metaitem.ender_cover.allowed_players_list")
-                .addToggleTextures(TOGGLE_BUTTON_BACK, LIST_OVERLAY));
+                .addToggleTextures(TOGGLE_BUTTON_BACK)
+                .addBackgroundTextures(LIST_OVERLAY));
         tab.add(new TJToggleButtonWidget(151, 142, 18, 18, frequencySearchPanel::isPanelOpen, (BooleanConsumer) value -> {
             if (!value && frequencySearchPanel.isPanelOpen()) {
                 frequencySearchPanel.closePanel();
@@ -471,45 +472,45 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
         playerPermissionPanel.addWidget(new TJToggleButtonWidget(3, 25, 88, 18,
                 () -> this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.CAN_SEE_ENTRIES) != 0,
                 (toggle, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.CAN_SEE_ENTRIES, toggle ? 1 : 0))
+                .addToggleTextures(TOGGLE_BUTTON_BACK)
                 .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.false"))
                 .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.true"))
-                .addHoverTooltip("metaitem.ender_cover.permission.0")
-                .addToggleTextures(TOGGLE_BUTTON_BACK));
+                .addHoverTooltip("metaitem.ender_cover.permission.0"));
         playerPermissionPanel.addWidget(new TJToggleButtonWidget(91, 25, 88, 18,
                 () -> this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.CAN_MODIFY_ENTRIES) != 0,
                 (toggle, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.CAN_MODIFY_ENTRIES, toggle ? 1 : 0))
+                .addToggleTextures(TOGGLE_BUTTON_BACK)
                 .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.false"))
                 .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.true"))
-                .addHoverTooltip("metaitem.ender_cover.permission.1")
-                .addToggleTextures(TOGGLE_BUTTON_BACK));
+                .addHoverTooltip("metaitem.ender_cover.permission.1"));
         playerPermissionPanel.addWidget(new TJToggleButtonWidget(3, 43, 88, 18,
                 () -> this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.CAN_USE_ENTRY) != 0,
                 (toggle, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.CAN_USE_ENTRY, toggle ? 1 : 0))
+                .addToggleTextures(TOGGLE_BUTTON_BACK)
                 .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.false"))
                 .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.true"))
-                .addHoverTooltip("metaitem.ender_cover.permission.2")
-                .addToggleTextures(TOGGLE_BUTTON_BACK));
+                .addHoverTooltip("metaitem.ender_cover.permission.2"));
         playerPermissionPanel.addWidget(new TJToggleButtonWidget(91, 43, 88, 18,
                 () -> this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.CAN_SEE_CHANNELS) != 0,
                 (toggle, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.CAN_SEE_CHANNELS, toggle ? 1 : 0))
+                .addToggleTextures(TOGGLE_BUTTON_BACK)
                 .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.false"))
                 .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.true"))
-                .addHoverTooltip("metaitem.ender_cover.permission.3")
-                .addToggleTextures(TOGGLE_BUTTON_BACK));
+                .addHoverTooltip("metaitem.ender_cover.permission.3"));
         playerPermissionPanel.addWidget(new TJToggleButtonWidget(3, 61, 88, 18,
                 () -> this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.CAN_MODIFY_CHANNELS) != 0,
                 (toggle, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.CAN_MODIFY_CHANNELS, toggle ? 1 : 0))
+                .addToggleTextures(TOGGLE_BUTTON_BACK)
                 .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.false"))
                 .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.true"))
-                .addHoverTooltip("metaitem.ender_cover.permission.4")
-                .addToggleTextures(TOGGLE_BUTTON_BACK));
+                .addHoverTooltip("metaitem.ender_cover.permission.4"));
         playerPermissionPanel.addWidget(new TJToggleButtonWidget(91, 61, 88, 18,
                 () -> this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.CAN_USE_CHANNEL) != 0,
                 (toggle, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.CAN_USE_CHANNEL, toggle ? 1 : 0))
+                .addToggleTextures(TOGGLE_BUTTON_BACK)
                 .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.false"))
                 .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.true"))
-                .addHoverTooltip("metaitem.ender_cover.permission.5")
-                .addToggleTextures(TOGGLE_BUTTON_BACK));
+                .addHoverTooltip("metaitem.ender_cover.permission.5"));
         playerPermissionPanel.addWidget(new NewTextFieldWidget<>(5, 79, 174, 18, true,
                 () -> String.valueOf(this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.MAX_THROUGHPUT)),
                 (text, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.MAX_THROUGHPUT, Long.parseLong(text)))

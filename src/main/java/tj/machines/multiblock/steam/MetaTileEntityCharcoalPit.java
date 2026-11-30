@@ -157,29 +157,29 @@ public class MetaTileEntityCharcoalPit extends TJMultiblockControllerBase implem
                                     .setDynamicLocale(depth::toString)
                                     .setCanSlide(false))
                             .addSubWidget(new TJToggleButtonWidget(35, 30, 18, 18, () -> false, subtractWidthHeight) // subtract button 1
+                                    .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK)
                                     .addBackgroundTextures(false, TJTextureArea.text("§c-"))
                                     .addBackgroundTextures(true, TJTextureArea.text("§c-"))
-                                    .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK)
                                     .setDynamicButtonId(widthHeight::toString))
                             .addSubWidget(new TJToggleButtonWidget(35, 65, 18, 18, () -> false, subtractDepth) // subtract button 2
+                                    .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK)
                                     .addBackgroundTextures(false, TJTextureArea.text("§c-"))
                                     .addBackgroundTextures(true, TJTextureArea.text("§c-"))
-                                    .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK)
                                     .setDynamicButtonId(depth::toString))
                             .addSubWidget(new TJToggleButtonWidget(110, 30, 18, 18, () -> false, addWidthHeight) // add button 1
-                                    .addBackgroundTextures(false, TJTextureArea.text("§c-"))
-                                    .addBackgroundTextures(true, TJTextureArea.text("§c-"))
-                                    .setDynamicButtonId(widthHeight::toString)
-                                    .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK))
-                            .addSubWidget(new TJToggleButtonWidget(110, 65, 18, 18, () -> false, addDepth) // add button 2
-                                    .addBackgroundTextures(false, TJTextureArea.text("§c-"))
-                                    .addBackgroundTextures(true, TJTextureArea.text("§c-"))
                                     .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK)
+                                    .addBackgroundTextures(false, TJTextureArea.text("§c-"))
+                                    .addBackgroundTextures(true, TJTextureArea.text("§c-"))
+                                    .setDynamicButtonId(widthHeight::toString))
+                            .addSubWidget(new TJToggleButtonWidget(110, 65, 18, 18, () -> false, addDepth) // add button 2
+                                    .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK)
+                                    .addBackgroundTextures(false, TJTextureArea.text("§c-"))
+                                    .addBackgroundTextures(true, TJTextureArea.text("§c-"))
                                     .setDynamicButtonId(depth::toString))
                             .addSubWidget(new TJToggleButtonWidget(3, 99, 154, 18, () -> false, this::setSize) // ok button
+                                    .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK)
                                     .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.ok"))
                                     .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.ok"))
-                                    .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK)
                                     .setDynamicButtonId(result::getValue)));
                     return false;
                 }));

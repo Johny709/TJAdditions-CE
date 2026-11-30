@@ -67,9 +67,9 @@ public class GaugeDropperBehavior implements IItemBehaviour, ItemUIFactory, IIte
                 .widget(new TJToggleButtonWidget(151, 48, 18, 18, TOGGLE_RESET_BUTTON, () -> false, reset -> compound.setInteger("capacity", 1000))
                         .addHoverTooltip("machine.universal.toggle.reset.disabled"))
                 .widget(new TJToggleButtonWidget(27, 48, 119, 18, () -> compound.getBoolean("voiding"), (bool, str) -> compound.setBoolean("voiding", bool))
+                        .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK)
                         .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.toggle.fluid_voiding.disabled"))
-                        .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.toggle.fluid_voiding.enabled"))
-                        .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK))
+                        .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.toggle.fluid_voiding.enabled")))
                 .widget(TJGuiUtils.bindPlayerInventory(new WidgetGroup(), player.inventory, 7, 84, playerStack))
                 .bindCloseListener(() -> playerStack.getOrCreateSubCompound("settings").merge(compound))
                 .build(holder, player);

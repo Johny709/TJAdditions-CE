@@ -200,9 +200,9 @@ public abstract class AbstractEnderCover<V> extends CoverBehavior implements Cov
                 .setButtonResponder(uuid -> this.getEnderProfile().onClear(uuid, this))
                 .addHoverTooltip("machine.universal.toggle.clear")
                 .setButtonId(player.getUniqueID().toString())
-                .addToggleTextures(TOGGLE_BUTTON_BACK, BUTTON_CLEAR_GRID));
-        tab.add(new TJCycleButtonWidget<>(30, 161, 116, 18, CoverPump.PumpMode.class, () -> this.pumpMode, this::setPumpMode)
-                .addBackgroundTextures(VANILLA_BUTTON));
+                .addToggleTextures(TOGGLE_BUTTON_BACK)
+                .addBackgroundTextures(BUTTON_CLEAR_GRID));
+        tab.add(new TJCycleButtonWidget<>(30, 161, 116, 18, CoverPump.PumpMode.class, () -> this.pumpMode, this::setPumpMode));
         tab.add(new TJToggleButtonWidget(7, 161, 18, 18, TOGGLE_POWER_BUTTON, this::isWorkingEnabled, this::setWorkingEnabled)
                 .addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
                 .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"));
@@ -348,7 +348,8 @@ public abstract class AbstractEnderCover<V> extends CoverBehavior implements Cov
                 allowedPlayersPanel.openPanel();
             }
         }).addHoverTooltip("metaitem.ender_cover.allowed_players_list")
-                .addToggleTextures(TOGGLE_BUTTON_BACK, LIST_OVERLAY));
+                .addToggleTextures(TOGGLE_BUTTON_BACK)
+                .addBackgroundTextures(LIST_OVERLAY));
         tab.add(new TJToggleButtonWidget(151, 142, 18, 18, frequencySearchPanel::isPanelOpen, (BooleanConsumer) value -> {
             if (!value && frequencySearchPanel.isPanelOpen()) {
                 frequencySearchPanel.closePanel();

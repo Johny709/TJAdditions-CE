@@ -15,6 +15,7 @@ import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import tj.mui.TextureAreaWrapper;
 import tj.util.TextUtils;
 import tj.util.references.IntegerReference;
 
@@ -27,12 +28,13 @@ import java.util.function.Consumer;
 /**
  * Has handling for active and inactive states. {@link #isVisible()} and {@link #isActive()} aren't necessarily the same thing.
  * {@link #isVisible()} can simply be used to make widget not be seen at all.
- * {@link #isActive()} means a widget can have a locked or unlocked state and can function differently depending on state, such as showing different texture.
+ * {@link #isActive()} means a widget can have a locked or unlocked state and can function differently depending on state,
+ * such as showing different texture.
  */
 public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
 
     protected final List<TextureArea> foregroundTextures = new ArrayList<>();
-    protected final List<TextureArea> backgroundTextures = new ArrayList<>();
+    protected final Int2ObjectMap<TextureArea> backgroundTextures = new Int2ObjectAVLTreeMap<>();
     protected final Int2ObjectMap<String> tooltips = new Int2ObjectAVLTreeMap<>();
     protected Consumer<TextUtils.TextBuilder> clientTooltipBuilder;
     protected Consumer<TextUtils.TextBuilder> serverTooltipBuilder;
@@ -110,7 +112,19 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
      * @param backgroundTextures textures
      */
     public R addBackgroundTextures(TextureArea... backgroundTextures) {
-        this.backgroundTextures.addAll(Arrays.asList(backgroundTextures));
+        for (TextureArea textureArea : backgroundTextures) {
+            this.backgroundTextures.put(this.backgroundIndex++,
+                    new TextureAreaWrapper(textureArea.imageLocation, textureArea.offsetX, textureArea.offsetY, textureArea.imageWidth, textureArea.imageHeight) {
+                @Override
+                public void drawAtMouse(int x, int y, int width, int height, int mouseX, int mouseY) {
+                    if (textureArea instanceof SizedTextureArea) {
+                        ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(x, y, width, height,
+                                isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0,
+                                0.5);
+                    } else textureArea.draw(x, y, width, height);
+                }
+            });
+        }
         return this.thisWidget();
     }
 
@@ -148,14 +162,16 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
         final Size size = this.getSize();
         final Position pos = this.getPosition();
         GlStateManager.color(1, 1, 1, 1);
-        for (TextureArea textureArea : this.backgroundTextures) {
-            if (textureArea instanceof SizedTextureArea) {
-                ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(pos.x, pos.y, size.width, size.height,
-                        this.isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0,
-                        0.5);
-            } else textureArea.draw(pos.x, pos.y, size.width, size.height);
+        final Int2ObjectMap<TextureArea> textures = new Int2ObjectAVLTreeMap<>(this.backgroundTextures);
+        this.getBackgroundTextures(mouseX, mouseY, new IntegerReference(this.backgroundIndex), textures);
+        for (TextureArea textureArea : textures.values()) {
+            if (textureArea instanceof TextureAreaWrapper)
+                ((TextureAreaWrapper) textureArea).drawAtMouse(pos.x, pos.y, size.width, size.height, mouseX, mouseY);
         }
     }
+
+    @SideOnly(Side.CLIENT)
+    protected void getBackgroundTextures(int mouseX, int mouseY, IntegerReference index, Int2ObjectMap<TextureArea> textures) {}
 
     @Override
     public void handleClientAction(int id, PacketBuffer buffer) {

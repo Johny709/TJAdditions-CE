@@ -162,7 +162,7 @@ public class ControllableDualCover extends DualCover {
                     widgetGroup1.addWidget(itemSelectionWidgetGroup);
                     return false;
                 }).addPopup(widgetGroup1 -> {
-                    widgetGroup1.addWidget(new TJCycleButtonWidget<>(10, 133, 76, 18, RecipeMode.class, () -> this.itemRecipeMode, this::setItemRecipeMode).addCycleTextures(GuiTextures.VANILLA_BUTTON));
+                    widgetGroup1.addWidget(new TJCycleButtonWidget<>(10, 133, 76, 18, RecipeMode.class, () -> this.itemRecipeMode, this::setItemRecipeMode));
                     return false;
                 }).addPopup(widgetGroup1 -> {
                     widgetGroup1.addWidget(itemSupplyWidgetGroup);
@@ -181,10 +181,9 @@ public class ControllableDualCover extends DualCover {
                 .setUpdateOnTyping(true)
                 .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("tj.machine.universal.item_throughput",
                         String.valueOf(this.itemTransferRate)))));
-        widgetGroup.add(new TJCycleButtonWidget<>(7, 65, 76, 20, CoverConveyor.ConveyorMode.class, () -> this.conveyorMode, this::setConveyorMode).addCycleTextures(GuiTextures.VANILLA_BUTTON));
+        widgetGroup.add(new TJCycleButtonWidget<>(7, 65, 76, 20, CoverConveyor.ConveyorMode.class, () -> this.conveyorMode, this::setConveyorMode));
         widgetGroup.add(new TJCycleButtonWidget<>(92, 65, 76, 20, TransferMode.class, () -> this.robotArmMode, this::setRobotArmMode)
-                .addHoverTooltip("cover.robotic_arm.transfer_mode.description")
-                .addCycleTextures(GuiTextures.VANILLA_BUTTON));
+                .addHoverTooltip("cover.robotic_arm.transfer_mode.description"));
         widgetGroup.add(new ImageWidget(-28, 127, 26, 44, GuiTextures.BORDERED_BACKGROUND));
         widgetGroup.add(new TJSlotWidget<>(this.itemFilterSlot, 0, -24, 131)
                 .setActiveBackgroundTexture(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));
@@ -262,10 +261,9 @@ public class ControllableDualCover extends DualCover {
                 .setUpdateOnTyping(true)
                 .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("tj.machine.universal.fluid_throughput",
                         String.valueOf(this.fluidTransferRate)))));
-        widgetGroup.add(new TJCycleButtonWidget<>(7, 85, 76, 18, CoverPump.PumpMode.class, () -> this.pumpMode, this::setPumpMode).addCycleTextures(GuiTextures.VANILLA_BUTTON));
+        widgetGroup.add(new TJCycleButtonWidget<>(7, 85, 76, 18, CoverPump.PumpMode.class, () -> this.pumpMode, this::setPumpMode));
         widgetGroup.add(new TJCycleButtonWidget<>(88, 85, 76, 18, TransferMode.class, () -> this.regulatorMode, this::setRegulatorMode)
-                .addHoverTooltip("cover.fluid_regulator.transfer_mode.description")
-                .addCycleTextures(GuiTextures.VANILLA_BUTTON));
+                .addHoverTooltip("cover.fluid_regulator.transfer_mode.description"));
         widgetGroup.add(new ImageWidget(-28, 147, 26, 44, GuiTextures.BORDERED_BACKGROUND));
         widgetGroup.add(new TJSlotWidget<>(this.fluidFilterSlot, 0, -24, 151)
                 .setActiveBackgroundTexture(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));

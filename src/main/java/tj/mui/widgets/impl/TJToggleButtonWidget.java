@@ -14,23 +14,20 @@ import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import tj.mui.TextureAreaWrapper;
 import tj.mui.widgets.ButtonWidget;
 import tj.util.consumers.QuadConsumer;
 import tj.util.references.IntegerReference;
 
 import javax.annotation.Nonnull;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
 
-    private final Int2ObjectMap<List<TextureArea>> toggleBackgroundTextures = new Int2ObjectOpenHashMap<>();
+    private final Int2ObjectMap<Int2ObjectMap<TextureArea>> toggleBackgroundTextures = new Int2ObjectOpenHashMap<>();
     private final Int2ObjectMap<Int2ObjectMap<String>> toggleTooltips = new Int2ObjectOpenHashMap<>();
-    private final List<TextureArea> toggleTextures = new ArrayList<>();
     private BiConsumer<Boolean, String> toggleButtonResponder;
     private BooleanSupplier isPressedCondition;
     private BooleanConsumer buttonBoolResponder;
@@ -40,8 +37,8 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
         super(x, y, width, height);
         this.toggleTooltips.put(0, new Int2ObjectAVLTreeMap<>());
         this.toggleTooltips.put(1, new Int2ObjectAVLTreeMap<>());
-        this.toggleBackgroundTextures.put(0, new ArrayList<>());
-        this.toggleBackgroundTextures.put(1, new ArrayList<>());
+        this.toggleBackgroundTextures.put(0, new Int2ObjectAVLTreeMap<>());
+        this.toggleBackgroundTextures.put(1, new Int2ObjectAVLTreeMap<>());
     }
 
     public TJToggleButtonWidget(int x, int y, int width, int height, BooleanSupplier isPressedCondition, BooleanConsumer buttonBoolResponder) {
@@ -94,22 +91,43 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
         return this.thisWidget();
     }
 
-    /**
-     * These textures will be placed after {@link #addBackgroundTextures(TextureArea...)}
-     */
     public TJToggleButtonWidget addToggleTextures(TextureArea... toggleTextures) {
-        this.toggleTextures.addAll(Arrays.asList(toggleTextures));
+        for (TextureArea textureArea : toggleTextures) {
+            this.backgroundTextures.put(this.backgroundIndex++,
+                    new TextureAreaWrapper(textureArea.imageLocation, textureArea.offsetX, textureArea.offsetY, textureArea.imageWidth, textureArea.imageHeight) {
+                @Override
+                public void drawAtMouse(int x, int y, int width, int height, int mouseX, int mouseY) {
+                    if (textureArea instanceof SizedTextureArea) {
+                        ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(x, y, width, height,
+                                isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0,
+                                0.5);
+                    } else textureArea.drawSubArea(x, y, width, height, 0.0, isPressed ? 0.5 : 0.0, 1.0, 0.5);
+                }
+            });
+        }
         return this.thisWidget();
     }
 
     /**
-     * These textures will be placed after {@link #addBackgroundTextures(TextureArea...)}, and {@link #addToggleTextures(TextureArea...)}
      * @param active if set to true, then these textures will only be displayed if button is pressed.
      *               if set to false, then these textures will only be displayed if button is not pressed.
      * @param textureAreas the textures to display.
      */
     public TJToggleButtonWidget addBackgroundTextures(boolean active, TextureArea... textureAreas) {
-        this.toggleBackgroundTextures.get(active ? 1 : 0).addAll(Arrays.asList(textureAreas));
+        final Int2ObjectMap<TextureArea> backgroundTextures = this.toggleBackgroundTextures.get(active ? 1 : 0);
+        for (TextureArea textureArea : textureAreas) {
+            backgroundTextures.put(this.backgroundIndex++,
+                    new TextureAreaWrapper(textureArea.imageLocation, textureArea.offsetX, textureArea.offsetY, textureArea.imageWidth, textureArea.imageHeight) {
+                @Override
+                public void drawAtMouse(int x, int y, int width, int height, int mouseX, int mouseY) {
+                    if (textureArea instanceof SizedTextureArea) {
+                        ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(x, y, width, height,
+                                isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0,
+                                0.5);
+                    } else textureArea.draw(x, y, width, height);
+                }
+            });
+        }
         return this.thisWidget();
     }
 
@@ -157,26 +175,18 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
     @Override
     @SideOnly(Side.CLIENT)
     public void drawInBackground(int mouseX, int mouseY, IRenderContext context) {
+        super.drawInBackground(mouseX, mouseY, context);
         final Size size = this.getSize();
         final Position pos = this.getPosition();
-        super.drawInBackground(mouseX, mouseY, context);
-        for (TextureArea textureArea : this.toggleTextures) {
-            if (textureArea instanceof SizedTextureArea) {
-                ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(pos.x, pos.y, size.width, size.height,
-                        this.isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0,
-                        0.5);
-            } else
-                textureArea.drawSubArea(pos.x, pos.y, size.width, size.height, 0.0, this.isPressed ? 0.5 : 0.0, 1.0, 0.5);
-        }
-        for (TextureArea textureArea : this.toggleBackgroundTextures.get(this.isPressed ? 1 : 0)) {
-            if (textureArea instanceof SizedTextureArea) {
-                ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(pos.x, pos.y, size.width, size.height,
-                        this.isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0,
-                        0.5);
-            } else textureArea.draw(pos.x, pos.y, size.width, size.height);
-        }
         if (this.isMouseOverElement(mouseX, mouseY))
-            drawSelectionOverlay(pos.getX(), pos.getY(), size.getWidth(), size.getHeight());
+            drawSelectionOverlay(pos.x, pos.y, size.width, size.height);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    protected void getBackgroundTextures(int mouseX, int mouseY, IntegerReference index, Int2ObjectMap<TextureArea> textures) {
+        super.getBackgroundTextures(mouseX, mouseY, index, textures);
+        textures.putAll(this.toggleBackgroundTextures.get(this.isPressed ? 1 : 0));
     }
 
     @Override

@@ -16,21 +16,18 @@ import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import tj.mui.TJTextureArea;
+import tj.mui.TextureAreaWrapper;
 import tj.mui.widgets.ButtonWidget;
 import tj.util.references.IntegerReference;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycleButtonWidget<T>> {
 
     private final Int2ObjectMap<Int2ObjectMap<String>> cycleTooltips = new Int2ObjectOpenHashMap<>();
-    private final Int2ObjectMap<List<TextureArea>> cycleBackgroundTextures = new Int2ObjectOpenHashMap<>();
-    private final List<TextureArea> cycleTextures = new ArrayList<>();
+    private final Int2ObjectMap<Int2ObjectMap<TextureArea>> cycleBackgroundTextures = new Int2ObjectOpenHashMap<>();
     private final Supplier<? extends Enum<?>> cycleSupplier;
     private final EnumSet<? extends Enum<?>> cycles;
     private final Consumer<T> onCycle;
@@ -47,7 +44,7 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
         this.cycles = cycles;
         for (int i = 0; i < cycles.size(); i++) {
             this.cycleTooltips.put(i, new Int2ObjectAVLTreeMap<>());
-            this.cycleBackgroundTextures.put(i, new ArrayList<>());
+            this.cycleBackgroundTextures.put(i, new Int2ObjectAVLTreeMap<>());
         }
         if (isClientSide()) {
             int i = 0;
@@ -60,18 +57,43 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
         }
     }
 
+
     public TJCycleButtonWidget<T> addCycleTextures(TextureArea... cycleTextures) {
-        this.cycleTextures.addAll(Arrays.asList(cycleTextures));
+        final double yOffset = 1.0 / this.cycles.size();
+        for (TextureArea textureArea : cycleTextures) {
+            this.backgroundTextures.put(this.backgroundIndex++,
+                    new TextureAreaWrapper(textureArea.imageLocation, textureArea.offsetX, textureArea.offsetY, textureArea.imageWidth, textureArea.imageHeight) {
+                @Override
+                public void drawAtMouse(int x, int y, int width, int height, int mouseX, int mouseY) {
+                    if (textureArea instanceof SizedTextureArea) {
+                        ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(x, y, width, height,
+                                isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0,
+                                0.5);
+                    } else textureArea.drawSubArea(x, y, width, height, 0.0, yOffset * index, 1.0, yOffset);
+                }
+            });
+        }
         return this.thisWidget();
     }
 
     /**
-     * These textures will be placed after {@link #addBackgroundTextures(TextureArea...)}, and {@link #addCycleTextures(TextureArea...)}
-     * {@link #addHoverTooltip(String, Object)}, and {@link #addHoverTooltip(String)}
      * @param index these textures will be displayed if their cycle index is active or selected of this button
      */
     public TJCycleButtonWidget<T> addBackgroundTextures(int index, TextureArea... textures) {
-        this.cycleBackgroundTextures.get(index).addAll(Arrays.asList(textures));
+        final Int2ObjectMap<TextureArea> backgroundTextures = this.cycleBackgroundTextures.get(index);
+        for (TextureArea textureArea : textures) {
+            backgroundTextures.put(this.backgroundIndex++,
+                    new TextureAreaWrapper(textureArea.imageLocation, textureArea.offsetX, textureArea.offsetY, textureArea.imageWidth, textureArea.imageHeight) {
+                @Override
+                public void drawAtMouse(int x, int y, int width, int height, int mouseX, int mouseY) {
+                    if (textureArea instanceof SizedTextureArea) {
+                        ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(x, y, width, height,
+                                isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0,
+                                0.5);
+                    } else textureArea.draw(x, y, width, height);
+                }
+            });
+        }
         return this.thisWidget();
     }
 
@@ -118,23 +140,15 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
         super.drawInBackground(mouseX, mouseY, context);
         final Size size = this.getSize();
         final Position pos = this.getPosition();
-        for (TextureArea textureArea : this.cycleTextures) {
-            final double offsetY = 1.0 / this.cycles.size();
-            if (textureArea instanceof SizedTextureArea) {
-                ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(pos.x, pos.y, size.width, size.height,
-                        this.isMouseOverElement(mouseX, mouseY) ? 0.5 :
-                                0.0, 0.5);
-            } else textureArea.drawSubArea(pos.x, pos.y, size.width, size.height, 0.0, offsetY * this.index, 1.0, offsetY);
-        }
-        for (TextureArea textureArea : this.cycleBackgroundTextures.get(this.index)) {
-            if (textureArea instanceof SizedTextureArea) {
-                ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(pos.x, pos.y, size.width, size.height,
-                        this.isMouseOverElement(mouseX, mouseY) ? 0.5 :
-                                0.0, 0.5);
-            } else textureArea.draw(pos.x, pos.y, size.width, size.height);
-        }
         if (this.isMouseOverElement(mouseX, mouseY))
-            drawSelectionOverlay(pos.getX(), pos.getY(), size.getWidth(), size.getHeight());
+            drawSelectionOverlay(pos.x, pos.y, size.width, size.height);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    protected void getBackgroundTextures(int mouseX, int mouseY, IntegerReference index, Int2ObjectMap<TextureArea> textures) {
+        super.getBackgroundTextures(mouseX, mouseY, index, textures);
+        textures.putAll(this.cycleBackgroundTextures.get(this.index));
     }
 
     @Override
