@@ -1,10 +1,8 @@
 package tj.mui.widgets;
 
-import com.google.common.base.Preconditions;
 import gregtech.api.gui.GuiTextures;
 import gregtech.api.util.Position;
 import gregtech.api.util.Size;
-import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -19,12 +17,9 @@ import java.util.function.UnaryOperator;
 public class ButtonWidget<R extends ButtonWidget<R>> extends TJWidget<R> {
 
     protected QuadConsumer<String, Integer, Integer, Integer> textResponderWithMouse;
-    protected Supplier<String[]> formatSupplier;
     protected Supplier<String> buttonIdSupplier;
-    protected Supplier<String> dynamicTooltipText;
     protected Consumer<String> buttonResponder;
     protected Consumer<ClickData> buttonResponder2;
-    protected String[] format;
     protected String buttonId;
     protected long buttonIdAsLong;
 
@@ -44,31 +39,6 @@ public class ButtonWidget<R extends ButtonWidget<R>> extends TJWidget<R> {
      */
     public R setButtonResponderWithMouse(QuadConsumer<String, Integer, Integer, Integer> textResponderWithMouse) {
         this.textResponderWithMouse = textResponderWithMouse;
-        return this.thisWidget();
-    }
-
-    /**
-     * Translates the passed in String for display when cursor is hovering over this widget. Updated every tick by supplier.
-     */
-    public R setDynamicTooltipText(Supplier<String> dynamicTooltipText) {
-        Preconditions.checkNotNull(dynamicTooltipText, "dynamicTooltipText");
-        this.dynamicTooltipText = dynamicTooltipText;
-        return this.thisWidget();
-    }
-
-    /**
-     * The format args used for translating series of text for TooltipText. Text is constantly updated by the supplier.
-     * @apiNote
-     * <p>Very similar to I18n.format() where Object... param is the series of text being translated. See setTooltipText for String translateKey param.
-     * <pre>{@code
-     *     I18n.format(String translateKey, Object... parameters)
-     * }</pre>
-     *
-     * @param formatSupplier translate series of text
-     */
-    public R setTooltipFormat(Supplier<String[]> formatSupplier) {
-        this.formatSupplier = formatSupplier;
-        this.format = new String[formatSupplier.get().length];
         return this.thisWidget();
     }
 
@@ -154,15 +124,6 @@ public class ButtonWidget<R extends ButtonWidget<R>> extends TJWidget<R> {
     public void detectAndSendChanges() {
         super.detectAndSendChanges();
         if (!this.isActive) return;
-        if (this.formatSupplier != null) {
-            final String[] formatArgs = this.formatSupplier.get();
-            this.writeUpdateInfo(1, buffer -> {
-                buffer.writeInt(formatArgs.length);
-                for (String format : formatArgs) {
-                    buffer.writeString(format);
-                }
-            });
-        }
         if (this.buttonIdSupplier != null) {
             final String buttonId = this.buttonIdSupplier.get();
             if (this.buttonId == null || !this.buttonId.equals(buttonId)) {
@@ -176,13 +137,8 @@ public class ButtonWidget<R extends ButtonWidget<R>> extends TJWidget<R> {
     @SideOnly(Side.CLIENT)
     public void readUpdateInfo(int id, PacketBuffer buffer) {
         super.readUpdateInfo(id, buffer);
-        if (id == 1) {
-            final int size = buffer.readInt();
-            for (int i = 0; i < size; i++) {
-               this.format[i] =  buffer.readString(Short.MAX_VALUE);
-            }
-        } else if (id == 2) {
+       if (id == 2) {
             this.buttonId = buffer.readString(Short.MAX_VALUE);
-        }
+       }
     }
 }

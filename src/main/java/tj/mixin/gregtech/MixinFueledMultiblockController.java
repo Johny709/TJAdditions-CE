@@ -53,7 +53,8 @@ public abstract class MixinFueledMultiblockController extends MixinMultiblockWit
                 .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"));
         if (recipeLogic instanceof TJFuelRecipeLogic) {
             widgetGroup.add(new TJToggleButtonWidget(175, 151, 18, 18, ((TJFuelRecipeLogic) recipeLogic)::isVoidEnergy, ((TJFuelRecipeLogic) recipeLogic)::setVoidEnergy)
-                    .setDynamicTooltipText(() -> ((TJFuelRecipeLogic) recipeLogic).isVoidEnergy() ? "machine.universal.toggle.energy_voiding.enabled" : "machine.universal.toggle.energy_voiding.disabled")
+                    .addHoverTooltip(false, "machine.universal.toggle.energy_voiding.disabled")
+                    .addHoverTooltip(true, "machine.universal.toggle.energy_voiding.enabled")
                     .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK)
                     .addBackgroundTextures(TJGuiTextures.ENERGY_VOID));
         }

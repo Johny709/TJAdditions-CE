@@ -3,11 +3,12 @@ package tj.util;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
-import net.minecraft.util.text.TextFormatting;
 import net.minecraft.util.text.translation.I18n;
 import net.minecraftforge.fml.common.FMLCommonHandler;
+import tj.network.NetworkUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -88,67 +89,119 @@ public final class TextUtils {
         return tipStr.toString();
     }
 
-    public static TextBuilder.TextComponent text(String text) {
-        return new TextBuilder.TextComponent(text);
+    public static TextBuilder.TooltipComponent text(String text) {
+        return new TextBuilder.TooltipComponent(text);
     }
 
-    public static TextBuilder.TextComponent lang(String lang, Object... args) {
-        return new TextBuilder.TextComponent(lang, args);
+    public static TextBuilder.TooltipComponent lang(String lang, Object... args) {
+        return new TextBuilder.TooltipComponent(lang, args);
     }
 
     public static class TextBuilder {
 
-        private final Int2ObjectMap<List<TextComponent>> lines = new Int2ObjectOpenHashMap<>();
+        private final Int2ObjectMap<List<TooltipComponent>> lines = new Int2ObjectOpenHashMap<>();
         private int index;
 
         public TextBuilder() {
             this.lines.put(this.index, new ArrayList<>());
         }
 
-        public TextBuilder add(TextComponent textComponent) {
-            this.lines.get(this.index).add(textComponent);
+        public TextBuilder add(TooltipComponent tooltipComponent) {
+            this.lines.get(this.index).add(tooltipComponent);
             return this;
         }
 
-        public TextBuilder addLine(TextComponent textComponent) {
-            this.lines.computeIfAbsent(++this.index, k -> new ArrayList<>())
-                    .add(textComponent);
+        public TextBuilder addLine(TooltipComponent tooltipComponent) {
+            this.lines.computeIfAbsent(this.index++, k -> new ArrayList<>())
+                    .add(tooltipComponent);
             return this;
+        }
+
+        public void writeToBuffer(PacketBuffer buffer) {
+            buffer.writeInt(this.lines.size());
+            for (Int2ObjectMap.Entry<List<TooltipComponent>> entry : this.lines.int2ObjectEntrySet()) {
+                buffer.writeInt(entry.getIntKey());
+                buffer.writeInt(entry.getValue().size());
+                for (TooltipComponent tooltipComponent : entry.getValue())
+                    tooltipComponent.writeToBuffer(buffer);
+            }
+        }
+
+        public static TextBuilder readFromBuffer(PacketBuffer buffer) {
+            final TextBuilder builder = new TextBuilder();
+            final int size = buffer.readInt();
+            for (int i = 0; i < size; i++) {
+                final int key = buffer.readInt();
+                final int size1 = buffer.readInt();
+                final List<TooltipComponent> tooltipComponents = new ArrayList<>(size1);
+                for (int j = 0; j < size1; j++) {
+                    tooltipComponents.add(TooltipComponent.readFromBuffer(buffer));
+                }
+                builder.lines.put(key, tooltipComponents);
+            }
+            return builder;
         }
 
         public List<String> build() {
             final boolean isClient = FMLCommonHandler.instance().getSide().isClient();
             final List<String> textList = new ArrayList<>();
-            for (Int2ObjectMap.Entry<List<TextComponent>> entry : this.lines.int2ObjectEntrySet()) {
+            for (Int2ObjectMap.Entry<List<TooltipComponent>> entry : this.lines.int2ObjectEntrySet()) {
                 final StringBuilder line = new StringBuilder();
-                for (TextComponent textComponent : entry.getValue()) {
-                    line.append(textComponent.color)
-                            .append(isClient && textComponent.lang ? net.minecraft.client.resources.I18n.format(textComponent.text, textComponent.args) :
-                                    textComponent.text)
-                            .append(textComponent.sep);
+                for (TooltipComponent tooltipComponent : entry.getValue()) {
+                    line.append(tooltipComponent.color)
+                            .append(isClient && tooltipComponent.lang ? net.minecraft.client.resources.I18n.format(tooltipComponent.text, tooltipComponent.args) :
+                                    tooltipComponent.text)
+                            .append(tooltipComponent.sep);
                 }
                 textList.add(line.toString());
             }
             return textList;
         }
 
-        public static class TextComponent {
+        public static class TooltipComponent {
 
             private final String text;
+            private final Object[] args;
             private final boolean lang;
             private String color = "";
             private String sep = " ";
-            private Object args;
 
-            private TextComponent(String text, Object... args) {
+            private TooltipComponent(String text, Object... args) {
                 this.text = text;
                 this.args = args;
                 this.lang = args.length > 0;
             }
 
-            public TextComponent setTextColor(TextFormatting textFormatting) {
-                this.color = textFormatting.toString();
+            public TooltipComponent setTextColor(String color) {
+                this.color = color;
                 return this;
+            }
+
+            public TooltipComponent setSep(String sep) {
+                this.sep = sep;
+                return this;
+            }
+
+            public void writeToBuffer(PacketBuffer buffer) {
+                buffer.writeString(this.text);
+                buffer.writeString(this.color);
+                buffer.writeString(this.sep);
+                buffer.writeInt(this.args.length);
+                for (Object arg : this.args)
+                    NetworkUtils.writeObjectToBuffer(arg, buffer);
+            }
+
+            public static TooltipComponent readFromBuffer(PacketBuffer buffer) {
+                final String text = buffer.readString(Short.MAX_VALUE);
+                final String color = buffer.readString(Short.MAX_VALUE);
+                final String sep = buffer.readString(Short.MAX_VALUE);
+                final Object[] args = new Object[buffer.readInt()];
+                for (int i = 0; i < args.length; i++) {
+                    args[i] = NetworkUtils.readObjectFromBuffer(buffer);
+                }
+                return new TooltipComponent(text, args)
+                        .setTextColor(color)
+                        .setSep(sep);
             }
         }
     }

@@ -31,6 +31,9 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
     protected final List<TextureArea> foregroundTextures = new ArrayList<>();
     protected final List<TextureArea> backgroundTextures = new ArrayList<>();
     protected final List<String> tooltips = new ArrayList<>();
+    protected Consumer<TextUtils.TextBuilder> clientTooltipBuilder;
+    protected Consumer<TextUtils.TextBuilder> serverTooltipBuilder;
+    protected TextUtils.TextBuilder fromServerTooltipBuilder;
     protected BooleanSupplier activeSupplier;
     protected boolean isActive = true;
 
@@ -75,10 +78,16 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
         return this.thisWidget();
     }
 
-    public R setHoverTooltipBuilder(Consumer<TextUtils.TextBuilder> textBuilder) {
-        final TextUtils.TextBuilder builder = new TextUtils.TextBuilder();
-        textBuilder.accept(builder);
-        this.tooltips.addAll(builder.build());
+    /**
+     * Show components when mouse is hovered over this widget. This allows for dynamic tooltips that updates every tick.
+     * @param textBuilder new builder will be created every tick.
+     * @param side if set to {@link Side#CLIENT}, text will be retrieved dynamically from client side and no syncing is required.
+     *             if set to {@link Side#SERVER}, text will be retrieved dynamically from server side and will send packets to be synced in client side.
+     */
+    public R setDynamicHoverTooltip(Side side, Consumer<TextUtils.TextBuilder> textBuilder) {
+        if (side == Side.CLIENT) {
+            this.clientTooltipBuilder = textBuilder;
+        } else this.serverTooltipBuilder = textBuilder;
         return this.thisWidget();
     }
 
@@ -103,6 +112,13 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
     @SideOnly(Side.CLIENT)
     protected void drawTooltips(int mouseX, int mouseY, List<String> tooltips) {
         tooltips.addAll(this.tooltips);
+        if (this.clientTooltipBuilder != null) {
+            final TextUtils.TextBuilder textBuilder = new TextUtils.TextBuilder();
+            this.clientTooltipBuilder.accept(textBuilder);
+            tooltips.addAll(textBuilder.build());
+        }
+        if (this.fromServerTooltipBuilder != null)
+            tooltips.addAll(this.fromServerTooltipBuilder.build());
     }
 
     @Override
@@ -125,12 +141,13 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
         final Size size = this.getSize();
         final Position pos = this.getPosition();
         GlStateManager.color(1, 1, 1, 1);
-        for (TextureArea textureArea : this.backgroundTextures)
+        for (TextureArea textureArea : this.backgroundTextures) {
             if (textureArea instanceof SizedTextureArea) {
                 ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(pos.x, pos.y, size.width, size.height,
                         this.isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0,
                         0.5);
             } else textureArea.draw(pos.x, pos.y, size.width, size.height);
+        }
     }
 
     @Override
@@ -144,16 +161,24 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
     public void readUpdateInfo(int id, PacketBuffer buffer) {
         if (id == 10) {
             this.isActive = buffer.readBoolean();
+        } else if (id == 11) {
+            this.fromServerTooltipBuilder = TextUtils.TextBuilder.readFromBuffer(buffer);
         }
     }
 
     @Override
     public void detectAndSendChanges() {
-        if (this.activeSupplier == null) return;
-        final boolean isActive = this.activeSupplier.getAsBoolean();
-        if (isActive != this.isActive) {
-            this.isActive = isActive;
-            this.writeUpdateInfo(10, buffer -> buffer.writeBoolean(this.isActive));
+        if (this.activeSupplier != null) {
+            final boolean isActive = this.activeSupplier.getAsBoolean();
+            if (isActive != this.isActive) {
+                this.isActive = isActive;
+                this.writeUpdateInfo(10, buffer -> buffer.writeBoolean(this.isActive));
+            }
+        }
+        if (this.serverTooltipBuilder != null) {
+            final TextUtils.TextBuilder textBuilder = new TextUtils.TextBuilder();
+            this.serverTooltipBuilder.accept(textBuilder);
+            this.writeUpdateInfo(11, textBuilder::writeToBuffer);
         }
     }
 

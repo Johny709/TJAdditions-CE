@@ -155,7 +155,8 @@ public class MetaTileEntityAdvancedChunkMiner extends TJTieredWorkableMetaTileEn
                 .widget(new TJToggleButtonWidget(100, 172, 18, 18, TJGuiTextures.TOGGLE_RESET_BUTTON, () -> false, this.workableHandler::setDone)
                         .addHoverTooltip("machine.universal.toggle.reset.disabled"))
                 .widget(new TJToggleButtonWidget(154, 172, 18, 18, this.workableHandler::isSilkTouch, (bool, str) -> this.workableHandler.setSilkTouch(bool))
-                        .setDynamicTooltipText(() -> this.workableHandler.isSilkTouch() ? "tj.multiblock.advanced_large_miner.silktouch_true" : "tj.multiblock.advanced_large_miner.silktouch_false")
+                        .addHoverTooltip(false, "tj.multiblock.advanced_large_miner.silktouch_false")
+                        .addHoverTooltip(true, "tj.multiblock.advanced_large_miner.silktouch_true")
                         .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK, TJTextureArea.item(Blocks.WEB)))
                 .widget(new ButtonPopUpWidget<>()
                         .addPopup(widgetGroup -> {

@@ -90,7 +90,7 @@ public class ItemWirelessCellTerminal extends ToolWirelessTerminal implements It
                         .setLocale("item.me.part.cell_terminal.name"))
                 .widget(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchName::getValue, (s, id) -> searchName.setValue(s))
                         .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
-                        .setTooltipText("gui.tooltips.appliedenergistics2.SearchFieldInputs")
+                        .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                         .setUpdateOnTyping(true))
                 .widget(new ImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT))
                 .widget(new AEItemListWidget<IChestOrDrive>(7, 22, 162, 190, gridNode, TileDrive.class)

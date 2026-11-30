@@ -156,8 +156,8 @@ public abstract class ParallelRecipeMapMultiblockController extends TJMultiblock
                     .addBackgroundTextures(2, BUTTON_BATCH_SIXTEEN)
                     .addBackgroundTextures(3, BUTTON_BATCH_SIXTY_FOUR)
                     .addBackgroundTextures(4, BUTTON_BATCH_TWO_HUNDRED_FIFTY_SIX)
-                    .setTooltipFormat(() -> ArrayUtils.toArray(String.valueOf(this.batchMode.getAmount())))
-                    .addHoverTooltip("machine.universal.batch.amount"));
+                    .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("machine.universal.batch.amount",
+                            String.valueOf(this.batchMode.getAmount())))));
             workableTab.add(new TJToggleButtonWidget(175, 151, 18, 18, TOGGLE_ITEM_VOID_BUTTON, this.recipeLogic::isVoidingItems, this.recipeLogic::setVoidingItems)
                     .addHoverTooltip(false, "machine.universal.toggle.item_voiding.disabled")
                     .addHoverTooltip(true, "machine.universal.toggle.item_voiding.enabled"));

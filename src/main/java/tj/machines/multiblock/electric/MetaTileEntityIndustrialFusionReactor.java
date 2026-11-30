@@ -295,17 +295,8 @@ public class MetaTileEntityIndustrialFusionReactor extends TJRecipeMapMultiblock
                 .addBackgroundTextures(2, BUTTON_BATCH_SIXTEEN)
                 .addBackgroundTextures(3, BUTTON_BATCH_SIXTY_FOUR)
                 .addBackgroundTextures(4, BUTTON_BATCH_TWO_HUNDRED_FIFTY_SIX)
-                .addHoverTooltip("machine.universal.batch.amount")
-                .setTooltipFormat(this::getTooltipFormat));
-    }
-
-    private void setBatchMode(BatchMode batchMode) {
-        this.batchMode = batchMode;
-        this.markDirty();
-    }
-
-    private String[] getTooltipFormat() {
-        return ArrayUtils.toArray(String.valueOf(this.batchMode.getAmount()));
+                .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("machine.universal.batch.amount",
+                        String.valueOf(this.batchMode.getAmount())))));
     }
 
     @Override
@@ -449,6 +440,11 @@ public class MetaTileEntityIndustrialFusionReactor extends TJRecipeMapMultiblock
         bars.add(bar -> bar.setProgress(this::heat).setMaxProgress(this::maxHeat)
                 .setLocale("tj.multiblock.bars.heat")
                 .setBarTexture(BAR_RED));
+    }
+
+    private void setBatchMode(BatchMode batchMode) {
+        this.batchMode = batchMode;
+        this.markDirty();
     }
 
     @Override
