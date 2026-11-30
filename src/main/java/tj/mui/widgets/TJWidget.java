@@ -6,6 +6,8 @@ import gregtech.api.gui.resources.SizedTextureArea;
 import gregtech.api.gui.resources.TextureArea;
 import gregtech.api.util.Position;
 import gregtech.api.util.Size;
+import it.unimi.dsi.fastutil.ints.Int2ObjectAVLTreeMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.item.ItemStack;
@@ -14,6 +16,7 @@ import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import tj.util.TextUtils;
+import tj.util.references.IntegerReference;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -30,12 +33,14 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
 
     protected final List<TextureArea> foregroundTextures = new ArrayList<>();
     protected final List<TextureArea> backgroundTextures = new ArrayList<>();
-    protected final List<String> tooltips = new ArrayList<>();
+    protected final Int2ObjectMap<String> tooltips = new Int2ObjectAVLTreeMap<>();
     protected Consumer<TextUtils.TextBuilder> clientTooltipBuilder;
     protected Consumer<TextUtils.TextBuilder> serverTooltipBuilder;
     protected TextUtils.TextBuilder fromServerTooltipBuilder;
     protected BooleanSupplier activeSupplier;
     protected boolean isActive = true;
+    protected int backgroundIndex;
+    protected int tooltipIndex;
 
     public TJWidget(Position selfPosition, Size size) {
         super(selfPosition, size);
@@ -74,7 +79,7 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
     public R addHoverTooltip(TextFormatting textFormatting, String lang, Object... args) {
         if (isClientSide())
             lang = textFormatting.toString() + I18n.format(lang, args);
-        this.tooltips.add(lang);
+        this.tooltips.put(this.tooltipIndex++, lang);
         return this.thisWidget();
     }
 
@@ -109,18 +114,6 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
         return this.thisWidget();
     }
 
-    @SideOnly(Side.CLIENT)
-    protected void drawTooltips(int mouseX, int mouseY, List<String> tooltips) {
-        tooltips.addAll(this.tooltips);
-        if (this.clientTooltipBuilder != null) {
-            final TextUtils.TextBuilder textBuilder = new TextUtils.TextBuilder();
-            this.clientTooltipBuilder.accept(textBuilder);
-            tooltips.addAll(textBuilder.build());
-        }
-        if (this.fromServerTooltipBuilder != null)
-            tooltips.addAll(this.fromServerTooltipBuilder.build());
-    }
-
     @Override
     @SideOnly(Side.CLIENT)
     public void drawInForeground(int mouseX, int mouseY) {
@@ -129,9 +122,23 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
         for (TextureArea textureArea : this.foregroundTextures)
             textureArea.draw(pos.x, pos.y, size.width, size.height);
         if (this.isMouseOverElement(mouseX, mouseY)) {
-            final List<String> tooltips = new ArrayList<>();
-            this.drawTooltips(mouseX, mouseY, tooltips);
-            this.drawHoveringText(ItemStack.EMPTY, tooltips, 300, mouseX, mouseY);
+            final Int2ObjectAVLTreeMap<String> tooltips = new Int2ObjectAVLTreeMap<>(this.tooltips);
+            this.getTooltips(mouseX, mouseY, new IntegerReference(this.tooltipIndex), tooltips);
+            this.drawHoveringText(ItemStack.EMPTY, new ArrayList<>(tooltips.values()), 300, mouseX, mouseY);
+        }
+    }
+
+    @SideOnly(Side.CLIENT)
+    protected void getTooltips(int mouseX, int mouseY, IntegerReference index, Int2ObjectMap<String> tooltips) {
+        if (this.clientTooltipBuilder != null) {
+            final TextUtils.TextBuilder textBuilder = new TextUtils.TextBuilder();
+            this.clientTooltipBuilder.accept(textBuilder);
+            for (String s : textBuilder.build())
+                tooltips.put(index.getAndIncrement(1), s);
+        }
+        if (this.fromServerTooltipBuilder != null) {
+            for (String s : this.fromServerTooltipBuilder.build())
+                tooltips.put(index.getAndIncrement(1), s);
         }
     }
 

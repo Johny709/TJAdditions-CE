@@ -6,6 +6,7 @@ import gregtech.api.gui.igredient.IIngredientSlot;
 import gregtech.api.gui.resources.TextureArea;
 import gregtech.api.util.Position;
 import gregtech.api.util.Size;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.EntityPlayer;
@@ -28,10 +29,12 @@ import tj.mui.widgets.ISlotHandler;
 import tj.mui.widgets.TJWidget;
 import tj.util.TJItemUtils;
 import tj.util.TooltipHelper;
+import tj.util.references.IntegerReference;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -115,13 +118,13 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
 
     @Override
     @SideOnly(Side.CLIENT)
-    protected void drawTooltips(int mouseX, int mouseY, List<String> tooltips) {
-        super.drawTooltips(mouseX, mouseY, tooltips);
+    protected void getTooltips(int mouseX, int mouseY, IntegerReference index, Int2ObjectMap<String> tooltips) {
+        super.getTooltips(mouseX, mouseY, index, tooltips);
         if (!this.itemStack.isEmpty() && this.getItemHandler() != null) {
-            tooltips.addAll(getItemToolTip(this.itemStack));
-            tooltips.add(TextFormatting.GRAY + I18n.format("gregtech.item_list.item_stored", this.itemCount));
+            final List<String> tooltipsList = new ArrayList<>(getItemToolTip(this.itemStack));
+            tooltipsList.add(TextFormatting.GRAY + I18n.format("gregtech.item_list.item_stored", this.itemCount));
             if (this.showShiftTooltips()) {
-                TooltipHelper.shiftText(tooltips, tip -> {
+                TooltipHelper.shiftText(tooltipsList, tip -> {
                     tip.add(I18n.format("tj.machine.universal.slot.description"));
                     tip.add(""); // add empty line
                     tip.add(I18n.format("tj.machine.universal.slot.left_click"));
@@ -135,6 +138,8 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
                     tip.add(I18n.format("tj.machine.universal.slot.middle_click"));
                 });
             }
+            for (String s : tooltipsList)
+                tooltips.put(index.getAndIncrement(1), s);
         }
     }
 

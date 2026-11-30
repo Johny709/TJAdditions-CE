@@ -6,6 +6,7 @@ import gregtech.api.gui.resources.SizedTextureArea;
 import gregtech.api.gui.resources.TextureArea;
 import gregtech.api.util.Position;
 import gregtech.api.util.Size;
+import it.unimi.dsi.fastutil.ints.Int2ObjectAVLTreeMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.resources.I18n;
@@ -16,6 +17,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import tj.mui.TJTextureArea;
 import tj.mui.widgets.ButtonWidget;
+import tj.util.references.IntegerReference;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -26,7 +28,7 @@ import java.util.function.Supplier;
 
 public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycleButtonWidget<T>> {
 
-    private final Int2ObjectMap<List<String>> cycleTooltips = new Int2ObjectOpenHashMap<>();
+    private final Int2ObjectMap<Int2ObjectMap<String>> cycleTooltips = new Int2ObjectOpenHashMap<>();
     private final Int2ObjectMap<List<TextureArea>> cycleBackgroundTextures = new Int2ObjectOpenHashMap<>();
     private final List<TextureArea> cycleTextures = new ArrayList<>();
     private final Supplier<? extends Enum<?>> cycleSupplier;
@@ -44,7 +46,7 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
         this.onCycle = onCycle;
         this.cycles = cycles;
         for (int i = 0; i < cycles.size(); i++) {
-            this.cycleTooltips.put(i, new ArrayList<>());
+            this.cycleTooltips.put(i, new Int2ObjectAVLTreeMap<>());
             this.cycleBackgroundTextures.put(i, new ArrayList<>());
         }
         if (isClientSide()) {
@@ -75,7 +77,6 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
 
     /**
      * Show components when mouse is hovered over this widget.
-     * The text defined here will be placed after the ones in {@link #addHoverTooltip(TextFormatting, String, Object...)},
      * {@link #addHoverTooltip(String, Object)}, and {@link #addHoverTooltip(String)}
      * @param index these texts will be displayed if their cycle index is active or selected of this button
      */
@@ -85,7 +86,6 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
 
     /**
      * Show components when mouse is hovered over this widget.
-     * The text defined here will be placed after the ones in {@link #addHoverTooltip(TextFormatting, String, Object...)},
      * {@link #addHoverTooltip(String, Object)}, and {@link #addHoverTooltip(String)}
      * @param index these texts will be displayed if their cycle index is active or selected of this button
      */
@@ -95,22 +95,21 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
 
     /**
      * Show components when mouse is hovered over this widget.
-     * The text defined here will be placed after the ones in {@link #addHoverTooltip(TextFormatting, String, Object...)},
      * {@link #addHoverTooltip(String, Object)}, and {@link #addHoverTooltip(String)}
      * @param index these texts will be displayed if their cycle index is active or selected of this button
      */
     public TJCycleButtonWidget<T> addHoverTooltip(int index, TextFormatting textFormatting, String lang, Object... args) {
         if (isClientSide())
             lang = textFormatting.toString() + I18n.format(lang, args);
-        this.cycleTooltips.get(index).add(lang);
+        this.cycleTooltips.get(index).put(this.tooltipIndex++, lang);
         return this.thisWidget();
     }
 
     @Override
     @SideOnly(Side.CLIENT)
-    protected void drawTooltips(int mouseX, int mouseY, List<String> tooltips) {
-        super.drawTooltips(mouseX, mouseY, tooltips);
-        tooltips.addAll(this.cycleTooltips.get(this.index));
+    protected void getTooltips(int mouseX, int mouseY, IntegerReference index, Int2ObjectMap<String> tooltips) {
+        super.getTooltips(mouseX, mouseY, index, tooltips);
+        tooltips.putAll(this.cycleTooltips.get(this.index));
     }
 
     @Override

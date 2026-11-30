@@ -6,6 +6,7 @@ import gregtech.api.gui.resources.TextureArea;
 import gregtech.api.util.Position;
 import gregtech.api.util.Size;
 import gregtech.api.util.function.BooleanConsumer;
+import it.unimi.dsi.fastutil.ints.Int2ObjectAVLTreeMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.resources.I18n;
@@ -15,6 +16,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import tj.mui.widgets.ButtonWidget;
 import tj.util.consumers.QuadConsumer;
+import tj.util.references.IntegerReference;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -27,7 +29,7 @@ import java.util.function.Consumer;
 public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
 
     private final Int2ObjectMap<List<TextureArea>> toggleBackgroundTextures = new Int2ObjectOpenHashMap<>();
-    private final Int2ObjectMap<List<String>> toggleTooltips = new Int2ObjectOpenHashMap<>();
+    private final Int2ObjectMap<Int2ObjectMap<String>> toggleTooltips = new Int2ObjectOpenHashMap<>();
     private final List<TextureArea> toggleTextures = new ArrayList<>();
     private BiConsumer<Boolean, String> toggleButtonResponder;
     private BooleanSupplier isPressedCondition;
@@ -36,8 +38,8 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
 
     public TJToggleButtonWidget(int x, int y, int width, int height) {
         super(x, y, width, height);
-        this.toggleTooltips.put(0, new ArrayList<>());
-        this.toggleTooltips.put(1, new ArrayList<>());
+        this.toggleTooltips.put(0, new Int2ObjectAVLTreeMap<>());
+        this.toggleTooltips.put(1, new Int2ObjectAVLTreeMap<>());
         this.toggleBackgroundTextures.put(0, new ArrayList<>());
         this.toggleBackgroundTextures.put(1, new ArrayList<>());
     }
@@ -113,7 +115,6 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
 
     /**
      * Show components when mouse is hovered over this widget.
-     * The text defined here will be placed after the ones in {@link #addHoverTooltip(TextFormatting, String, Object...)},
      * {@link #addHoverTooltip(String, Object)}, {@link #addHoverTooltip(String)}
      * @param active if set to true, then this text will only be displayed if button is pressed.
      *               if set to false, then this text will only be displayed if button is not pressed.
@@ -124,7 +125,6 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
 
     /**
      * Show components when mouse is hovered over this widget.
-     * The text defined here will be placed after the ones in {@link #addHoverTooltip(TextFormatting, String, Object...)},
      * {@link #addHoverTooltip(String, Object)}, and {@link #addHoverTooltip(String)}
      * @param active if set to true, then this text will only be displayed if button is pressed.
      *               if set to false, then this text will only be displayed if button is not pressed.
@@ -135,7 +135,6 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
 
     /**
      * Show components when mouse is hovered over this widget.
-     * The text defined here will be placed after the ones in {@link #addHoverTooltip(TextFormatting, String, Object...)},
      * {@link #addHoverTooltip(String, Object)}, {@link #addHoverTooltip(String)}
      * @param active if set to true, then this text will only be displayed if button is pressed.
      *               if set to false, then this text will only be displayed if button is not pressed.
@@ -143,16 +142,16 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
     public TJToggleButtonWidget addHoverTooltip(boolean active, TextFormatting textFormatting, String lang, Object... args) {
         if (isClientSide())
             lang = textFormatting.toString() + I18n.format(lang, args);
-        this.toggleTooltips.get(active ? 1 : 0).add(lang);
+        this.toggleTooltips.get(active ? 1 : 0).put(this.tooltipIndex++, lang);
         return this.thisWidget();
     }
 
 
     @Override
     @SideOnly(Side.CLIENT)
-    protected void drawTooltips(int mouseX, int mouseY, List<String> tooltips) {
-        super.drawTooltips(mouseX, mouseY, tooltips);
-        tooltips.addAll(this.toggleTooltips.get(this.isPressed ? 1 : 0));
+    protected void getTooltips(int mouseX, int mouseY, IntegerReference index, Int2ObjectMap<String> tooltips) {
+        super.getTooltips(mouseX, mouseY, index, tooltips);
+        tooltips.putAll(this.toggleTooltips.get(this.isPressed ? 1 : 0));
     }
 
     @Override
