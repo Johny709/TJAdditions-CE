@@ -1,5 +1,6 @@
 package tj.mui.widgets.impl;
 
+import gregtech.api.gui.GuiTextures;
 import gregtech.api.gui.IRenderContext;
 import gregtech.api.gui.resources.SizedTextureArea;
 import gregtech.api.gui.resources.TextureArea;
@@ -13,6 +14,7 @@ import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import tj.mui.TJTextureArea;
 import tj.mui.widgets.ButtonWidget;
 
 import java.util.ArrayList;
@@ -48,8 +50,10 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
         if (isClientSide()) {
             int i = 0;
             for (Enum<?> e : cycles) {
-                if (e instanceof IStringSerializable)
-                    this.addHoverTooltip(i++, ((IStringSerializable) e).getName());
+                if (e instanceof IStringSerializable) {
+                    this.addHoverTooltip(i, ((IStringSerializable) e).getName());
+                    this.addBackgroundTextures(i++, GuiTextures.VANILLA_BUTTON, TJTextureArea.lang(((IStringSerializable) e).getName()));
+                }
             }
         }
     }

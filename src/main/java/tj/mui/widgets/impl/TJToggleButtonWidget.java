@@ -161,18 +161,21 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
         final Size size = this.getSize();
         final Position pos = this.getPosition();
         super.drawInBackground(mouseX, mouseY, context);
-        for (TextureArea textureArea : this.toggleTextures)
+        for (TextureArea textureArea : this.toggleTextures) {
             if (textureArea instanceof SizedTextureArea) {
                 ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(pos.x, pos.y, size.width, size.height,
                         this.isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0,
                         0.5);
-            } else textureArea.drawSubArea(pos.x, pos.y, size.width, size.height, 0.0, this.isPressed ? 0.5 : 0.0, 1.0, 0.5);
-        for (TextureArea textureArea : this.toggleBackgroundTextures.get(this.isPressed ? 1 : 0))
+            } else
+                textureArea.drawSubArea(pos.x, pos.y, size.width, size.height, 0.0, this.isPressed ? 0.5 : 0.0, 1.0, 0.5);
+        }
+        for (TextureArea textureArea : this.toggleBackgroundTextures.get(this.isPressed ? 1 : 0)) {
             if (textureArea instanceof SizedTextureArea) {
                 ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(pos.x, pos.y, size.width, size.height,
                         this.isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0,
                         0.5);
             } else textureArea.draw(pos.x, pos.y, size.width, size.height);
+        }
         if (this.isMouseOverElement(mouseX, mouseY))
             drawSelectionOverlay(pos.getX(), pos.getY(), size.getWidth(), size.getHeight());
     }
