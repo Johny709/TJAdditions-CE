@@ -36,7 +36,7 @@ import java.util.List;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
-public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> implements ISlotHandler, IIngredientSlot, INativeWidget{
+public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> implements ISlotHandler, IIngredientSlot, INativeWidget {
 
     private final IItemHandler itemHandler;
     private final TJSlotItemHandler slotItemHandler;
@@ -115,30 +115,32 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void drawInForeground(int mouseX, int mouseY) {
-        if (!this.isActive) return;
-        if (!this.itemStack.isEmpty() && this.isMouseOverElement(mouseX, mouseY) && this.getItemHandler() != null) {
-            final List<String> tooltips = getItemToolTip(this.itemStack);
-            final String itemStoredText = I18n.format("gregtech.item_list.item_stored", this.itemCount);
-            tooltips.add(TextFormatting.GRAY + itemStoredText);
-            TooltipHelper.shiftText(tooltips, this::addToHoverTooltip);
-            this.drawHoveringText(this.itemStack, tooltips, -1, mouseX, mouseY);
+    protected void drawTooltips(int mouseX, int mouseY, List<String> tooltips) {
+        super.drawTooltips(mouseX, mouseY, tooltips);
+        if (!this.itemStack.isEmpty() && this.getItemHandler() != null) {
+            tooltips.addAll(getItemToolTip(this.itemStack));
+            tooltips.add(TextFormatting.GRAY + I18n.format("gregtech.item_list.item_stored", this.itemCount));
+            if (this.showShiftTooltips()) {
+                TooltipHelper.shiftText(tooltips, tip -> {
+                    tip.add(I18n.format("tj.machine.universal.slot.description"));
+                    tip.add(""); // add empty line
+                    tip.add(I18n.format("tj.machine.universal.slot.left_click"));
+                    tip.add(""); // add empty line
+                    tip.add(I18n.format("tj.machine.universal.slot.left_click_empty"));
+                    tip.add(""); // add empty line
+                    tip.add(I18n.format("tj.machine.universal.slot.shift_left_click"));
+                    tip.add(""); // add empty line
+                    tip.add(I18n.format("tj.machine.universal.slot.right_click"));
+                    tip.add(""); // add empty line
+                    tip.add(I18n.format("tj.machine.universal.slot.middle_click"));
+                });
+            }
         }
     }
 
     @SideOnly(Side.CLIENT)
-    protected void addToHoverTooltip(List<String> tooltips) {
-        tooltips.add(I18n.format("tj.machine.universal.slot.description"));
-        tooltips.add(""); // add empty line
-        tooltips.add(I18n.format("tj.machine.universal.slot.left_click"));
-        tooltips.add(""); // add empty line
-        tooltips.add(I18n.format("tj.machine.universal.slot.left_click_empty"));
-        tooltips.add(""); // add empty line
-        tooltips.add(I18n.format("tj.machine.universal.slot.shift_left_click"));
-        tooltips.add(""); // add empty line
-        tooltips.add(I18n.format("tj.machine.universal.slot.right_click"));
-        tooltips.add(""); // add empty line
-        tooltips.add(I18n.format("tj.machine.universal.slot.middle_click"));
+    protected boolean showShiftTooltips() {
+        return true;
     }
 
     @Override

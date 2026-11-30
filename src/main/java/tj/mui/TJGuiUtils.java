@@ -614,7 +614,7 @@ public final class TJGuiUtils {
         TJGuiUtils.drawFluidForGui(fluidStack, amount, amount, x + 1, y + 1, 18 - 1, 18 - 2);
         GlStateManager.scale(0.6, 0.6, 1.2);
         final String s = TextFormattingUtil.formatLongToCompactString(amount, 4) + "L";
-        fontRenderer.drawStringWithShadow(s, (x + 6) / 0.6f - fontRenderer.getStringWidth(s) + 21, (y + 13) / 0.6f, 0xFFFFFF);
+        fontRenderer.drawStringWithShadow(s, (x + 6) / 0.6f - fontRenderer.getStringWidth(s) + 21, (y + 12) / 0.6f, 0xFFFFFF);
         GlStateManager.popMatrix();
     }
 

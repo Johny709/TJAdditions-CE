@@ -3,6 +3,9 @@ package tj.mui.widgets.impl;
 import gregtech.api.gui.IRenderContext;
 import gregtech.api.gui.resources.TextureArea;
 import gregtech.api.util.Position;
+import gregtech.api.util.TextFormattingUtil;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -71,6 +74,16 @@ public class AEPatternSlotWidget extends TJSlotWidget<AEPatternSlotWidget> {
                         this.simulating ? this.getItemHandler().getStackInSlot(this.slotIndex) : this.itemStack,
                         this.simulating ? this.getItemHandler().getStackInSlot(this.slotIndex).getCount() : this.count,
                         null);
+                GlStateManager.pushMatrix();
+                GlStateManager.disableDepth();
+                GlStateManager.scale(0.5, 0.5, 1);
+                if (!this.simulating && this.itemCount > 1) {
+                    final FontRenderer fontRenderer = Minecraft.getMinecraft().fontRenderer;
+                    final String s = TextFormattingUtil.formatLongToCompactString(this.itemCount, 4);
+                    fontRenderer.drawStringWithShadow(s, (pos.x + 6) / 0.5f - fontRenderer.getStringWidth(s) + 21, (pos.y + 2) / 0.5f, 0xFFFFFF);
+                }
+                GlStateManager.enableDepth();
+                GlStateManager.popMatrix();
             }
             if (this.simulating || this.isMouseOverElement(mouseX, mouseY))
                 drawSelectionOverlay(pos.x + 1, pos.y + 1, 16, 16);

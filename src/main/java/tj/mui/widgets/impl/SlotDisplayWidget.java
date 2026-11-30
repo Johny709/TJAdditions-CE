@@ -29,7 +29,9 @@ public class SlotDisplayWidget extends TJSlotWidget<SlotDisplayWidget> {
 
     @Override
     @SideOnly(Side.CLIENT)
-    protected void addToHoverTooltip(List<String> tooltips) {}
+    protected boolean showShiftTooltips() {
+        return false;
+    }
 
     @Override
     @SideOnly(Side.CLIENT)
