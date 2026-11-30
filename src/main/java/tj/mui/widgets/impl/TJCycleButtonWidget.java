@@ -5,18 +5,18 @@ import gregtech.api.gui.resources.SizedTextureArea;
 import gregtech.api.gui.resources.TextureArea;
 import gregtech.api.util.Position;
 import gregtech.api.util.Size;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.renderer.GlStateManager;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.resources.I18n;
-import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.IStringSerializable;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import tj.mui.widgets.ButtonWidget;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Consumer;
@@ -24,14 +24,12 @@ import java.util.function.Supplier;
 
 public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycleButtonWidget<T>> {
 
+    private final Int2ObjectMap<List<String>> cycleTooltips = new Int2ObjectOpenHashMap<>();
+    private final Int2ObjectMap<List<TextureArea>> cycleBackgroundTextures = new Int2ObjectOpenHashMap<>();
+    private final List<TextureArea> cycleTextures = new ArrayList<>();
     private final Supplier<? extends Enum<?>> cycleSupplier;
     private final EnumSet<? extends Enum<?>> cycles;
     private final Consumer<T> onCycle;
-    private String[] cycleTitleHoverTooltipText;
-    private String[] cycleHoverTooltipText;
-    private String[] cycleDisplayText;
-    private TextureArea[] cycleTextures;
-    private TextureArea cycleTexture;
     private int index;
 
     public TJCycleButtonWidget(int x, int y, int width, int height, Class<T> cycles, Supplier<? extends Enum<?>> cycleSupplier, Consumer<T> onCycle) {
@@ -43,103 +41,94 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
         this.cycleSupplier = cycleSupplier;
         this.onCycle = onCycle;
         this.cycles = cycles;
+        for (int i = 0; i < cycles.size(); i++) {
+            this.cycleTooltips.put(i, new ArrayList<>());
+            this.cycleBackgroundTextures.put(i, new ArrayList<>());
+        }
+        if (isClientSide()) {
+            int i = 0;
+            for (Enum<?> e : cycles) {
+                if (e instanceof IStringSerializable)
+                    this.addHoverTooltip(i++, ((IStringSerializable) e).getName());
+            }
+        }
+    }
+
+    public TJCycleButtonWidget<T> addCycleTextures(TextureArea... cycleTextures) {
+        this.cycleTextures.addAll(Arrays.asList(cycleTextures));
+        return this.thisWidget();
+    }
+
+    /**
+     * These textures will be placed after {@link #addBackgroundTextures(TextureArea...)}, and {@link #addCycleTextures(TextureArea...)}
+     * {@link #addHoverTooltip(String, Object)}, and {@link #addHoverTooltip(String)}
+     * @param index these textures will be displayed if their cycle index is active or selected of this button
+     */
+    public TJCycleButtonWidget<T> addBackgroundTextures(int index, TextureArea... textures) {
+        this.cycleBackgroundTextures.get(index).addAll(Arrays.asList(textures));
+        return this.thisWidget();
+    }
+
+    /**
+     * Show components when mouse is hovered over this widget.
+     * The text defined here will be placed after the ones in {@link #addHoverTooltip(TextFormatting, String, Object...)},
+     * {@link #addHoverTooltip(String, Object)}, and {@link #addHoverTooltip(String)}
+     * @param index these texts will be displayed if their cycle index is active or selected of this button
+     */
+    public TJCycleButtonWidget<T> addHoverTooltip(int index, String lang) {
+        return this.addHoverTooltip(index, lang, new Object[0]);
+    }
+
+    /**
+     * Show components when mouse is hovered over this widget.
+     * The text defined here will be placed after the ones in {@link #addHoverTooltip(TextFormatting, String, Object...)},
+     * {@link #addHoverTooltip(String, Object)}, and {@link #addHoverTooltip(String)}
+     * @param index these texts will be displayed if their cycle index is active or selected of this button
+     */
+    public TJCycleButtonWidget<T> addHoverTooltip(int index, String lang, Object... args) {
+        return this.addHoverTooltip(index, TextFormatting.WHITE, lang, args);
+    }
+
+    /**
+     * Show components when mouse is hovered over this widget.
+     * The text defined here will be placed after the ones in {@link #addHoverTooltip(TextFormatting, String, Object...)},
+     * {@link #addHoverTooltip(String, Object)}, and {@link #addHoverTooltip(String)}
+     * @param index these texts will be displayed if their cycle index is active or selected of this button
+     */
+    public TJCycleButtonWidget<T> addHoverTooltip(int index, TextFormatting textFormatting, String lang, Object... args) {
         if (isClientSide())
-            this.setCycleDisplayText(cycles.stream()
-                    .filter(e -> e instanceof IStringSerializable)
-                    .map(e -> ((IStringSerializable) e).getName())
-                    .map(I18n::format)
-                    .toArray(String[]::new));
-    }
-
-    /**
-     * Set the cycle texture if {@link #setCycleTextures(TextureArea...)} is not defined.
-     */
-    public TJCycleButtonWidget<T> setCycleTexture(TextureArea cycleTexture) {
-        this.cycleTexture = cycleTexture;
-        return this;
-    }
-
-    /**
-     * This takes priority over {@link #setCycleTexture(TextureArea)}.
-     */
-    public TJCycleButtonWidget<T> setCycleTextures(TextureArea... cycleTextures) {
-        this.cycleTextures = cycleTextures;
-        return this;
-    }
-
-    /**
-     * Set cycle text to display on cycle button.
-     * @param cycleDisplayText text
-     */
-    public TJCycleButtonWidget<T> setCycleDisplayText(String... cycleDisplayText) {
-        this.cycleDisplayText = cycleDisplayText;
-        return this;
-    }
-
-    /**
-     * Button title hover tooltip.
-     * Text that will be displayed upon hovering over this button.
-     * This will attempt to translate the texts if they're a lang string.
-     * @param cycleTitleHoverTooltipText array of texts to display.
-     */
-    public TJCycleButtonWidget<T> setCycleTitleHoverTooltipText(String... cycleTitleHoverTooltipText) {
-        this.cycleTitleHoverTooltipText = cycleTitleHoverTooltipText;
-        return this;
-    }
-
-    /**
-     * Button description hover tooltip.
-     * Text that will be displayed upon hovering over this button.
-     * This will attempt to translate the texts if they're a lang string.
-     * @param cycleHoverTooltipText array of texts to display.
-     */
-    public TJCycleButtonWidget<T> setCycleHoverTooltipText(String... cycleHoverTooltipText) {
-        this.cycleHoverTooltipText = cycleHoverTooltipText;
-        return this;
+            lang = textFormatting.toString() + I18n.format(lang, args);
+        this.cycleTooltips.get(index).add(lang);
+        return this.thisWidget();
     }
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void drawInForeground(int mouseX, int mouseY) {
-        if (!this.isActive || !this.isMouseOverElement(mouseX, mouseY)) return;
-        super.drawInForeground(mouseX, mouseY);
-        final List<String> hover = new ArrayList<>();
-        if (this.cycleTitleHoverTooltipText != null)
-            hover.add(I18n.format(this.cycleTitleHoverTooltipText[this.index]));
-        if (this.cycleHoverTooltipText != null)
-            hover.add("§7" + I18n.format(this.cycleHoverTooltipText[this.index]));
-        this.drawHoveringText(ItemStack.EMPTY, hover, 300, mouseX, mouseY);
+    protected void drawTooltips(int mouseX, int mouseY, List<String> tooltips) {
+        super.drawTooltips(mouseX, mouseY, tooltips);
+        tooltips.addAll(this.cycleTooltips.get(this.index));
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public void drawInBackground(int mouseX, int mouseY, IRenderContext context) {
-        if (!this.isActive) return;
         super.drawInBackground(mouseX, mouseY, context);
         final Size size = this.getSize();
         final Position pos = this.getPosition();
-        GlStateManager.color(1, 1, 1, 1);
-        if (this.cycleTextures != null) {
-            if (this.cycleTextures[this.index] instanceof SizedTextureArea) {
-                ((SizedTextureArea) this.cycleTextures[this.index]).drawHorizontalCutSubArea(pos.getX(), pos.getY(), size.getWidth(), size.getHeight(), this.isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0, 0.5);
-            } else this.cycleTextures[this.index].draw(pos.getX(), pos.getY(), size.getWidth(), size.getHeight());
-        } else if (this.cycleTexture != null) {
+        for (TextureArea textureArea : this.cycleTextures) {
             final double offsetY = 1.0 / this.cycles.size();
-            if (this.cycleTexture instanceof SizedTextureArea) {
-                ((SizedTextureArea) this.cycleTexture).drawHorizontalCutSubArea(pos.getX(), pos.getY(), size.getWidth(), size.getHeight(), this.isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0, 0.5);
-            } else {
-                this.cycleTexture.drawSubArea(pos.getX(), pos.getY(), size.getWidth(), size.getHeight(), 0.0, offsetY * this.index, 1.0, offsetY);
-                if (this.isMouseOverElement(mouseX, mouseY))
-                    drawSelectionOverlay(pos.getX(), pos.getY(), size.getWidth(), size.getHeight());
-            }
+            if (textureArea instanceof SizedTextureArea) {
+                ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(pos.x, pos.y, size.width, size.height,
+                        this.isMouseOverElement(mouseX, mouseY) ? 0.5 :
+                                0.0, 0.5);
+            } else textureArea.drawSubArea(pos.x, pos.y, size.width, size.height, 0.0, offsetY * this.index, 1.0, offsetY);
         }
-        if (this.cycleDisplayText != null && this.cycleDisplayText.length > 0) {
-            final FontRenderer fontRenderer = Minecraft.getMinecraft().fontRenderer;
-            final String text = I18n.format(this.cycleDisplayText[this.index]);
-            fontRenderer.drawString(text,
-                    pos.getX() + size.getWidth() / 2 - fontRenderer.getStringWidth(text) / 2,
-                    pos.getY() + size.getHeight() / 2 - fontRenderer.FONT_HEIGHT / 2, this.textColor);
-            GlStateManager.color(1.0f, 1.0f, 1.0f);
+        for (TextureArea textureArea : this.cycleBackgroundTextures.get(this.index)) {
+            if (textureArea instanceof SizedTextureArea) {
+                ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(pos.x, pos.y, size.width, size.height,
+                        this.isMouseOverElement(mouseX, mouseY) ? 0.5 :
+                                0.0, 0.5);
+            } else textureArea.draw(pos.x, pos.y, size.width, size.height);
         }
         if (this.isMouseOverElement(mouseX, mouseY))
             drawSelectionOverlay(pos.getX(), pos.getY(), size.getWidth(), size.getHeight());
@@ -160,10 +149,9 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
                 this.index = 0;
             if (this.index < 0)
                 this.index = this.cycles.size() - 1;
-            if (lastIndex != this.index) {
+            if (lastIndex != this.index)
                 this.writeClientAction(2, buffer -> buffer.writeInt(this.index));
-                return true;
-            }
+            return true;
         }
         return false;
     }

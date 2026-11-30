@@ -235,7 +235,7 @@ public class DualCover extends CoverBehavior implements CoverWithUI, ITickable, 
                 .setTooltipText("tj.machine.universal.item_throughput").setTooltipFormat(() -> new String[]{String.valueOf(this.itemTransferRate)})
                 .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
                 .setUpdateOnTyping(true));
-        widgetGroup.add(new TJCycleButtonWidget<>(7, 65, 78, 20, CoverConveyor.ConveyorMode.class, () -> this.conveyorMode, this::setConveyorMode).setCycleTexture(GuiTextures.VANILLA_BUTTON));
+        widgetGroup.add(new TJCycleButtonWidget<>(7, 65, 78, 20, CoverConveyor.ConveyorMode.class, () -> this.conveyorMode, this::setConveyorMode).addCycleTextures(GuiTextures.VANILLA_BUTTON));
         widgetGroup.add(new ImageWidget(-28, 127, 26, 44, GuiTextures.BORDERED_BACKGROUND));
         widgetGroup.add(new TJSlotWidget<>(this.itemFilterSlot, 0, -24, 131)
                 .setActiveBackgroundTexture(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));
@@ -288,7 +288,7 @@ public class DualCover extends CoverBehavior implements CoverWithUI, ITickable, 
                 .setTooltipText("tj.machine.universal.fluid_throughput").setTooltipFormat(() -> new String[]{String.valueOf(this.fluidTransferRate)})
                 .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
                 .setUpdateOnTyping(true));
-        widgetGroup.add(new TJCycleButtonWidget<>(7, 85, 78, 18, CoverPump.PumpMode.class, () -> this.pumpMode, this::setPumpMode).setCycleTexture(GuiTextures.VANILLA_BUTTON));
+        widgetGroup.add(new TJCycleButtonWidget<>(7, 85, 78, 18, CoverPump.PumpMode.class, () -> this.pumpMode, this::setPumpMode).addCycleTextures(GuiTextures.VANILLA_BUTTON));
         widgetGroup.add(new ImageWidget(-28, 147, 26, 44, GuiTextures.BORDERED_BACKGROUND));
         widgetGroup.add(new TJSlotWidget<>(this.fluidFilterSlot, 0, -24, 151)
                 .setActiveBackgroundTexture(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));

@@ -26,7 +26,6 @@ public class ButtonWidget<R extends ButtonWidget<R>> extends TJWidget<R> {
     protected Consumer<ClickData> buttonResponder2;
     protected String[] format;
     protected String buttonId;
-    protected int textColor = 0xFFFFFF;
     protected long buttonIdAsLong;
 
     public ButtonWidget(int x, int y, int width, int height) {

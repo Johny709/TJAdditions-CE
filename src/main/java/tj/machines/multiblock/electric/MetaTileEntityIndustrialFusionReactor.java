@@ -289,9 +289,13 @@ public class MetaTileEntityIndustrialFusionReactor extends TJRecipeMapMultiblock
     protected void mainDisplayTab(List<Widget> widgetGroup) {
         super.mainDisplayTab(widgetGroup);
         widgetGroup.add(new TJCycleButtonWidget<>(175, 151, 18, 18, BatchMode.class, () -> this.batchMode, this::setBatchMode)
-                .setCycleTextures(BUTTON_BATCH_ONE, BUTTON_BATCH_FOUR, BUTTON_BATCH_SIXTEEN, BUTTON_BATCH_SIXTY_FOUR, BUTTON_BATCH_TWO_HUNDRED_FIFTY_SIX)
-                .addHoverTooltip("machine.universal.batch.amount")
                 .addBackgroundTextures(EMPTY_BUTTON)
+                .addBackgroundTextures(0, BUTTON_BATCH_ONE)
+                .addBackgroundTextures(1, BUTTON_BATCH_FOUR)
+                .addBackgroundTextures(2, BUTTON_BATCH_SIXTEEN)
+                .addBackgroundTextures(3, BUTTON_BATCH_SIXTY_FOUR)
+                .addBackgroundTextures(4, BUTTON_BATCH_TWO_HUNDRED_FIFTY_SIX)
+                .addHoverTooltip("machine.universal.batch.amount")
                 .setTooltipFormat(this::getTooltipFormat));
     }
 

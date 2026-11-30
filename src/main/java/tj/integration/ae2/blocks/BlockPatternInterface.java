@@ -63,12 +63,23 @@ public class BlockPatternInterface extends BlockInterface {
     }
 
     @Override
-    public boolean canCreatureSpawn(@Nonnull IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull EntityLiving.SpawnPlacementType type) {
+    public boolean canCreatureSpawn(@Nonnull IBlockState state,
+                                    @Nonnull IBlockAccess world,
+                                    @Nonnull BlockPos pos,
+                                    @Nonnull EntityLiving.SpawnPlacementType type) {
         return false;
     }
 
     @Override
-    public boolean onActivated(World world, BlockPos pos, EntityPlayer player, EnumHand hand, @Nullable ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
+    public boolean onActivated(final World world,
+                               final BlockPos pos,
+                               final EntityPlayer player,
+                               final EnumHand hand,
+                               final @Nullable ItemStack heldItem,
+                               final EnumFacing side,
+                               final float hitX,
+                               final float hitY,
+                               final float hitZ) {
         if (player.isSneaking()) {
             return false;
         }
@@ -90,11 +101,14 @@ public class BlockPatternInterface extends BlockInterface {
         final NBTTagCompound invTag = compound.getCompoundTag("inv");
         final NBTTagCompound upgradeTag = compound.getCompoundTag("upgrades");
         final FilteredItemStackHandler multiPatternSlots = new FilteredItemStackHandler(null, 36, 64)
-                .setItemStackPredicate((slot, itemStack) -> itemStack.isItemEqual(Api.INSTANCE.definitions().materials().blankPattern().maybeStack(1).orElse(ItemStack.EMPTY)) ||
-                        itemStack.isItemEqual(Api.INSTANCE.definitions().items().encodedPattern().maybeStack(1).orElse(ItemStack.EMPTY)) || itemStack.isItemEqual(TJItemUtils.getItemStackFromName("ae2fc:dense_encoded_pattern")));
+                .setItemStackPredicate((slot, itemStack) ->
+                        itemStack.isItemEqual(Api.INSTANCE.definitions().materials().blankPattern().maybeStack(1).orElse(ItemStack.EMPTY)) ||
+                        itemStack.isItemEqual(Api.INSTANCE.definitions().items().encodedPattern().maybeStack(1).orElse(ItemStack.EMPTY)) ||
+                                itemStack.isItemEqual(TJItemUtils.getItemStackFromName("ae2fc:dense_encoded_pattern")));
         multiPatternSlots.setOnContentsChangedPost((slot, itemStack) -> TJGuiUtils.writePatternMultiToolToNBT(multiPatternSlots, invTag));
         final FilteredItemStackHandler multiUpgradeSlots = new FilteredItemStackHandler(null, 3, 1)
-                .setItemStackPredicate((slot, itemStack) -> itemStack.isItemEqual(Api.INSTANCE.definitions().materials().cardCapacity().maybeStack(1).orElse(ItemStack.EMPTY)));
+                .setItemStackPredicate((slot, itemStack) ->
+                        itemStack.isItemEqual(Api.INSTANCE.definitions().materials().cardCapacity().maybeStack(1).orElse(ItemStack.EMPTY)));
         multiUpgradeSlots.setOnContentsChangedPost((slot, itemStack) -> TJGuiUtils.writePatternMultiToolToNBT(multiUpgradeSlots, upgradeTag));
 
         final SlotWidgetGroup patternScrollableSlotGroup = new SlotWidgetGroup(7, 123, 162, 72, 9)
@@ -139,10 +153,15 @@ public class BlockPatternInterface extends BlockInterface {
                         .addHoverTooltip(false, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.NonBlocking")
                         .addHoverTooltip(true, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.Blocking")
                         .addToggleTextures(TJGuiTextures.TOGGLE_BLOCKING_MODE))
-                .widget(new TJCycleButtonWidget<>(-18, 26, 16, 16, Settings.UNLOCK.getPossibleValues(), () -> duality.getConfigManager().getSetting(Settings.UNLOCK), superInterface::setLockCrafting)
-                        .setCycleHoverTooltipText("gui.tooltips.appliedenergistics2.LockCraftingModeNone", "gui.tooltips.appliedenergistics2.LockCraftingUntilRedstonePulse", "gui.tooltips.appliedenergistics2.LockCraftingWhileRedstoneHigh", "gui.tooltips.appliedenergistics2.LockCraftingWhileRedstoneLow", "gui.tooltips.appliedenergistics2.LockCraftingUntilResultReturned")
-                        .setCycleTitleHoverTooltipText("gui.tooltips.appliedenergistics2.LockCraftingMode", "gui.tooltips.appliedenergistics2.LockCraftingMode", "gui.tooltips.appliedenergistics2.LockCraftingMode", "gui.tooltips.appliedenergistics2.LockCraftingMode", "gui.tooltips.appliedenergistics2.LockCraftingMode")
-                        .setCycleTexture(TJGuiTextures.CYCLE_LOCK_CRAFTING))
+                .widget(new TJCycleButtonWidget<>(-18, 26, 16, 16, Settings.UNLOCK.getPossibleValues(),
+                        () -> duality.getConfigManager().getSetting(Settings.UNLOCK), superInterface::setLockCrafting)
+                        .addHoverTooltip("gui.tooltips.appliedenergistics2.LockCraftingMode")
+                        .addHoverTooltip(0, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.LockCraftingModeNone")
+                        .addHoverTooltip(1, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.LockCraftingUntilRedstonePulse")
+                        .addHoverTooltip(2, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.LockCraftingWhileRedstoneHigh")
+                        .addHoverTooltip(3, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.LockCraftingWhileRedstoneLow")
+                        .addHoverTooltip(4, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.LockCraftingUntilResultReturned")
+                        .addCycleTextures(TJGuiTextures.CYCLE_LOCK_CRAFTING))
                 .widget(new TJToggleButtonWidget(-18, 44, 16, 16,
                         () -> duality.getConfigManager().getSetting(Settings.INTERFACE_TERMINAL).ordinal() == 0, superInterface::setInterfaceTerminal)
                         .addHoverTooltip(false, "item.appliedenergistics2.multi_part.interface_terminal.name")
@@ -166,9 +185,13 @@ public class BlockPatternInterface extends BlockInterface {
                         .addToggleTextures(TJGuiTextures.TOGGLE_SPLITTING_ITEMS_FLUIDS))
                 .widget(new TJCycleButtonWidget<>(-18, 98, 16, 16,  Settings.CONDENSER_OUTPUT.getPossibleValues(),
                         () ->  duality.getConfigManager().getSetting(Settings.CONDENSER_OUTPUT), superInterface::setBlockModeEx)
-                        .setCycleHoverTooltipText("ae2fc.tooltip.block_all.hint", "ae2fc.tooltip.block_item.hint", "ae2fc.tooltip.block_fluid.hint")
-                        .setCycleTitleHoverTooltipText("ae2fc.tooltip.block_all", "ae2fc.tooltip.block_item", "ae2fc.tooltip.block_fluid")
-                        .setCycleTexture(TJGuiTextures.CYCLE_BLOCKING_MODE_EX))
+                        .addHoverTooltip(0, "ae2fc.tooltip.block_all")
+                        .addHoverTooltip(1, "ae2fc.tooltip.block_item")
+                        .addHoverTooltip(2, "ae2fc.tooltip.block_fluid")
+                        .addHoverTooltip(0, TextFormatting.GRAY, "ae2fc.tooltip.block_all.hint")
+                        .addHoverTooltip(1, TextFormatting.GRAY, "ae2fc.tooltip.block_item.hint")
+                        .addHoverTooltip(2, TextFormatting.GRAY, "ae2fc.tooltip.block_fluid.hint")
+                        .addCycleTextures(TJGuiTextures.CYCLE_BLOCKING_MODE_EX))
                 .widget(new TJToggleButtonWidget(-18, 116, 16, 16,
                         () -> ((RCIConfigurableObject) duality).r$getConfigManager().getSetting(RCSettings.IntelligentBlocking).ordinal() == 0,
                         superInterface::setIntelligentBlocking)

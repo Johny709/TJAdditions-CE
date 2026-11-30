@@ -51,14 +51,23 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
         return this.thisWidget();
     }
 
+    /**
+     * Show components when mouse is hovered over this widget.
+     */
     public R addHoverTooltip(String lang) {
         return this.addHoverTooltip(lang, new Object[0]);
     }
 
+    /**
+     * Show components when mouse is hovered over this widget.
+     */
     public R addHoverTooltip(String lang, Object args) {
         return this.addHoverTooltip(TextFormatting.WHITE, lang, args);
     }
 
+    /**
+     * Show components when mouse is hovered over this widget.
+     */
     public R addHoverTooltip(TextFormatting textFormatting, String lang, Object... args) {
         if (isClientSide())
             lang = textFormatting.toString() + I18n.format(lang, args);

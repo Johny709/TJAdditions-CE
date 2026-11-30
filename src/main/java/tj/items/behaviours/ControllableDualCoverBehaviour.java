@@ -199,7 +199,7 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
                     widgetGroup.addWidget(new TJCycleButtonWidget<>(10, 133, 76, 18, ControllableDualCover.RecipeMode.class, itemRecipeMode::getValue, itemRecipeMode1 -> {
                         itemRecipeMode.setValue(itemRecipeMode1);
                         compound.setInteger("itemRecipeMode", itemRecipeMode1.ordinal());
-                    }).setCycleTexture(GuiTextures.VANILLA_BUTTON));
+                    }).addCycleTextures(GuiTextures.VANILLA_BUTTON));
                     return false;
                 }).addPopup(widgetGroup -> {
                     widgetGroup.addWidget(itemSupplyWidgetGroup);
@@ -258,7 +258,7 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
                     widgetGroup.addWidget(new TJCycleButtonWidget<>(10, 151, 76, 18, ControllableDualCover.RecipeMode.class, fluidRecipeMode::getValue, fluidRecipeMode1 -> {
                         fluidRecipeMode.setValue(fluidRecipeMode1);
                         compound.setInteger("fluidRecipeMode", fluidRecipeMode1.ordinal());
-                    }).setCycleTexture(GuiTextures.VANILLA_BUTTON));
+                    }).addCycleTextures(GuiTextures.VANILLA_BUTTON));
                     return false;
                 });
         final WidgetTabBuilder tabBuilder = new WidgetTabBuilder()
@@ -278,12 +278,12 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
                     tab.add(new TJCycleButtonWidget<>(7, 65, 76, 20, CoverConveyor.ConveyorMode.class, conveyorMode::getValue, conveyorMode1 -> {
                         conveyorMode.setValue(conveyorMode1);
                         compound.setInteger("conveyorMode", conveyorMode1.ordinal());
-                    }).setCycleTexture(GuiTextures.VANILLA_BUTTON));
+                    }).addCycleTextures(GuiTextures.VANILLA_BUTTON));
                     tab.add(new TJCycleButtonWidget<>(92, 65, 76, 20, TransferMode.class, robotArmMode::getValue, robotArmMode1 -> {
                         robotArmMode.setValue(robotArmMode1);
                         compound.setInteger("robotArmMode", robotArmMode1.ordinal());
                     }).addHoverTooltip("cover.robotic_arm.transfer_mode.description")
-                            .setCycleTexture(GuiTextures.VANILLA_BUTTON));
+                            .addCycleTextures(GuiTextures.VANILLA_BUTTON));
                     tab.add(new ImageWidget(-28, 127, 26, 44, GuiTextures.BORDERED_BACKGROUND));
                     tab.add(new TJSlotWidget<>(itemFilterSlot, 0, -24, 131)
                             .setActiveBackgroundTexture(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));
@@ -326,12 +326,12 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
                     tab.add(new TJCycleButtonWidget<>(7, 85, 76, 18, CoverPump.PumpMode.class, pumpMode::getValue, pumpMode1 -> {
                         pumpMode.setValue(pumpMode1);
                         compound.setInteger("pumpMode", pumpMode1.ordinal());
-                    }).setCycleTexture(GuiTextures.VANILLA_BUTTON));
+                    }).addCycleTextures(GuiTextures.VANILLA_BUTTON));
                     tab.add(new TJCycleButtonWidget<>(92, 85, 76, 18, TransferMode.class, regulatorMode::getValue, regulatorMode1 -> {
                         regulatorMode.setValue(regulatorMode1);
                         compound.setInteger("regulatorMode", regulatorMode1.ordinal());
                     }).addHoverTooltip("cover.fluid_regulator.transfer_mode.description")
-                            .setCycleTexture(GuiTextures.VANILLA_BUTTON));
+                            .addCycleTextures(GuiTextures.VANILLA_BUTTON));
                     tab.add(new ImageWidget(-28, 147, 26, 44, GuiTextures.BORDERED_BACKGROUND));
                     tab.add(new TJSlotWidget<>(fluidFilterSlot, 0, -24, 151)
                             .setActiveBackgroundTexture(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));

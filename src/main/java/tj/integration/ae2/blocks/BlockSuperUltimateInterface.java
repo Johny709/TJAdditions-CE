@@ -84,12 +84,23 @@ public class BlockSuperUltimateInterface extends BlockInterface {
     }
 
     @Override
-    public boolean canCreatureSpawn(@Nonnull IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull EntityLiving.SpawnPlacementType type) {
+    public boolean canCreatureSpawn(@Nonnull IBlockState state,
+                                    @Nonnull IBlockAccess world,
+                                    @Nonnull BlockPos pos,
+                                    @Nonnull EntityLiving.SpawnPlacementType type) {
         return false;
     }
 
     @Override
-    public boolean onActivated(final World world, final BlockPos pos, final EntityPlayer player, final EnumHand hand, final @Nullable ItemStack heldItem, final EnumFacing side, final float hitX, final float hitY, final float hitZ) {
+    public boolean onActivated(final World world,
+                               final BlockPos pos,
+                               final EntityPlayer player,
+                               final EnumHand hand,
+                               final @Nullable ItemStack heldItem,
+                               final EnumFacing side,
+                               final float hitX,
+                               final float hitY,
+                               final float hitZ) {
         if (player.isSneaking()) {
             return false;
         }
@@ -110,17 +121,23 @@ public class BlockSuperUltimateInterface extends BlockInterface {
         final NBTTagCompound invTag = compound.getCompoundTag("inv");
         final NBTTagCompound upgradeTag = compound.getCompoundTag("upgrades");
         final FilteredItemStackHandler multiPatternSlots = new FilteredItemStackHandler(null, 36, 64)
-                .setItemStackPredicate((slot, itemStack) -> itemStack.isItemEqual(Api.INSTANCE.definitions().materials().blankPattern().maybeStack(1).orElse(ItemStack.EMPTY)) ||
-                        itemStack.isItemEqual(Api.INSTANCE.definitions().items().encodedPattern().maybeStack(1).orElse(ItemStack.EMPTY)) || itemStack.isItemEqual(TJItemUtils.getItemStackFromName("ae2fc:dense_encoded_pattern")));
+                .setItemStackPredicate((slot, itemStack) ->
+                        itemStack.isItemEqual(Api.INSTANCE.definitions().materials().blankPattern().maybeStack(1).orElse(ItemStack.EMPTY)) ||
+                        itemStack.isItemEqual(Api.INSTANCE.definitions().items().encodedPattern().maybeStack(1).orElse(ItemStack.EMPTY)) ||
+                                itemStack.isItemEqual(TJItemUtils.getItemStackFromName("ae2fc:dense_encoded_pattern")));
         multiPatternSlots.setOnContentsChangedPost((slot, itemStack) -> TJGuiUtils.writePatternMultiToolToNBT(multiPatternSlots, invTag));
         final FilteredItemStackHandler multiUpgradeSlots = new FilteredItemStackHandler(null, 3, 1)
-                .setItemStackPredicate((slot, itemStack) -> itemStack.isItemEqual(Api.INSTANCE.definitions().materials().cardCapacity().maybeStack(1).orElse(ItemStack.EMPTY)));
+                .setItemStackPredicate((slot, itemStack) ->
+                        itemStack.isItemEqual(Api.INSTANCE.definitions().materials().cardCapacity().maybeStack(1).orElse(ItemStack.EMPTY)));
         multiUpgradeSlots.setOnContentsChangedPost((slot, itemStack) -> TJGuiUtils.writePatternMultiToolToNBT(multiUpgradeSlots, upgradeTag));
         final WidgetTabBuilder tabBuilder = new WidgetTabBuilder()
                 .setTabListRenderer(() -> new VerticalTabListRenderer(TOP, RIGHT))
-                .addTab("tile.me.pattern_interface.name", TJBlocks.PATTERN_INTERFACE.maybeStack(1).orElse(ItemStack.EMPTY), widgets -> createPatternInterfaceTab(widgets, superDualInterface, multiPatternSlots))
-                .addTab("tile.me.stocking_interface.name", TJBlocks.STOCKING_INTERFACE.maybeStack(1).orElse(ItemStack.EMPTY), widgets -> createInterfaceTab(widgets, superDualInterface))
-                .addTab("tile.me.stocking_fluid_interface.name", TJBlocks.STOCKING_FLUID_INTERFACE.maybeStack(1).orElse(ItemStack.EMPTY), widgets -> createFluidInterfaceTab(widgets, superDualInterface));
+                .addTab("tile.me.pattern_interface.name", TJBlocks.PATTERN_INTERFACE.maybeStack(1).orElse(ItemStack.EMPTY),
+                        widgets -> createPatternInterfaceTab(widgets, superDualInterface, multiPatternSlots))
+                .addTab("tile.me.stocking_interface.name", TJBlocks.STOCKING_INTERFACE.maybeStack(1).orElse(ItemStack.EMPTY),
+                        widgets -> createInterfaceTab(widgets, superDualInterface))
+                .addTab("tile.me.stocking_fluid_interface.name", TJBlocks.STOCKING_FLUID_INTERFACE.maybeStack(1).orElse(ItemStack.EMPTY),
+                        widgets -> createFluidInterfaceTab(widgets, superDualInterface));
         final TJModularUI ui = TJModularUI.builder(holder, player);
         TJGuiUtils.createPatternMultiToolGUI(ui, patternMultiTool, multiUpgradeSlots, duality.getPatterns(), multiPatternSlots, invTag);
         final PanelWidgetGroup panelWidgetGroup = TJGuiUtils.createPriorityPanel(superDualInterface);
@@ -199,10 +216,15 @@ public class BlockSuperUltimateInterface extends BlockInterface {
                 .addHoverTooltip(false, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.NonBlocking")
                 .addHoverTooltip(true, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.Blocking")
                 .addToggleTextures(TJGuiTextures.TOGGLE_BLOCKING_MODE));
-        tab.add(new TJCycleButtonWidget<>(-18, 26, 16, 16, Settings.UNLOCK.getPossibleValues(), () -> duality.getConfigManager().getSetting(Settings.UNLOCK), superDualInterface::setLockCrafting)
-                .setCycleHoverTooltipText("gui.tooltips.appliedenergistics2.LockCraftingModeNone", "gui.tooltips.appliedenergistics2.LockCraftingUntilRedstonePulse", "gui.tooltips.appliedenergistics2.LockCraftingWhileRedstoneHigh", "gui.tooltips.appliedenergistics2.LockCraftingWhileRedstoneLow", "gui.tooltips.appliedenergistics2.LockCraftingUntilResultReturned")
-                .setCycleTitleHoverTooltipText("gui.tooltips.appliedenergistics2.LockCraftingMode", "gui.tooltips.appliedenergistics2.LockCraftingMode", "gui.tooltips.appliedenergistics2.LockCraftingMode", "gui.tooltips.appliedenergistics2.LockCraftingMode", "gui.tooltips.appliedenergistics2.LockCraftingMode")
-                .setCycleTexture(TJGuiTextures.CYCLE_LOCK_CRAFTING));
+        tab.add(new TJCycleButtonWidget<>(-18, 26, 16, 16, Settings.UNLOCK.getPossibleValues(),
+                () -> duality.getConfigManager().getSetting(Settings.UNLOCK), superDualInterface::setLockCrafting)
+                .addHoverTooltip("gui.tooltips.appliedenergistics2.LockCraftingMode")
+                .addHoverTooltip(0, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.LockCraftingModeNone")
+                .addHoverTooltip(1, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.LockCraftingUntilRedstonePulse")
+                .addHoverTooltip(2, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.LockCraftingWhileRedstoneHigh")
+                .addHoverTooltip(3, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.LockCraftingWhileRedstoneLow")
+                .addHoverTooltip(4, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.LockCraftingUntilResultReturned")
+                .addCycleTextures(TJGuiTextures.CYCLE_LOCK_CRAFTING));
         tab.add(new TJToggleButtonWidget(-18, 44, 16, 16,
                 () -> duality.getConfigManager().getSetting(Settings.INTERFACE_TERMINAL).ordinal() == 0, superDualInterface::setInterfaceTerminal)
                 .addHoverTooltip(false, "item.appliedenergistics2.multi_part.interface_terminal.name")
@@ -226,9 +248,13 @@ public class BlockSuperUltimateInterface extends BlockInterface {
                 .addToggleTextures(TJGuiTextures.TOGGLE_SPLITTING_ITEMS_FLUIDS));
         tab.add(new TJCycleButtonWidget<>(-18, 98, 16, 16, Settings.CONDENSER_OUTPUT.getPossibleValues(),
                 () ->  duality.getConfigManager().getSetting(Settings.CONDENSER_OUTPUT), superDualInterface::setBlockModeEx)
-                .setCycleHoverTooltipText("ae2fc.tooltip.block_all.hint", "ae2fc.tooltip.block_item.hint", "ae2fc.tooltip.block_fluid.hint")
-                .setCycleTitleHoverTooltipText("ae2fc.tooltip.block_all", "ae2fc.tooltip.block_item", "ae2fc.tooltip.block_fluid")
-                .setCycleTexture(TJGuiTextures.CYCLE_BLOCKING_MODE_EX));
+                .addHoverTooltip(0, "ae2fc.tooltip.block_all")
+                .addHoverTooltip(1, "ae2fc.tooltip.block_item")
+                .addHoverTooltip(2, "ae2fc.tooltip.block_fluid")
+                .addHoverTooltip(0, TextFormatting.GRAY, "ae2fc.tooltip.block_all.hint")
+                .addHoverTooltip(1, TextFormatting.GRAY, "ae2fc.tooltip.block_item.hint")
+                .addHoverTooltip(2, TextFormatting.GRAY, "ae2fc.tooltip.block_fluid.hint")
+                .addCycleTextures(TJGuiTextures.CYCLE_BLOCKING_MODE_EX));
         tab.add(new TJToggleButtonWidget(-18, 116, 16, 16,
                 () -> ((RCIConfigurableObject) duality).r$getConfigManager().getSetting(RCSettings.IntelligentBlocking).ordinal() == 0,
                 superDualInterface::setIntelligentBlocking)
@@ -277,7 +303,9 @@ public class BlockSuperUltimateInterface extends BlockInterface {
         final SelectionWidgetGroup selectionWidgetGroup = new SelectionWidgetGroup(0, 0, 0, 0);
         final SlotWidgetGroup storageScrollableSlotGroup = new SlotWidgetGroup(7, 34, 162, 144, 9);
         for (int i = 0; i < duality.getConfig().getSlots(); i++) {
-            final TJPhantomItemSlotWidget phantomItemSlotWidget = new TJPhantomItemSlotWidget(18 * (i % 9), 36 * (i / 9), 18, 18, i, duality.getConfig())
+            final int x = 18 * (i % 9);
+            final int y = 36 * (i / 9);
+            final TJPhantomItemSlotWidget phantomItemSlotWidget = new TJPhantomItemSlotWidget(x, y, 18, 18, i, duality.getConfig())
                     .setBackgroundTextures(TJGuiTextures.SLOT_DOWN);
             storageScrollableSlotGroup.addWidget(phantomItemSlotWidget);
             selectionWidgetGroup.addSelectionBox(i, phantomItemSlotWidget);
@@ -318,7 +346,9 @@ public class BlockSuperUltimateInterface extends BlockInterface {
         final SlotWidgetGroup storageScrollableSlotGroup = new SlotWidgetGroup(7, 34, 162, 144, 9);
         for (int i = 0; i < duality.getConfig().getSlots(); i++) {
             final int index = i;
-            storageScrollableSlotGroup.addWidget(new TJPhantomAEFluidSlotWidget(18 * (i % 9), 36 * (i / 9), 18, 18, i, duality.getConfig(), fluidStack -> ((IDualitySuperFluidInterface) duality).onFluidInventoryHasChanged(duality.getConfig(), index, null, null, null))
+            storageScrollableSlotGroup.addWidget(new TJPhantomAEFluidSlotWidget(18 * (i % 9), 36 * (i / 9), 18, 18, i, duality.getConfig(),
+                    fluidStack -> ((IDualitySuperFluidInterface) duality).onFluidInventoryHasChanged(duality.getConfig(), index,
+                            null, null, null))
                     .setBackgroundTexture(TJGuiTextures.SLOT_DOWN));
         }
         for (int i = 0; i < upgradeHandler.getSlots(); i++) {
@@ -326,8 +356,11 @@ public class BlockSuperUltimateInterface extends BlockInterface {
                     .setActiveBackgroundTexture(GuiTextures.SLOT, TJGuiTextures.UPGRADE_OVERLAY));
         }
         for (int i = 0; i < duality.getTanks().getSlots(); i++) {
-            storageScrollableSlotGroup.addWidget(new AEFluidTankWidget((AEFluidInventory) duality.getTanks(), i, 18 * (i % 9), 18 + 36 * (i / 9), 18, 18)
-                    .onContentsChanged(slot -> ((IDualitySuperFluidInterface) duality).onFluidInventoryHasChanged(duality.getTanks(), slot, null, null, null))
+            final int x = 18 * (i % 9);
+            final int y = 18 + 36 * (i / 9);
+            storageScrollableSlotGroup.addWidget(new AEFluidTankWidget((AEFluidInventory) duality.getTanks(), i, x, y, 18, 18)
+                    .onContentsChanged(slot -> ((IDualitySuperFluidInterface) duality).onFluidInventoryHasChanged(duality.getTanks(), slot,
+                            null, null, null))
                     .setBackgroundTextures(GuiTextures.SLOT));
         }
         tab.add(new LabelWidget(7, 181, "gui.appliedenergistics2.StoredFluids"));

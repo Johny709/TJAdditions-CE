@@ -150,10 +150,14 @@ public abstract class ParallelRecipeMapMultiblockController extends TJMultiblock
                 .setRecipeConsumer(this::setRecipe));
         tabBuilder.addTab("tj.multiblock.tab.workable", MetaBlocks.TURBINE_CASING.getItemVariant(STEEL_GEARBOX), workableTab -> {
             workableTab.add(new TJCycleButtonWidget<>(175, 133, 18, 18, BatchMode.class, () -> this.batchMode, this::setBatchMode)
-                    .setCycleTextures(BUTTON_BATCH_ONE, BUTTON_BATCH_FOUR, BUTTON_BATCH_SIXTEEN, BUTTON_BATCH_SIXTY_FOUR, BUTTON_BATCH_TWO_HUNDRED_FIFTY_SIX)
+                    .addBackgroundTextures(EMPTY_BUTTON)
+                    .addBackgroundTextures(0, BUTTON_BATCH_ONE)
+                    .addBackgroundTextures(1, BUTTON_BATCH_FOUR)
+                    .addBackgroundTextures(2, BUTTON_BATCH_SIXTEEN)
+                    .addBackgroundTextures(3, BUTTON_BATCH_SIXTY_FOUR)
+                    .addBackgroundTextures(4, BUTTON_BATCH_TWO_HUNDRED_FIFTY_SIX)
                     .setTooltipFormat(() -> ArrayUtils.toArray(String.valueOf(this.batchMode.getAmount())))
-                    .addHoverTooltip("machine.universal.batch.amount")
-                    .addBackgroundTextures(EMPTY_BUTTON));
+                    .addHoverTooltip("machine.universal.batch.amount"));
             workableTab.add(new TJToggleButtonWidget(175, 151, 18, 18, TOGGLE_ITEM_VOID_BUTTON, this.recipeLogic::isVoidingItems, this.recipeLogic::setVoidingItems)
                     .addHoverTooltip(false, "machine.universal.toggle.item_voiding.disabled")
                     .addHoverTooltip(true, "machine.universal.toggle.item_voiding.enabled"));
