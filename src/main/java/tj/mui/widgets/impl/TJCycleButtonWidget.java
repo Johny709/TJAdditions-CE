@@ -108,7 +108,6 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
     /**
      * Show components when mouse is hovered over this widget.
      * The order of calling these methods matters and determines the order the tooltips are displayed.
-     * {@link #addHoverTooltip(String, Object)}, and {@link #addHoverTooltip(String)}
      * @param index these texts will be displayed if their cycle index is active or selected of this button
      */
     public TJCycleButtonWidget<T> addHoverTooltip(int index, String lang) {
@@ -118,7 +117,6 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
     /**
      * Show components when mouse is hovered over this widget.
      * The order of calling these methods matters and determines the order the tooltips are displayed.
-     * {@link #addHoverTooltip(String, Object)}, and {@link #addHoverTooltip(String)}
      * @param index these texts will be displayed if their cycle index is active or selected of this button
      */
     public TJCycleButtonWidget<T> addHoverTooltip(int index, String lang, Object... args) {
@@ -128,7 +126,6 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
     /**
      * Show components when mouse is hovered over this widget.
      * The order of calling these methods matters and determines the order the tooltips are displayed.
-     * {@link #addHoverTooltip(String, Object)}, and {@link #addHoverTooltip(String)}
      * @param index these texts will be displayed if their cycle index is active or selected of this button
      */
     public TJCycleButtonWidget<T> addHoverTooltip(int index, TextFormatting textFormatting, String lang, Object... args) {

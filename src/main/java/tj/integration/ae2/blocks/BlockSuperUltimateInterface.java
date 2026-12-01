@@ -348,7 +348,7 @@ public class BlockSuperUltimateInterface extends BlockInterface {
             storageScrollableSlotGroup.addWidget(new TJPhantomAEFluidSlotWidget(18 * (i % 9), 36 * (i / 9), 18, 18, i, duality.getConfig(),
                     fluidStack -> ((IDualitySuperFluidInterface) duality).onFluidInventoryHasChanged(duality.getConfig(), index,
                             null, null, null))
-                    .setBackgroundTexture(TJGuiTextures.SLOT_DOWN));
+                    .addBackgroundTextures(TJGuiTextures.SLOT_DOWN));
         }
         for (int i = 0; i < upgradeHandler.getSlots(); i++) {
             tab.add(new TJSlotWidget<>(upgradeHandler, i, 216, 7 + (18 * i))

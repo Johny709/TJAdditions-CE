@@ -302,7 +302,7 @@ public class BlockDualInterfaceV2 extends BlockInterface {
             tab.add(new TJPhantomAEFluidSlotWidget(7 + (18 * (i % 9)), 34 + (72 * (i / 9)), 18, 18, i, duality.getConfig(),
                     fluidStack -> ((IDualitySuperFluidInterface) duality).onFluidInventoryHasChanged(duality.getConfig(),
                             index, null, null, null))
-                    .setBackgroundTexture(TJGuiTextures.SLOT_DOWN));
+                    .addBackgroundTextures(TJGuiTextures.SLOT_DOWN));
         }
         for (int i = 0; i < upgradeHandler.getSlots(); i++) {
             tab.add(new TJSlotWidget<>(upgradeHandler, i, 186, 7 + (18 * i))

@@ -94,7 +94,7 @@ public class BlockSuperFluidInterface extends BlockFluidInterface {
             ui.widget(new TJPhantomAEFluidSlotWidget(7 + (18 * (i % 9)), 34 + (72 * (i / 9)), 18, 18, i, duality.getConfig(),
                     fluidStack -> ((IDualitySuperFluidInterface) duality).onFluidInventoryHasChanged(duality.getConfig(), index,
                             null, null, null))
-                    .setBackgroundTexture(TJGuiTextures.SLOT_DOWN));
+                    .addBackgroundTextures(TJGuiTextures.SLOT_DOWN));
         }
         for (int i = 0; i < duality.getTanks().getSlots(); i++) {
             ui.widget(new AEFluidTankWidget((AEFluidInventory) duality.getTanks(), i, 7 + (18 * (i % 9)), 52 + (72 * (i / 9)), 18, 54)
