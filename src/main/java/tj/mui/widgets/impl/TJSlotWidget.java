@@ -6,7 +6,9 @@ import gregtech.api.gui.igredient.IIngredientSlot;
 import gregtech.api.gui.resources.TextureArea;
 import gregtech.api.util.Position;
 import gregtech.api.util.Size;
+import it.unimi.dsi.fastutil.ints.Int2ObjectAVLTreeMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.EntityPlayer;
@@ -24,6 +26,7 @@ import net.minecraftforge.items.SlotItemHandler;
 import org.lwjgl.input.Keyboard;
 import tj.TJ;
 import tj.mui.TJGuiUtils;
+import tj.mui.TextureAreaWrapper;
 import tj.mui.widgets.ISlotGroup;
 import tj.mui.widgets.ISlotHandler;
 import tj.mui.widgets.TJWidget;
@@ -43,12 +46,11 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
 
     private final IItemHandler itemHandler;
     private final TJSlotItemHandler slotItemHandler;
+    private final Int2ObjectMap<Int2ObjectMap<TextureArea>> activeTextures = new Int2ObjectOpenHashMap<>();
     protected SlotLocationInfo slotLocationInfo = new SlotLocationInfo(false, false);
     private Supplier<IItemHandler> itemHandlerSupplier;
     protected Predicate<ItemStack> takeItemsPredicate;
     protected Predicate<ItemStack> putItemsPredicate;
-    protected TextureArea[] activeBackgroundTexture;
-    protected TextureArea[] inactiveBackgroundTexture;
     protected ISlotGroup slotGroup;
     protected NBTTagCompound compound;
     protected boolean simulating;
@@ -69,6 +71,8 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
         this.itemHandler = itemHandler;
         this.slotIndex = slotIndex;
         this.slotItemHandler = new TJSlotItemHandler(this.itemHandler, slotIndex, x, y);
+        this.activeTextures.put(0, new Int2ObjectAVLTreeMap<>());
+        this.activeTextures.put(1, new Int2ObjectAVLTreeMap<>());
     }
 
     public TJSlotWidget(Supplier<IItemHandler> itemHandlerSupplier, int slotIndex, int x, int y) {
@@ -77,6 +81,8 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
         this.slotIndex = slotIndex;
         this.slotItemHandler = new TJSlotItemHandler(itemHandlerSupplier, slotIndex, x, y);
         this.itemHandlerSupplier = itemHandlerSupplier;
+        this.activeTextures.put(0, new Int2ObjectAVLTreeMap<>());
+        this.activeTextures.put(1, new Int2ObjectAVLTreeMap<>());
     }
 
     public R setSlotGroup(ISlotGroup slotGroup) {
@@ -94,13 +100,22 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
         return this.thisWidget();
     }
 
-    public R setActiveBackgroundTexture(TextureArea... activeBackgroundTexture) {
-        this.activeBackgroundTexture = activeBackgroundTexture;
-        return this.thisWidget();
-    }
-
-    public R setInactiveBackgroundTexture(TextureArea... inactiveBackgroundTexture) {
-        this.inactiveBackgroundTexture = inactiveBackgroundTexture;
+    /**
+     * @param active if set to true, then these textures will only be displayed if the slot is active.
+     *               if set to false, then these textures will only be displayed if the slot is not active.
+     * @param textureAreas the textures to display.
+     */
+    public R addBackgroundTextures(boolean active, TextureArea... textureAreas) {
+        final Int2ObjectMap<TextureArea> backgroundTextures = this.activeTextures.get(active ? 1 : 0);
+        for (TextureArea textureArea : textureAreas) {
+            backgroundTextures.put(this.backgroundIndex++,
+                    new TextureAreaWrapper(textureArea.imageLocation, textureArea.offsetX, textureArea.offsetY, textureArea.imageWidth, textureArea.imageHeight) {
+                @Override
+                public void drawAtMouse(int x, int y, int width, int height, int mouseX, int mouseY) {
+                   textureArea.draw(x, y, width, height);
+                }
+            });
+        }
         return this.thisWidget();
     }
 
@@ -151,14 +166,13 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
     @Override
     @SideOnly(Side.CLIENT)
     public void drawInBackground(int mouseX, int mouseY, IRenderContext context) {
+        super.drawInBackground(mouseX, mouseY, context);
+        this.drawItemSlot(mouseX, mouseY);
+    }
+
+    @SideOnly(Side.CLIENT)
+    protected void drawItemSlot(int mouseX, int mouseY) {
         final Position pos = this.getPosition();
-        if (this.isActive && this.activeBackgroundTexture != null) {
-            for (TextureArea textureArea : this.activeBackgroundTexture) {
-                textureArea.draw(pos.x, pos.y, 18, 18);
-            }
-        } else if (this.inactiveBackgroundTexture != null) for (TextureArea textureArea : this.inactiveBackgroundTexture) {
-            textureArea.draw(pos.x, pos.y, 18, 18);
-        }
         if (this.isActive) {
             if (!this.itemStack.isEmpty() || this.simulating) {
                 TJGuiUtils.drawItemStack(pos.x, pos.y,
@@ -169,6 +183,13 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
             if (this.simulating || this.isMouseOverElement(mouseX, mouseY))
                 drawSelectionOverlay(pos.x + 1, pos.y + 1, 16, 16);
         }
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    protected void getBackgroundTextures(int mouseX, int mouseY, IntegerReference index, Int2ObjectMap<TextureArea> textures) {
+        super.getBackgroundTextures(mouseX, mouseY, index, textures);
+        textures.putAll(this.activeTextures.get(this.isActive ? 1 : 0));
     }
 
     @Override

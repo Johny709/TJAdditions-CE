@@ -1,7 +1,5 @@
 package tj.mui.widgets.impl;
 
-import gregtech.api.gui.IRenderContext;
-import gregtech.api.gui.resources.TextureArea;
 import gregtech.api.util.Position;
 import gregtech.api.util.TextFormattingUtil;
 import net.minecraft.client.Minecraft;
@@ -37,15 +35,8 @@ public class AEPatternSlotWidget extends TJSlotWidget<AEPatternSlotWidget> {
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void drawInBackground(int mouseX, int mouseY, IRenderContext context) {
+    protected void drawItemSlot(int mouseX, int mouseY) {
         final Position pos = this.getPosition();
-        if (this.isActive && this.activeBackgroundTexture != null) {
-            for (TextureArea textureArea : this.activeBackgroundTexture) {
-                textureArea.draw(pos.getX(), pos.getY(), 18, 18);
-            }
-        } else if (this.inactiveBackgroundTexture != null) for (TextureArea textureArea : this.inactiveBackgroundTexture) {
-            textureArea.draw(pos.getX(), pos.getY(), 18, 18);
-        }
         if (this.isActive) {
             if (!this.itemStack.isEmpty() || this.simulating) {
                 final NBTTagCompound compound = TJItemUtils.getCompoundFromStack(this.itemStack);

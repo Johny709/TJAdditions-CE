@@ -467,10 +467,10 @@ public class ItemWirelessSuperInterfaceTerminal extends ToolWirelessTerminal imp
             for (int i = 0; i < multiPatternSlots.getSlots(); i++) {
                 final int index = i;
                 multiPatternSlotGroup.addWidget(new AEPatternSlotWidget(multiPatternSlots, i, 18 * (i / 9), 18 * (i % 9))
-                        .setActiveBackgroundTexture(GuiTextures.SLOT, TJGuiTextures.PATTERN_OVERLAY)
+                        .addBackgroundTextures(false, TJGuiTextures.BLANK_SLOT)
+                        .addBackgroundTextures(true, GuiTextures.SLOT, TJGuiTextures.PATTERN_OVERLAY)
                         .setActiveSupplier(() -> index / 9 <= multiUpgradeSlots.getSlotsFilled())
                         .setSlotLocationInfo(true, false)
-                        .setInactiveBackgroundTexture(TJGuiTextures.BLANK_SLOT)
                         .setSlotGroup(multiPatternSlotGroup));
             }
             builder.widget(multiPatternSlotGroup);

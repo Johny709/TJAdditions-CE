@@ -60,15 +60,15 @@ public class ItemSuperPatternMultiplier extends Item implements ItemUIFactory, I
         for (int i = 0; i < multiPatternSlots.getSlots(); i++) {
             final int index = i;
             patternSlotGroup.addWidget(new AEPatternSlotWidget(multiPatternSlots, i, 18 * (i % 9), 18 * (i / 9))
-                    .setActiveBackgroundTexture(GuiTextures.SLOT, TJGuiTextures.PATTERN_OVERLAY)
+                    .addBackgroundTextures(false, TJGuiTextures.BLANK_SLOT)
+                    .addBackgroundTextures(true, GuiTextures.SLOT, TJGuiTextures.PATTERN_OVERLAY)
                     .setActiveSupplier(() -> index / 9 <= multiUpgradeSlots.getSlotsFilled())
                     .setSlotLocationInfo(true, false)
-                    .setInactiveBackgroundTexture(TJGuiTextures.BLANK_SLOT)
                     .setSlotGroup(patternSlotGroup));
         }
         for (int i = 0; i < multiUpgradeSlots.getSlots(); i++) {
             upgradeSlotGroup.addWidget(new TJSlotWidget<>(multiUpgradeSlots, i, 0, 18 * i)
-                    .setActiveBackgroundTexture(GuiTextures.SLOT, TJGuiTextures.UPGRADE_OVERLAY));
+                    .addBackgroundTextures(GuiTextures.SLOT, TJGuiTextures.UPGRADE_OVERLAY));
         }
         return TJModularUI.builder(holder, player)
                 .setWidthHeight(176, 200)

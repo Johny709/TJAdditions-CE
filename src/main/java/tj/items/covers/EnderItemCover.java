@@ -71,7 +71,7 @@ public class EnderItemCover extends AbstractEnderCover<LargeItemStackHandler> {
                 .addHoverTooltip("tj.machine.universal.close_panel")
                 .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
         tab.add(new TJSlotWidget<>(() -> this.handler, 0, 7, 38)
-                .setActiveBackgroundTexture(SLOT));
+                .addBackgroundTextures(SLOT));
         for (int i = 0; i < this.itemFilter.getSlots(); i++) {
             panelWidgetGroup.addWidget(new TJPhantomItemSlotWidget(18 * (i % 4) + 3, 18 * (i / 4) + 3, 18, 18, i, this.itemFilter,
                     item -> {

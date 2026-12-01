@@ -186,7 +186,7 @@ public class ControllableDualCover extends DualCover {
                 .addHoverTooltip("cover.robotic_arm.transfer_mode.description"));
         widgetGroup.add(new ImageWidget(-28, 127, 26, 44, GuiTextures.BORDERED_BACKGROUND));
         widgetGroup.add(new TJSlotWidget<>(this.itemFilterSlot, 0, -24, 131)
-                .setActiveBackgroundTexture(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));
+                .addBackgroundTextures(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));
         widgetGroup.add(itemFilterPopup);
         widgetGroup.add(new TJToggleButtonWidget(-24, 149, 18, 18, GuiTextures.BUTTON_BLACKLIST, () -> this.isItemBlacklist, this::setItemBlacklist)
                 .addHoverTooltip(false, "cover.filter.blacklist.disabled")
@@ -266,7 +266,7 @@ public class ControllableDualCover extends DualCover {
                 .addHoverTooltip("cover.fluid_regulator.transfer_mode.description"));
         widgetGroup.add(new ImageWidget(-28, 147, 26, 44, GuiTextures.BORDERED_BACKGROUND));
         widgetGroup.add(new TJSlotWidget<>(this.fluidFilterSlot, 0, -24, 151)
-                .setActiveBackgroundTexture(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));
+                .addBackgroundTextures(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));
         widgetGroup.add(fluidFilterPopup);
         widgetGroup.add(new TJToggleButtonWidget(-24, 169, 18, 18, GuiTextures.BUTTON_BLACKLIST, () -> this.isFluidBlacklist, this::setFluidBlacklist)
                 .addHoverTooltip(false, "cover.filter.blacklist.disabled")

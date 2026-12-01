@@ -152,14 +152,14 @@ public class MetaTileEntityFarmingStation extends TJTieredWorkableMetaTileEntity
                 .setFluidOutputTankSupplier(this::getExportFluids);
         for (int i = 0; i < this.seedInventory.getSlots(); i++) {
             widgetGroup.addWidget(new TJSlotWidget<>(this.seedInventory, i, 18 * (i % 2), 18 * (i / 2))
-                    .setActiveBackgroundTexture(SLOT, SEEDS_OVERLAY));
+                    .addBackgroundTextures(SLOT, SEEDS_OVERLAY));
             widgetGroup.addWidget(new RecipeOutputSlotWidget(i, 18 * (i % 2), 18 * (i / 2), 18, 18,
                     displayWidget::getItemInputAt, null));
         }
         for (int i = 0; i < this.exportItems.getSlots(); i++) {
             scrollableWidgetGroup.addWidget(new TJSlotWidget<>(this.exportItems, i, 18 * (i % 3), 18 * (i / 3))
                     .setPutItemsPredicate(itemStack -> false)
-                    .setActiveBackgroundTexture(SLOT));
+                    .addBackgroundTextures(SLOT));
             scrollableWidgetGroup.addWidget(new RecipeOutputSlotWidget(i, 18 * (i % 3), 18 * (i / 3), 18, 18,
                     displayWidget::getItemOutputAt, null));
         }
@@ -177,15 +177,15 @@ public class MetaTileEntityFarmingStation extends TJTieredWorkableMetaTileEntity
                 .widget(new ProgressWidget(this.workableHandler::getProgressPercent, 77, 39, 21, 20,
                         PROGRESS_BAR_ARROW, ProgressWidget.MoveType.HORIZONTAL))
                 .widget(new TJSlotWidget<>(this.toolInventory, 0, 52, 22)
-                        .setActiveBackgroundTexture(SLOT, HOE_OVERLAY))
+                        .addBackgroundTextures(SLOT, HOE_OVERLAY))
                 .widget(new TJSlotWidget<>(this.toolInventory, 1, 52, 40)
-                        .setActiveBackgroundTexture(SLOT, AXE_OVERLAY))
+                        .addBackgroundTextures(SLOT, AXE_OVERLAY))
                 .widget(new TJSlotWidget<>(this.toolInventory, 2, 52, 58)
-                        .setActiveBackgroundTexture(SLOT, SHEARS_OVERLAY))
+                        .addBackgroundTextures(SLOT, SHEARS_OVERLAY))
                 .widget(new TJSlotWidget<>(this.fertilizerInventory, 0, 52, 78)
-                        .setActiveBackgroundTexture(SLOT, BONE_MEAL_OVERLAY))
+                        .addBackgroundTextures(SLOT, BONE_MEAL_OVERLAY))
                 .widget(new TJSlotWidget<>(this.fertilizerInventory, 1, 34, 78)
-                        .setActiveBackgroundTexture(SLOT, BONE_MEAL_OVERLAY))
+                        .addBackgroundTextures(SLOT, BONE_MEAL_OVERLAY))
                 .widget(new DischargerSlotWidget(this.chargerInventory, 0, -24, 82)
                         .setBackgroundTexture(SLOT, CHARGER_OVERLAY))
                 .widget(new TankWidget(this.waterTank, 105, 78, 18, 18)

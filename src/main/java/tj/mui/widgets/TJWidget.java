@@ -2,7 +2,6 @@ package tj.mui.widgets;
 
 import gregtech.api.gui.IRenderContext;
 import gregtech.api.gui.Widget;
-import gregtech.api.gui.resources.SizedTextureArea;
 import gregtech.api.gui.resources.TextureArea;
 import gregtech.api.util.Position;
 import gregtech.api.util.Size;
@@ -117,11 +116,7 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
                     new TextureAreaWrapper(textureArea.imageLocation, textureArea.offsetX, textureArea.offsetY, textureArea.imageWidth, textureArea.imageHeight) {
                 @Override
                 public void drawAtMouse(int x, int y, int width, int height, int mouseX, int mouseY) {
-                    if (textureArea instanceof SizedTextureArea) {
-                        ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(x, y, width, height,
-                                isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0,
-                                0.5);
-                    } else textureArea.draw(x, y, width, height);
+                    textureArea.draw(x, y, width, height);
                 }
             });
         }

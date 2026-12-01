@@ -104,7 +104,7 @@ public class NBTReaderBehaviour implements IItemBehaviour, ItemUIFactory {
                                 .setMaxWidthLimit(180))
                         .setResetScrollOnSizeChange(true))
                 .widget(new TJSlotWidget<>(largeItemStackHandler, 0, 175, 192)
-                        .setActiveBackgroundTexture(GuiTextures.SLOT))
+                        .addBackgroundTextures(GuiTextures.SLOT))
                 .widget(TJGuiUtils.bindPlayerInventory(new WidgetGroup(), player.inventory, 7, 134, itemStack))
                 .bindOpenListener(() -> {
                     if (compound.hasKey("NBTReaderSlot")) {

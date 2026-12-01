@@ -185,8 +185,8 @@ public class BlockSuperDualInterface extends BlockInterface {
             final int index = i;
             patternScrollableSlotGroup.addWidget(new AEPatternSlotWidget(duality.getPatterns(), i, 18 * (i % 9), 18 * (i / 9))
                     .setActiveSupplier(() -> index / 9 <= upgradeHandler.getInstalledUpgrades(Upgrades.PATTERN_EXPANSION))
-                    .setActiveBackgroundTexture(GuiTextures.SLOT, TJGuiTextures.PATTERN_OVERLAY)
-                    .setInactiveBackgroundTexture(TJGuiTextures.BLANK_SLOT)
+                    .addBackgroundTextures(false, TJGuiTextures.BLANK_SLOT)
+                    .addBackgroundTextures(true, GuiTextures.SLOT, TJGuiTextures.PATTERN_OVERLAY)
                     .setSlotGroup(patternScrollableSlotGroup)
                     .setActiveInit(false));
         }
@@ -197,11 +197,11 @@ public class BlockSuperDualInterface extends BlockInterface {
         tab.add(selectionWidgetGroup);
         for (int i = 0; i < upgradeHandler.getSlots(); i++) {
             tab.add(new TJSlotWidget<>(upgradeHandler, i, 186, 7 + (18 * i))
-                    .setActiveBackgroundTexture(GuiTextures.SLOT, TJGuiTextures.UPGRADE_OVERLAY));
+                    .addBackgroundTextures(GuiTextures.SLOT, TJGuiTextures.UPGRADE_OVERLAY));
         }
         for (int i = 0; i < duality.getStorage().getSlots(); i++) {
             tab.add(new TJSlotWidget<>(duality.getStorage(), i, 7 + (18 * (i % 9)), 52 + (36 * (i / 9)))
-                    .setActiveBackgroundTexture(GuiTextures.SLOT));
+                    .addBackgroundTextures(GuiTextures.SLOT));
         }
         tab.add(new TJToggleButtonWidget(-18, 58, 16, 16,
                 () -> duality.getConfigManager().getSetting(Settings.BLOCK).ordinal() == 0, superDualInterface::setBlockingMode)
@@ -304,7 +304,7 @@ public class BlockSuperDualInterface extends BlockInterface {
         }
         for (int i = 0; i < upgradeHandler.getSlots(); i++) {
             tab.add(new TJSlotWidget<>(upgradeHandler, i, 186, 7 + (18 * i))
-                    .setActiveBackgroundTexture(GuiTextures.SLOT, TJGuiTextures.UPGRADE_OVERLAY));
+                    .addBackgroundTextures(GuiTextures.SLOT, TJGuiTextures.UPGRADE_OVERLAY));
         }
         for (int i = 0; i < duality.getTanks().getSlots(); i++) {
             tab.add(new AEFluidTankWidget((AEFluidInventory) duality.getTanks(), i, 7 + (18 * (i % 9)), 52 + (72 * (i / 9)), 18, 54)

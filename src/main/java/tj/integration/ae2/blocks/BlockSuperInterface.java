@@ -124,8 +124,8 @@ public class BlockSuperInterface extends BlockInterface {
             final int index = i;
             patternScrollableSlotGroup.addWidget(new AEPatternSlotWidget(duality.getPatterns(), i, 18 * (i % 9), 18 * (i / 9))
                     .setActiveSupplier(() -> index / 9 <= upgradeHandler.getInstalledUpgrades(Upgrades.PATTERN_EXPANSION))
-                    .setActiveBackgroundTexture(GuiTextures.SLOT, TJGuiTextures.PATTERN_OVERLAY)
-                    .setInactiveBackgroundTexture(TJGuiTextures.BLANK_SLOT)
+                    .addBackgroundTextures(false, TJGuiTextures.BLANK_SLOT)
+                    .addBackgroundTextures(true, GuiTextures.SLOT, TJGuiTextures.PATTERN_OVERLAY)
                     .setSlotGroup(patternScrollableSlotGroup)
                     .setActiveInit(false));
         }
@@ -137,11 +137,11 @@ public class BlockSuperInterface extends BlockInterface {
                 .widget(selectionWidgetGroup);
         for (int i = 0; i < upgradeHandler.getSlots(); i++) {
             ui.widget(new TJSlotWidget<>(upgradeHandler, i, 186, 7 + (18 * i))
-                    .setActiveBackgroundTexture(GuiTextures.SLOT, TJGuiTextures.UPGRADE_OVERLAY));
+                    .addBackgroundTextures(GuiTextures.SLOT, TJGuiTextures.UPGRADE_OVERLAY));
         }
         for (int i = 0; i < duality.getStorage().getSlots(); i++) {
             ui.widget(new TJSlotWidget<>(duality.getStorage(), i, 7 + (18 * (i % 9)), 52 + (36 * (i / 9)))
-                    .setActiveBackgroundTexture(GuiTextures.SLOT));
+                    .addBackgroundTextures(GuiTextures.SLOT));
         }
         final PanelWidgetGroup panelWidgetGroup = TJGuiUtils.createPriorityPanel(superInterface);
         return ui.setWidthHeight(176, 292)

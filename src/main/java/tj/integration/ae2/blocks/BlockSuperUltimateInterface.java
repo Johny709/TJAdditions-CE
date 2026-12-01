@@ -194,8 +194,8 @@ public class BlockSuperUltimateInterface extends BlockInterface {
             final int index = i;
             patternScrollableSlotGroup.addWidget(new AEPatternSlotWidget(duality.getPatterns(), i, 18 * (i % 9), 18 * (i / 9))
                     .setActiveSupplier(() -> index / 9 <= upgradeHandler.getInstalledUpgrades(Upgrades.PATTERN_EXPANSION))
-                    .setActiveBackgroundTexture(GuiTextures.SLOT, TJGuiTextures.PATTERN_OVERLAY)
-                    .setInactiveBackgroundTexture(TJGuiTextures.BLANK_SLOT)
+                    .addBackgroundTextures(false, TJGuiTextures.BLANK_SLOT)
+                    .addBackgroundTextures(true, GuiTextures.SLOT, TJGuiTextures.PATTERN_OVERLAY)
                     .setSlotGroup(patternScrollableSlotGroup)
                     .setActiveInit(false));
         }
@@ -203,7 +203,7 @@ public class BlockSuperUltimateInterface extends BlockInterface {
                 .setItemHandler(upgradeHandler);
         for (int i = 0; i < upgradeHandler.getSlots(); i++) {
             upgradeScrollableSlotGroup.addWidget(new TJSlotWidget<>(upgradeHandler, i, 0, 18 * i)
-                    .setActiveBackgroundTexture(GuiTextures.SLOT, TJGuiTextures.UPGRADE_OVERLAY)
+                    .addBackgroundTextures(GuiTextures.SLOT, TJGuiTextures.UPGRADE_OVERLAY)
                     .setSlotGroup(upgradeScrollableSlotGroup));
         }
         tab.add(upgradeScrollableSlotGroup);
@@ -314,13 +314,12 @@ public class BlockSuperUltimateInterface extends BlockInterface {
                 .setItemHandler(upgradeHandler);
         for (int i = 0; i < upgradeHandler.getSlots(); i++) {
             upgradeScrollableSlotGroup.addWidget(new TJSlotWidget<>(upgradeHandler, i, 0, 18 * i)
-                    .setActiveBackgroundTexture(GuiTextures.SLOT, TJGuiTextures.UPGRADE_OVERLAY)
+                    .addBackgroundTextures(GuiTextures.SLOT, TJGuiTextures.UPGRADE_OVERLAY)
                     .setSlotGroup(upgradeScrollableSlotGroup));
         }
         for (int i = 0; i < duality.getStorage().getSlots(); i++) {
             storageScrollableSlotGroup.addWidget(new TJSlotWidget<>(duality.getStorage(), i, 18 * (i % 9), 18 + 36 * (i / 9))
-                    .setInactiveBackgroundTexture(GuiTextures.SLOT)
-                    .setActiveBackgroundTexture(GuiTextures.SLOT));
+                    .addBackgroundTextures(GuiTextures.SLOT));
         }
         tab.add(new LabelWidget(7, 181, "gui.appliedenergistics2.StoredItems"));
         tab.add(new LabelWidget(7, 23, "gui.appliedenergistics2.Config"));
@@ -353,7 +352,7 @@ public class BlockSuperUltimateInterface extends BlockInterface {
         }
         for (int i = 0; i < upgradeHandler.getSlots(); i++) {
             tab.add(new TJSlotWidget<>(upgradeHandler, i, 216, 7 + (18 * i))
-                    .setActiveBackgroundTexture(GuiTextures.SLOT, TJGuiTextures.UPGRADE_OVERLAY));
+                    .addBackgroundTextures(GuiTextures.SLOT, TJGuiTextures.UPGRADE_OVERLAY));
         }
         for (int i = 0; i < duality.getTanks().getSlots(); i++) {
             final int x = 18 * (i % 9);
@@ -361,7 +360,7 @@ public class BlockSuperUltimateInterface extends BlockInterface {
             storageScrollableSlotGroup.addWidget(new AEFluidTankWidget((AEFluidInventory) duality.getTanks(), i, x, y, 18, 18)
                     .onContentsChanged(slot -> ((IDualitySuperFluidInterface) duality).onFluidInventoryHasChanged(duality.getTanks(), slot,
                             null, null, null))
-                    .setBackgroundTextures(GuiTextures.SLOT));
+                    .addBackgroundTextures(GuiTextures.SLOT));
         }
         tab.add(new LabelWidget(7, 181, "gui.appliedenergistics2.StoredFluids"));
         tab.add(new LabelWidget(7, 23, "gui.appliedenergistics2.Config"));
