@@ -257,29 +257,25 @@ public class BlockSuperDualInterface extends BlockInterface {
                 () -> false, (BooleanConsumer) bool -> TJGuiUtils.changePatternAmount(duality.getPatterns(), patternScrollableSlotGroup,
                 m -> m * 2, () -> TJGuiUtils.updatePatterns(duality.getPatterns())))
                 .addHoverTooltip("gui.action.MULTIPLY_2.name")
-                .addHoverTooltip(false, TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.MULTIPLY_2.text")
-                .addHoverTooltip(true, TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.MULTIPLY_2.text")
+                .addHoverTooltip(TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.MULTIPLY_2.text")
                 .addBackgroundTextures(TJGuiTextures.AE2_MULTIPLY2_BUTTON));
         tab.add(new TJToggleButtonWidget(-18, 202, 16, 16,
                 () -> false, (BooleanConsumer) bool -> TJGuiUtils.changePatternAmount(duality.getPatterns(), patternScrollableSlotGroup,
                 m -> m / 2, () -> TJGuiUtils.updatePatterns(duality.getPatterns())))
                 .addHoverTooltip("gui.action.DIVIDE_2.name")
-                .addHoverTooltip(false, TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.DIVIDE_2.text")
-                .addHoverTooltip(true, TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.DIVIDE_2.text")
+                .addHoverTooltip(TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.DIVIDE_2.text")
                 .addBackgroundTextures(TJGuiTextures.AE2_DIVIDE2_BUTTON));
         tab.add(new TJToggleButtonWidget(-18, 220, 16, 16,
                 () -> false, (BooleanConsumer) bool -> TJGuiUtils.changePatternAmount(duality.getPatterns(), patternScrollableSlotGroup,
                 m -> m * 3, () -> TJGuiUtils.updatePatterns(duality.getPatterns())))
                 .addHoverTooltip("gui.action.MULTIPLY_3.name")
-                .addHoverTooltip(false, TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.MULTIPLY_3.text")
-                .addHoverTooltip(true, TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.MULTIPLY_3.text")
+                .addHoverTooltip(TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.MULTIPLY_3.text")
                 .addBackgroundTextures(TJGuiTextures.AE2_MULTIPLY3_BUTTON));
         tab.add(new TJToggleButtonWidget(-18, 238, 16, 16,
                 () -> false, (BooleanConsumer) bool -> TJGuiUtils.changePatternAmount(duality.getPatterns(), patternScrollableSlotGroup,
                 m -> m / 3, () -> TJGuiUtils.updatePatterns(duality.getPatterns())))
                 .addHoverTooltip("gui.action.DIVIDE_3.name")
-                .addHoverTooltip(false, TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.DIVIDE_3.text")
-                .addHoverTooltip(true, TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.DIVIDE_3.text")
+                .addHoverTooltip(TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.DIVIDE_3.text")
                 .addBackgroundTextures(TJGuiTextures.AE2_DIVIDE3_BUTTON));
         tab.add(TJGuiUtils.createItemConfigPanel(superDualInterface, selectionWidgetGroup));
     }

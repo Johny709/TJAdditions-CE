@@ -63,12 +63,12 @@ public class ItemSuperPatternMultiplier extends Item implements ItemUIFactory, I
                     .addBackgroundTextures(false, TJGuiTextures.BLANK_SLOT)
                     .addBackgroundTextures(true, GuiTextures.SLOT, TJGuiTextures.PATTERN_OVERLAY)
                     .setActiveSupplier(() -> index / 9 <= multiUpgradeSlots.getSlotsFilled())
-                    .setSlotLocationInfo(true, false)
                     .setSlotGroup(patternSlotGroup));
         }
         for (int i = 0; i < multiUpgradeSlots.getSlots(); i++) {
             upgradeSlotGroup.addWidget(new TJSlotWidget<>(multiUpgradeSlots, i, 0, 18 * i)
-                    .addBackgroundTextures(GuiTextures.SLOT, TJGuiTextures.UPGRADE_OVERLAY));
+                    .addBackgroundTextures(GuiTextures.SLOT, TJGuiTextures.UPGRADE_OVERLAY)
+                    .setSlotGroup(upgradeSlotGroup));
         }
         return TJModularUI.builder(holder, player)
                 .setWidthHeight(176, 200)
@@ -81,13 +81,13 @@ public class ItemSuperPatternMultiplier extends Item implements ItemUIFactory, I
                 .widget(new ButtonWidget<>(7, 80, 18, 18, "*2", data ->
                         TJGuiUtils.changePatternAmount(multiPatternSlots, patternSlotGroup, m -> m * 2,
                                 () -> TJGuiUtils.writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                        .addHoverTooltip("gui.pattern_term.auto_fill_pattern.MULTIPLY_2.text")
-                        .addHoverTooltip(TextFormatting.GRAY, "gui.action.MULTIPLY_2.name"))
+                        .addHoverTooltip("gui.action.MULTIPLY_2.name")
+                        .addHoverTooltip(TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.MULTIPLY_2.text"))
                 .widget(new ButtonWidget<>(25, 80, 18, 18, "*3", data ->
                         TJGuiUtils.changePatternAmount(multiPatternSlots, patternSlotGroup, m -> m * 3,
                                 () -> TJGuiUtils.writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                        .addHoverTooltip("gui.pattern_term.auto_fill_pattern.MULTIPLY_3.text")
-                        .addHoverTooltip(TextFormatting.GRAY, "gui.action.MULTIPLY_3.name"))
+                        .addHoverTooltip("gui.action.MULTIPLY_3.name")
+                        .addHoverTooltip(TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.MULTIPLY_3.text"))
                 .widget(new ButtonWidget<>(43, 80, 18, 18, "+1", data ->
                         TJGuiUtils.changePatternAmount(multiPatternSlots, patternSlotGroup, m -> m + 1,
                                 () -> TJGuiUtils.writePatternMultiToolToNBT(multiPatternSlots, invTag)))
@@ -96,13 +96,13 @@ public class ItemSuperPatternMultiplier extends Item implements ItemUIFactory, I
                 .widget(new ButtonWidget<>(7, 98, 18, 18, "/2", data ->
                         TJGuiUtils.changePatternAmount(multiPatternSlots, patternSlotGroup, m -> m / 2,
                                 () -> TJGuiUtils.writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                        .addHoverTooltip("gui.pattern_term.auto_fill_pattern.DIVIDE_2.text")
-                        .addHoverTooltip(TextFormatting.GRAY, "gui.action.DIVIDE_2.name"))
+                        .addHoverTooltip("gui.action.DIVIDE_2.name")
+                        .addHoverTooltip(TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.DIVIDE_2.text"))
                 .widget(new ButtonWidget<>(25, 98, 18, 18, "/3", data ->
                         TJGuiUtils.changePatternAmount(multiPatternSlots, patternSlotGroup, m -> m / 3,
                                 () -> TJGuiUtils.writePatternMultiToolToNBT(multiPatternSlots, invTag)))
-                        .addHoverTooltip("gui.pattern_term.auto_fill_pattern.DIVIDE_3.text")
-                        .addHoverTooltip(TextFormatting.GRAY, "gui.action.DIVIDE_3.name"))
+                        .addHoverTooltip("gui.action.DIVIDE_3.name")
+                        .addHoverTooltip(TextFormatting.GRAY, "gui.pattern_term.auto_fill_pattern.DIVIDE_3.text"))
                 .widget(new ButtonWidget<>(43, 98, 18, 18, "-1", data ->
                         TJGuiUtils.changePatternAmount(multiPatternSlots, patternSlotGroup, m -> m - 1,
                                 () -> TJGuiUtils.writePatternMultiToolToNBT(multiPatternSlots, invTag)))
