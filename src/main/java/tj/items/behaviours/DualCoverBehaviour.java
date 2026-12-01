@@ -137,7 +137,7 @@ public class DualCoverBehaviour implements IItemBehaviour, ItemUIFactory {
                     itemType.put(item, item);
                     compound.setTag("itemSlot:" + index, item.serializeNBT());
                 } else compound.removeTag("itemSlot:" + index);
-            }, itemType::remove).setBackgroundTextures(GuiTextures.SLOT)
+            }, itemType::remove).addBackgroundTextures(GuiTextures.SLOT)
                     .setPutItemsPredicate(item -> !itemType.containsKey(item)));
         }
         for (int i = 0; i < fluidFilter.getTanks(); i++) {

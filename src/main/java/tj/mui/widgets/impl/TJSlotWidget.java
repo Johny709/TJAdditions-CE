@@ -101,9 +101,11 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
     }
 
     /**
+     * Add textures to render in background. Last texture passed in will be rendered on top of all the others.
+     * The order of calling these methods matters and determines the order the textures are rendered.
      * @param active if set to true, then these textures will only be displayed if the slot is active.
      *               if set to false, then these textures will only be displayed if the slot is not active.
-     * @param textureAreas the textures to display.
+     * @param textureAreas textures to display in background.
      */
     public R addBackgroundTextures(boolean active, TextureArea... textureAreas) {
         final Int2ObjectMap<TextureArea> backgroundTextures = this.activeTextures.get(active ? 1 : 0);
@@ -153,8 +155,8 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
                     tip.add(I18n.format("tj.machine.universal.slot.middle_click"));
                 });
             }
-            for (String s : tooltipsList)
-                tooltips.put(index.getAndIncrement(1), s);
+            for (String tooltip : tooltipsList)
+                tooltips.put(index.getAndIncrement(1), tooltip);
         }
     }
 

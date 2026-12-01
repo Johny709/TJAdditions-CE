@@ -72,7 +72,7 @@ public class VoidAdvancedItemCoverBehaviour extends VoidItemCoverBehaviour {
                     itemType.put(item, item);
                 } else compound.removeTag("slot:" + index);
             }, itemType::remove).setPutItemsPredicate(item -> !itemType.containsKey(item))
-                    .setBackgroundTextures(GuiTextures.SLOT));
+                    .addBackgroundTextures(GuiTextures.SLOT));
             selectionWidgetGroup.addSelectionBox(i, x, y, 18, 18);
         }
         final PanelWidgetGroup panelWidgetGroup = TJGuiUtils.createTickPanel(tickSetter);

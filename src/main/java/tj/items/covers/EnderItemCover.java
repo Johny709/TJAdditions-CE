@@ -78,7 +78,7 @@ public class EnderItemCover extends AbstractEnderCover<LargeItemStackHandler> {
                         if (item.isEmpty()) return;
                         this.itemType.put(item, item);
                     }, this.itemType::remove).setPutItemsPredicate(item -> !this.itemType.containsKey(item))
-                    .setBackgroundTextures(GuiTextures.SLOT));
+                    .addBackgroundTextures(GuiTextures.SLOT));
         }
         tab.add(new TJToggleButtonWidget(151, 161, 18, 18, panelWidgetGroup::isPanelOpen, (BooleanConsumer) value -> {
             if (!value && panelWidgetGroup.isPanelOpen()) {

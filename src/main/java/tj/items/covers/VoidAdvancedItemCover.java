@@ -69,7 +69,7 @@ public class VoidAdvancedItemCover extends VoidItemCover implements IItemConfigS
                 if (item.isEmpty()) return;
                 this.itemType.put(item, item);
             }, this.itemType::remove).setPutItemsPredicate(item -> !this.itemType.containsKey(item))
-                    .setBackgroundTextures(GuiTextures.SLOT));
+                    .addBackgroundTextures(GuiTextures.SLOT));
             selectionWidgetGroup.addSelectionBox(i, x, y, 18, 18);
         }
         final PanelWidgetGroup panelWidgetGroup = TJGuiUtils.createTickPanel(this);

@@ -134,7 +134,7 @@ public class ControllableDualCover extends DualCover {
             itemWidgetGroup.addWidget(new TJPhantomItemSlotWidget(18 * (i % 4), 18 * (i / 4), 18, 18, i, this.itemFilter, item -> {
                 if (!item.isEmpty())
                     this.itemType.put(item, item);
-            }, this.itemType::remove).setBackgroundTextures(GuiTextures.SLOT)
+            }, this.itemType::remove).addBackgroundTextures(GuiTextures.SLOT)
                     .setPutItemsPredicate(item -> this.itemType.get(item) == null));
             itemSelectionWidgetGroup.addSubWidget(i, clickButtonDivide);
             itemSelectionWidgetGroup.addSubWidget(i, clickButtonMultiply);

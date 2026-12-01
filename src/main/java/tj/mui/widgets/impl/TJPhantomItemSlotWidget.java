@@ -1,23 +1,21 @@
 package tj.mui.widgets.impl;
 
 import gregtech.api.gui.IRenderContext;
-import gregtech.api.gui.Widget;
 import gregtech.api.gui.igredient.IGhostIngredientTarget;
 import gregtech.api.gui.igredient.IIngredientSlot;
-import gregtech.api.gui.resources.TextureArea;
 import gregtech.api.util.Position;
 import gregtech.api.util.Size;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import mezz.jei.api.gui.IGhostIngredientHandler;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
-import net.minecraftforge.fml.client.config.GuiUtils;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.IItemHandler;
 import tj.TJ;
 import tj.mui.TJGuiUtils;
+import tj.mui.widgets.TJWidget;
+import tj.util.references.IntegerReference;
 
 import javax.annotation.Nonnull;
 import java.awt.*;
@@ -27,13 +25,12 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-public class TJPhantomItemSlotWidget extends Widget implements IGhostIngredientTarget, IIngredientSlot {
+public class TJPhantomItemSlotWidget extends TJWidget<TJPhantomItemSlotWidget> implements IGhostIngredientTarget, IIngredientSlot {
 
     private final Consumer<ItemStack> onExtracted;
     private final Consumer<ItemStack> onItemUpdate;
     private final IItemHandler itemHandler;
     private final int slotIndex;
-    private TextureArea[] backgroundTextures;
     private Predicate<ItemStack> putItemsPredicate;
     private Predicate<ItemStack> takeItemsPredicate;
     private boolean specialExtractingMode;
@@ -82,32 +79,27 @@ public class TJPhantomItemSlotWidget extends Widget implements IGhostIngredientT
         return this;
     }
 
-    public TJPhantomItemSlotWidget setBackgroundTextures(TextureArea... backgroundTextures) {
-        this.backgroundTextures = backgroundTextures;
-        return this;
-    }
-
     @Override
     @SideOnly(Side.CLIENT)
-    public void drawInForeground(int mouseX, int mouseY) {
-        if (this.itemStack.isEmpty() || !this.isMouseOverElement(mouseX, mouseY)) return;
-        final FontRenderer fontRenderer = Minecraft.getMinecraft().fontRenderer;
-        final int screenWidth = Minecraft.getMinecraft().displayWidth;
-        final int screenHeight = Minecraft.getMinecraft().displayHeight;
-        GuiUtils.drawHoveringText(getItemToolTip(this.itemStack), mouseX, mouseY, screenWidth, screenHeight, 100, fontRenderer);
+    protected void getTooltips(int mouseX, int mouseY, IntegerReference index, Int2ObjectMap<String> tooltips) {
+        super.getTooltips(mouseX, mouseY, index, tooltips);
+        if (!this.itemStack.isEmpty()) {
+            final List<String> tooltipList = getItemToolTip(this.itemStack);
+            for (String tooltip : tooltipList)
+                tooltips.put(index.getAndIncrement(1), tooltip);
+        }
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public void drawInBackground(int mouseX, int mouseY, IRenderContext context) {
+        super.drawInBackground(mouseX, mouseY, context);
         final Size size = this.getSize();
         final Position pos = this.getPosition();
-        if (this.backgroundTextures != null) for (TextureArea textureArea : this.backgroundTextures)
-            textureArea.draw(pos.getX(), pos.getY(), size.getWidth(), size.getHeight());
         if (!this.itemStack.isEmpty())
             TJGuiUtils.drawItemStack(pos.x, pos.y, this.itemStack, this.itemStack.getCount());
         if (this.isMouseOverElement(mouseX, mouseY))
-            drawSelectionOverlay(pos.getX() + 1, pos.getY() + 1, size.getWidth() - 1, size.getHeight() - 1);
+            drawSelectionOverlay(pos.x + 1, pos.y + 1, size.width - 1, size.height - 1);
     }
 
     @Override
@@ -120,10 +112,9 @@ public class TJPhantomItemSlotWidget extends Widget implements IGhostIngredientT
                 return true;
             } else if (button == 0) { // Left-Click
                 final ItemStack stack = this.gui.entityPlayer.inventory.getItemStack();
-                if (!stack.isEmpty()) {
+                if (!stack.isEmpty())
                     this.writeClientAction(1, buffer -> buffer.writeItemStack(stack));
-                    return true;
-                }
+                return true;
             }
         }
         return false;
@@ -132,6 +123,7 @@ public class TJPhantomItemSlotWidget extends Widget implements IGhostIngredientT
     @Override
     @SideOnly(Side.CLIENT)
     public void readUpdateInfo(int id, PacketBuffer buffer) {
+        super.readUpdateInfo(id, buffer);
         if (id == 1) {
             try {
                 this.itemStack = buffer.readItemStack();
@@ -143,6 +135,7 @@ public class TJPhantomItemSlotWidget extends Widget implements IGhostIngredientT
 
     @Override
     public void detectAndSendChanges() {
+        super.detectAndSendChanges();
         final ItemStack stack = this.itemHandler.getStackInSlot(this.slotIndex);
         if (!stack.isEmpty()) {
             this.itemStack = stack;
@@ -152,6 +145,7 @@ public class TJPhantomItemSlotWidget extends Widget implements IGhostIngredientT
 
     @Override
     public void handleClientAction(int id, PacketBuffer buffer) {
+        super.handleClientAction(id, buffer);
         if (id == 1) {
             try {
                 final ItemStack itemStack = buffer.readItemStack();

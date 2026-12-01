@@ -108,7 +108,8 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
 
     /**
      * Add textures to render in background. Last texture passed in will be rendered on top of all the others.
-     * @param backgroundTextures textures
+     * The order of calling these methods matters and determines the order the textures are rendered.
+     * @param backgroundTextures textures to display in background.
      */
     public R addBackgroundTextures(TextureArea... backgroundTextures) {
         for (TextureArea textureArea : backgroundTextures) {
@@ -142,12 +143,12 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
         if (this.clientTooltipBuilder != null) {
             final TextUtils.TextBuilder textBuilder = new TextUtils.TextBuilder();
             this.clientTooltipBuilder.accept(textBuilder);
-            for (String s : textBuilder.build())
-                tooltips.put(index.getAndIncrement(1), s);
+            for (String tooltip : textBuilder.build())
+                tooltips.put(index.getAndIncrement(1), tooltip);
         }
         if (this.fromServerTooltipBuilder != null) {
-            for (String s : this.fromServerTooltipBuilder.build())
-                tooltips.put(index.getAndIncrement(1), s);
+            for (String tooltip : this.fromServerTooltipBuilder.build())
+                tooltips.put(index.getAndIncrement(1), tooltip);
         }
     }
 

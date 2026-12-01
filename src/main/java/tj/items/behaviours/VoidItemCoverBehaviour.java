@@ -67,7 +67,7 @@ public class VoidItemCoverBehaviour implements IItemBehaviour, ItemUIFactory {
                     itemType.put(item, item);
                 } else compound.removeTag("slot:" + index);
             }, itemType::remove).setPutItemsPredicate(item -> !itemType.containsKey(item))
-                    .setBackgroundTextures(GuiTextures.SLOT));
+                    .addBackgroundTextures(GuiTextures.SLOT));
         }
         final PanelWidgetGroup panelWidgetGroup = TJGuiUtils.createTickPanel(tickSetter);
         return TJModularUI.builder(holder, player)

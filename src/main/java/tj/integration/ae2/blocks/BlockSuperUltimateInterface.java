@@ -306,7 +306,7 @@ public class BlockSuperUltimateInterface extends BlockInterface {
             final int x = 18 * (i % 9);
             final int y = 36 * (i / 9);
             final TJPhantomItemSlotWidget phantomItemSlotWidget = new TJPhantomItemSlotWidget(x, y, 18, 18, i, duality.getConfig())
-                    .setBackgroundTextures(TJGuiTextures.SLOT_DOWN);
+                    .addBackgroundTextures(TJGuiTextures.SLOT_DOWN);
             storageScrollableSlotGroup.addWidget(phantomItemSlotWidget);
             selectionWidgetGroup.addSelectionBox(i, phantomItemSlotWidget);
         }

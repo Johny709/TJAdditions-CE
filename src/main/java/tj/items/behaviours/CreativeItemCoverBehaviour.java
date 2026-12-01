@@ -78,7 +78,7 @@ public class CreativeItemCoverBehaviour implements IItemBehaviour, ItemUIFactory
                 if (!item.isEmpty()) {
                     compound.setTag("slot:" + index, item.serializeNBT());
                 } else compound.removeTag("slot:" + index);
-            }).setBackgroundTextures(GuiTextures.SLOT));
+            }).addBackgroundTextures(GuiTextures.SLOT));
             selectionWidgetGroup.addSelectionBox(i, 18 * (i % 3), 18 * (i / 3), 18, 18);
         }
         final PanelWidgetGroup panelWidgetGroup = TJGuiUtils.createTickPanel(tickSetter);

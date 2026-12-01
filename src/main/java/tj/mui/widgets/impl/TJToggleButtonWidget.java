@@ -91,6 +91,11 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
         return this.thisWidget();
     }
 
+    /**
+     * Add textures to render in background. Last texture passed in will be rendered on top of all the others.
+     * The order of calling these methods matters and determines the order the textures are rendered.
+     * @param toggleTextures textures to display in background.
+     */
     public TJToggleButtonWidget addToggleTextures(TextureArea... toggleTextures) {
         for (TextureArea textureArea : toggleTextures) {
             this.backgroundTextures.put(this.backgroundIndex++,
@@ -109,9 +114,11 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
     }
 
     /**
+     * Add textures to render in background. Last texture passed in will be rendered on top of all the others.
+     * The order of calling these methods matters and determines the order the textures are rendered.
      * @param active if set to true, then these textures will only be displayed if button is pressed.
      *               if set to false, then these textures will only be displayed if button is not pressed.
-     * @param textureAreas the textures to display.
+     * @param textureAreas textures to display in background.
      */
     public TJToggleButtonWidget addBackgroundTextures(boolean active, TextureArea... textureAreas) {
         final Int2ObjectMap<TextureArea> backgroundTextures = this.toggleBackgroundTextures.get(active ? 1 : 0);

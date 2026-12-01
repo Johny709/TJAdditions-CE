@@ -58,6 +58,11 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
     }
 
 
+    /**
+     * Add textures to render in background. Last texture passed in will be rendered on top of all the others.
+     * The order of calling these methods matters and determines the order the textures are rendered.
+     * @param cycleTextures textures to display in background.
+     */
     public TJCycleButtonWidget<T> addCycleTextures(TextureArea... cycleTextures) {
         final double yOffset = 1.0 / this.cycles.size();
         for (TextureArea textureArea : cycleTextures) {
@@ -77,7 +82,10 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
     }
 
     /**
+     * Add textures to render in background. Last texture passed in will be rendered on top of all the others.
+     * The order of calling these methods matters and determines the order the textures are rendered.
      * @param index these textures will be displayed if their cycle index is active or selected of this button
+     * @param textures textures to display in background.
      */
     public TJCycleButtonWidget<T> addBackgroundTextures(int index, TextureArea... textures) {
         final Int2ObjectMap<TextureArea> backgroundTextures = this.cycleBackgroundTextures.get(index);

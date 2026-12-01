@@ -178,7 +178,7 @@ public class BlockSuperDualInterface extends BlockInterface {
         final SelectionWidgetGroup selectionWidgetGroup = new SelectionWidgetGroup(0, 0, 0, 0);
         for (int i = 0; i < duality.getConfig().getSlots(); i++) {
             tab.add(new TJPhantomItemSlotWidget(7 + (18 * (i % 9)), 34 + (36 * (i / 9)), 18, 18, i, duality.getConfig())
-                    .setBackgroundTextures(TJGuiTextures.SLOT_DOWN));
+                    .addBackgroundTextures(TJGuiTextures.SLOT_DOWN));
             selectionWidgetGroup.addSelectionBox(i, 7 + (18 * (i % 9)), 34 + (36 * (i / 9)), 18, 18);
         }
         for (int i = 0; i < duality.getPatterns().getSlots(); i++) {

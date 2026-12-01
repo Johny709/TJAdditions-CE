@@ -179,7 +179,7 @@ public class MetaTileEntityAdvancedChunkMiner extends TJTieredWorkableMetaTileEn
                                 .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK), widgetGroup -> {
                             for (int i = 0; i < this.filterInventory.getSlots(); i++) {
                                 widgetGroup.addWidget(new TJPhantomItemSlotWidget(18 * (i % 9), 18 * (i / 9), 18, 18, i, this.filterInventory, this.workableHandler::addItemToFilter, this.workableHandler::removeItemFromFilter)
-                                        .setBackgroundTextures(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));
+                                        .addBackgroundTextures(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));
                             }
                             widgetGroup.addWidget(new TJToggleButtonWidget(144, 57, 18, 18, GuiTextures.BUTTON_BLACKLIST, this.workableHandler::isBlacklistBlock, this.workableHandler::setBlacklistBlock)
                                     .addHoverTooltip(false, "tj.multiblock.advanced_large_miner.blacklist_block.disabled")

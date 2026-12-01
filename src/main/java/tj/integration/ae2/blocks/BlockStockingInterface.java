@@ -92,7 +92,7 @@ public class BlockStockingInterface extends BlockInterface {
                 .image(179, 0, 32, 194, GuiTextures.BORDERED_BACKGROUND);
         for (int i = 0; i < duality.getConfig().getSlots(); i++) {
             ui.widget(new TJPhantomItemSlotWidget(7 + (18 * (i % 9)), 34 + (36 * (i / 9)), 18, 18, i, duality.getConfig())
-                    .setBackgroundTextures(TJGuiTextures.SLOT_DOWN));
+                    .addBackgroundTextures(TJGuiTextures.SLOT_DOWN));
             selectionWidgetGroup.addSelectionBox(i, 7 + (18 * (i % 9)), 34 + (36 * (i / 9)), 18, 18);
         }
         ui.widget(new LabelWidget(7, 181, "gui.appliedenergistics2.StoredItems"))

@@ -89,7 +89,8 @@ public class ButtonWidget<R extends ButtonWidget<R>> extends TJWidget<R> {
 
     /**
      * Add textures to render in background. Last texture passed in will be rendered on top of all the others.
-     * @param backgroundTextures textures
+     * The order of calling these methods matters.
+     * @param backgroundTextures textures to display in background.
      */
     @Override
     public R addBackgroundTextures(TextureArea... backgroundTextures) {

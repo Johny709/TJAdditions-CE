@@ -210,7 +210,7 @@ public class DualCover extends CoverBehavior implements CoverWithUI, ITickable, 
             itemWidgetGroup.addWidget(new TJPhantomItemSlotWidget(18 * (i % 4), 18 * (i / 4), 18, 18, i, this.itemFilter, item -> {
                 if (!item.isEmpty())
                     this.itemType.put(item, item);
-            }, this.itemType::remove).setBackgroundTextures(GuiTextures.SLOT)
+            }, this.itemType::remove).addBackgroundTextures(GuiTextures.SLOT)
                     .setPutItemsPredicate(item -> !this.itemType.containsKey(item)));
         }
         final PopUpWidget<?> itemFilterPopup = new PopUpWidget<>()

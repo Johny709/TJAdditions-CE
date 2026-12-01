@@ -170,7 +170,7 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
                     itemType.put(item, item);
                     compound.setTag("itemSlot:" + index, item.serializeNBT());
                 } else compound.removeTag("itemSlot:" + index);
-            }, itemType::remove).setBackgroundTextures(GuiTextures.SLOT)
+            }, itemType::remove).addBackgroundTextures(GuiTextures.SLOT)
                     .setPutItemsPredicate(item -> !itemType.containsKey(item)));
             itemSelectionWidgetGroup.addSubWidget(i, clickButtonDivide);
             itemSelectionWidgetGroup.addSubWidget(i, clickButtonMultiply);

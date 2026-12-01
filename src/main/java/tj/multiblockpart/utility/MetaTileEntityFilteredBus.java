@@ -143,7 +143,7 @@ public class MetaTileEntityFilteredBus extends GAMetaTileEntityMultiblockPart im
                     final SlotWidgetGroup slotScrollGroup = new SlotWidgetGroup(0, 7, 188, 180, 10);
                     for (int i = 0; i < this.filterInventory.getSlots(); i++) {
                         final TJPhantomItemSlotWidget slotWidget = new TJPhantomItemSlotWidget(startX + (18 * (i % Math.min(10, this.getTier() + 1))), 18 * (i / Math.min(10, this.getTier() + 1)), 18, 18, i, this.filterInventory)
-                                .setBackgroundTextures(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY);
+                                .addBackgroundTextures(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY);
                         if (this.getTier() > 9)
                             slotScrollGroup.addWidget(slotWidget);
                         else slotGroup.addWidget(slotWidget);
