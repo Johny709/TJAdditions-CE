@@ -89,7 +89,7 @@ public class ButtonWidget<R extends ButtonWidget<R>> extends TJWidget<R> {
 
     /**
      * Add textures to render in background. Last texture passed in will be rendered on top of all the others.
-     * The order of calling these methods matters.
+     * The order of calling these methods matters and determines the order the textures are rendered.
      * @param backgroundTextures textures to display in background.
      */
     @Override
@@ -98,7 +98,7 @@ public class ButtonWidget<R extends ButtonWidget<R>> extends TJWidget<R> {
             this.backgroundTextures.put(this.backgroundIndex++,
                     new TextureAreaWrapper(textureArea.imageLocation, textureArea.offsetX, textureArea.offsetY, textureArea.imageWidth, textureArea.imageHeight) {
                 @Override
-                public void drawAtMouse(int x, int y, int width, int height, int mouseX, int mouseY) {
+                public void draw(int x, int y, int width, int height, int mouseX, int mouseY) {
                     if (textureArea instanceof SizedTextureArea) {
                         ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(x, y, width, height,
                                 isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0,

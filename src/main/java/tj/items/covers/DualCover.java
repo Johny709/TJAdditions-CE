@@ -264,7 +264,7 @@ public class DualCover extends CoverBehavior implements CoverWithUI, ITickable, 
             fluidWidgetGroup.addWidget(new TJPhantomFluidSlotWidget(18 * (i % 4), 18 * (i / 4), 18, 18, i, this.fluidFilter, fluid -> {
                 if (fluid != null)
                     this.fluidType.put(fluid, fluid);
-            }, this.fluidType::remove).setBackgroundTexture(GuiTextures.FLUID_SLOT)
+            }, this.fluidType::remove).addBackgroundTextures(GuiTextures.FLUID_SLOT)
                     .setPutFluidsPredicate(fluid -> !this.fluidType.containsKey(fluid)));
         }
         final PopUpWidget<?> fluidFilterPopup = new PopUpWidget<>()

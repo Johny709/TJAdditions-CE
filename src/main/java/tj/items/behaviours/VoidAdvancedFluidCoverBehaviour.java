@@ -77,7 +77,7 @@ public class VoidAdvancedFluidCoverBehaviour extends VoidFluidCoverBehaviour {
                     fluidType.put(fluid, fluid);
                 } else compound.removeTag("slot:" + index);
             }, fluidType::remove).setPutFluidsPredicate(fluid -> !fluidType.containsKey(fluid))
-                    .setBackgroundTexture(GuiTextures.FLUID_SLOT));
+                    .addBackgroundTextures(GuiTextures.FLUID_SLOT));
             selectionWidgetGroup.addSelectionBox(i, x, y, 18, 18);
         }
         final PanelWidgetGroup panelWidgetGroup = TJGuiUtils.createTickPanel(tickSetter);

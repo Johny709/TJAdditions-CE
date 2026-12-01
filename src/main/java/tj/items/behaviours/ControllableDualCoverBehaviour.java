@@ -226,7 +226,7 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
                     fluidType.put(fluid, fluid);
                     compound.setTag("fluidSlot:" + index, fluid.writeToNBT(new NBTTagCompound()));
                 } else compound.removeTag("fluidSlot:" + index);
-            }, fluidType::remove).setBackgroundTexture(GuiTextures.FLUID_SLOT)
+            }, fluidType::remove).addBackgroundTextures(GuiTextures.FLUID_SLOT)
                     .setPutFluidsPredicate(fluid -> !fluidType.containsKey(fluid)));
             fluidSelectionWidgetGroup.addSubWidget(i, clickButtonDivide1);
             fluidSelectionWidgetGroup.addSubWidget(i, clickButtonMultiply1);

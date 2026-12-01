@@ -101,7 +101,7 @@ public class VoidFluidCover extends CoverBehavior implements CoverWithUI, ITicka
                 this.fluidFilter.getTankAt(index).fill(fluid, true);
                 this.fluidType.put(fluid, fluid);
             }, this.fluidType::remove).setPutFluidsPredicate(fluid -> !this.fluidType.containsKey(fluid))
-                    .setBackgroundTexture(GuiTextures.FLUID_SLOT));
+                    .addBackgroundTextures(GuiTextures.FLUID_SLOT));
         }
         final PanelWidgetGroup panelWidgetGroup = TJGuiUtils.createTickPanel(this);
         return TJModularUI.builder(this, player)

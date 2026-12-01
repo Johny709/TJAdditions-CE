@@ -107,7 +107,7 @@ public class MetaTileEntityCreativeFluidHatch extends GAMetaTileEntityMultiblock
             final int x = 18 + 18 * (i % 4);
             final int y = 18 * (i / 4);
             widgetGroup.addWidget(new TJPhantomFluidSlotWidget(x, y, 18, 18, i, this.importFluids, fluidStack -> {})
-                    .setBackgroundTexture(GuiTextures.FLUID_SLOT)
+                    .addBackgroundTextures(GuiTextures.FLUID_SLOT)
                     .setSpecialDrainingMode(true));
             selectionWidgetGroup.addSelectionBox(i, x, y, 18, 18);
         }

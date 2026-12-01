@@ -62,6 +62,7 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
 
     /**
      * Show components when mouse is hovered over this widget.
+     * The order of calling these methods matters and determines the order the tooltips are displayed.
      */
     public R addHoverTooltip(String lang) {
         return this.addHoverTooltip(lang, new Object[0]);
@@ -69,6 +70,7 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
 
     /**
      * Show components when mouse is hovered over this widget.
+     * The order of calling these methods matters and determines the order the tooltips are displayed.
      */
     public R addHoverTooltip(String lang, Object args) {
         return this.addHoverTooltip(TextFormatting.WHITE, lang, args);
@@ -76,6 +78,7 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
 
     /**
      * Show components when mouse is hovered over this widget.
+     * The order of calling these methods matters and determines the order the tooltips are displayed.
      */
     public R addHoverTooltip(TextFormatting textFormatting, String lang, Object... args) {
         if (isClientSide())
@@ -116,7 +119,7 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
             this.backgroundTextures.put(this.backgroundIndex++,
                     new TextureAreaWrapper(textureArea.imageLocation, textureArea.offsetX, textureArea.offsetY, textureArea.imageWidth, textureArea.imageHeight) {
                 @Override
-                public void drawAtMouse(int x, int y, int width, int height, int mouseX, int mouseY) {
+                public void draw(int x, int y, int width, int height, int mouseX, int mouseY) {
                     textureArea.draw(x, y, width, height);
                 }
             });
@@ -162,7 +165,7 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
         this.getBackgroundTextures(mouseX, mouseY, new IntegerReference(this.backgroundIndex), textures);
         for (TextureArea textureArea : textures.values()) {
             if (textureArea instanceof TextureAreaWrapper)
-                ((TextureAreaWrapper) textureArea).drawAtMouse(pos.x, pos.y, size.width, size.height, mouseX, mouseY);
+                ((TextureAreaWrapper) textureArea).draw(pos.x, pos.y, size.width, size.height, mouseX, mouseY);
         }
     }
 

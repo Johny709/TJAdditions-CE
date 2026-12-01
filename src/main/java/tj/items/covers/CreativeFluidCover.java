@@ -78,7 +78,7 @@ public class CreativeFluidCover extends CoverBehavior implements CoverWithUI, IT
         final SelectionWidgetGroup selectionWidgetGroup = new SelectionWidgetGroup(61, 25, 54, 54);
         for (int i = 0; i < this.fluidFilter.getTanks(); i++) {
             widgetGroup.addWidget(new TJPhantomFluidSlotWidget(18 * (i % 3), 18 * (i / 3), 18, 18, i, this.fluidFilter, null)
-                    .setBackgroundTexture(GuiTextures.FLUID_SLOT));
+                    .addBackgroundTextures(GuiTextures.FLUID_SLOT));
             selectionWidgetGroup.addSelectionBox(i, 18 * (i % 3), 18 * (i / 3), 18, 18);
         }
         final PanelWidgetGroup panelWidgetGroup = TJGuiUtils.createTickPanel(this);

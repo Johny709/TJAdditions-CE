@@ -219,7 +219,7 @@ public class ControllableDualCover extends DualCover {
             fluidWidgetGroup.addWidget(new TJPhantomFluidSlotWidget(18 * (i % 4), 18 * (i / 4), 18, 18, i, this.fluidFilter, fluid -> {
                 if (fluid != null)
                     this.fluidType.put(fluid, fluid);
-            }, this.fluidType::remove).setBackgroundTexture(GuiTextures.FLUID_SLOT)
+            }, this.fluidType::remove).addBackgroundTextures(GuiTextures.FLUID_SLOT)
                     .setPutFluidsPredicate(fluid -> this.fluidType.get(fluid) == null));
             fluidSelectionWidgetGroup.addSubWidget(i, clickButtonDivide);
             fluidSelectionWidgetGroup.addSubWidget(i, clickButtonMultiply);

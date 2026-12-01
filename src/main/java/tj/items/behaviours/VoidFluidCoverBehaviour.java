@@ -74,7 +74,7 @@ public class VoidFluidCoverBehaviour implements IItemBehaviour, ItemUIFactory {
                     fluidType.put(fluid, fluid);
                 } else compound.removeTag("slot:" + index);
             }, fluidType::remove).setPutFluidsPredicate(fluid -> !fluidType.containsKey(fluid))
-                    .setBackgroundTexture(GuiTextures.FLUID_SLOT));
+                    .addBackgroundTextures(GuiTextures.FLUID_SLOT));
         }
         final PanelWidgetGroup panelWidgetGroup = TJGuiUtils.createTickPanel(tickSetter);
         return TJModularUI.builder(holder, player)

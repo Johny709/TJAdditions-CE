@@ -11,7 +11,7 @@ public abstract class TextureAreaWrapper extends TextureArea {
         super(resourceLocation, offsetX, offsetY, width, height);
     }
 
-    public abstract void drawAtMouse(int x, int y, int width, int height, int mouseX, int mouseY);
+    public abstract void draw(int x, int y, int width, int height, int mouseX, int mouseY);
 
     @Override
     public void draw(double x, double y, int width, int height) {

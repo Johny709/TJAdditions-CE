@@ -72,7 +72,7 @@ public class VoidAdvancedFluidCover extends VoidFluidCover implements IFluidConf
                 this.fluidFilter.getTankAt(index).drain(Integer.MAX_VALUE, true);
                 this.fluidFilter.getTankAt(index).fill(fluid, true);
                 this.fluidType.put(fluid, fluid);
-            }).setBackgroundTexture(GuiTextures.FLUID_SLOT));
+            }).addBackgroundTextures(GuiTextures.FLUID_SLOT));
             selectionWidgetGroup.addSelectionBox(i, x, y, 18, 18);
         }
         final PanelWidgetGroup panelWidgetGroup = TJGuiUtils.createTickPanel(this);

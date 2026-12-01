@@ -101,7 +101,7 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
             this.backgroundTextures.put(this.backgroundIndex++,
                     new TextureAreaWrapper(textureArea.imageLocation, textureArea.offsetX, textureArea.offsetY, textureArea.imageWidth, textureArea.imageHeight) {
                 @Override
-                public void drawAtMouse(int x, int y, int width, int height, int mouseX, int mouseY) {
+                public void draw(int x, int y, int width, int height, int mouseX, int mouseY) {
                     if (textureArea instanceof SizedTextureArea) {
                         ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(x, y, width, height,
                                 isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0,
@@ -126,7 +126,7 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
             backgroundTextures.put(this.backgroundIndex++,
                     new TextureAreaWrapper(textureArea.imageLocation, textureArea.offsetX, textureArea.offsetY, textureArea.imageWidth, textureArea.imageHeight) {
                 @Override
-                public void drawAtMouse(int x, int y, int width, int height, int mouseX, int mouseY) {
+                public void draw(int x, int y, int width, int height, int mouseX, int mouseY) {
                     if (textureArea instanceof SizedTextureArea) {
                         ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(x, y, width, height,
                                 isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0,
@@ -140,7 +140,7 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
 
     /**
      * Show components when mouse is hovered over this widget.
-     * {@link #addHoverTooltip(String, Object)}, {@link #addHoverTooltip(String)}
+     * The order of calling these methods matters and determines the order the tooltips are displayed.
      * @param active if set to true, then this text will only be displayed if button is pressed.
      *               if set to false, then this text will only be displayed if button is not pressed.
      */
@@ -150,7 +150,7 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
 
     /**
      * Show components when mouse is hovered over this widget.
-     * {@link #addHoverTooltip(String, Object)}, and {@link #addHoverTooltip(String)}
+     * The order of calling these methods matters and determines the order the tooltips are displayed.
      * @param active if set to true, then this text will only be displayed if button is pressed.
      *               if set to false, then this text will only be displayed if button is not pressed.
      */
@@ -160,7 +160,7 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
 
     /**
      * Show components when mouse is hovered over this widget.
-     * {@link #addHoverTooltip(String, Object)}, {@link #addHoverTooltip(String)}
+     * The order of calling these methods matters and determines the order the tooltips are displayed.
      * @param active if set to true, then this text will only be displayed if button is pressed.
      *               if set to false, then this text will only be displayed if button is not pressed.
      */

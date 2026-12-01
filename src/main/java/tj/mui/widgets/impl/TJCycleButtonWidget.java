@@ -69,7 +69,7 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
             this.backgroundTextures.put(this.backgroundIndex++,
                     new TextureAreaWrapper(textureArea.imageLocation, textureArea.offsetX, textureArea.offsetY, textureArea.imageWidth, textureArea.imageHeight) {
                 @Override
-                public void drawAtMouse(int x, int y, int width, int height, int mouseX, int mouseY) {
+                public void draw(int x, int y, int width, int height, int mouseX, int mouseY) {
                     if (textureArea instanceof SizedTextureArea) {
                         ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(x, y, width, height,
                                 isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0,
@@ -93,7 +93,7 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
             backgroundTextures.put(this.backgroundIndex++,
                     new TextureAreaWrapper(textureArea.imageLocation, textureArea.offsetX, textureArea.offsetY, textureArea.imageWidth, textureArea.imageHeight) {
                 @Override
-                public void drawAtMouse(int x, int y, int width, int height, int mouseX, int mouseY) {
+                public void draw(int x, int y, int width, int height, int mouseX, int mouseY) {
                     if (textureArea instanceof SizedTextureArea) {
                         ((SizedTextureArea) textureArea).drawHorizontalCutSubArea(x, y, width, height,
                                 isMouseOverElement(mouseX, mouseY) ? 0.5 : 0.0,
@@ -107,6 +107,7 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
 
     /**
      * Show components when mouse is hovered over this widget.
+     * The order of calling these methods matters and determines the order the tooltips are displayed.
      * {@link #addHoverTooltip(String, Object)}, and {@link #addHoverTooltip(String)}
      * @param index these texts will be displayed if their cycle index is active or selected of this button
      */
@@ -116,6 +117,7 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
 
     /**
      * Show components when mouse is hovered over this widget.
+     * The order of calling these methods matters and determines the order the tooltips are displayed.
      * {@link #addHoverTooltip(String, Object)}, and {@link #addHoverTooltip(String)}
      * @param index these texts will be displayed if their cycle index is active or selected of this button
      */
@@ -125,6 +127,7 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
 
     /**
      * Show components when mouse is hovered over this widget.
+     * The order of calling these methods matters and determines the order the tooltips are displayed.
      * {@link #addHoverTooltip(String, Object)}, and {@link #addHoverTooltip(String)}
      * @param index these texts will be displayed if their cycle index is active or selected of this button
      */

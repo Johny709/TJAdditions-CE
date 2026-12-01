@@ -147,7 +147,7 @@ public class DualCoverBehaviour implements IItemBehaviour, ItemUIFactory {
                     fluidType.add(fluid);
                     compound.setTag("fluidSlot:" + index, fluid.writeToNBT(new NBTTagCompound()));
                 } else compound.removeTag("fluidSlot:" + index);
-            }, fluidType::remove).setBackgroundTexture(GuiTextures.FLUID_SLOT)
+            }, fluidType::remove).addBackgroundTextures(GuiTextures.FLUID_SLOT)
                     .setPutFluidsPredicate(fluid -> !fluidType.contains(fluid)));
         }
         final PopUpWidget<?> itemFilterPopup = new PopUpWidget<>()

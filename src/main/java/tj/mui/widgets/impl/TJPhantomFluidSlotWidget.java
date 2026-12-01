@@ -2,23 +2,21 @@ package tj.mui.widgets.impl;
 
 import gregtech.api.capability.IMultipleTankHandler;
 import gregtech.api.gui.IRenderContext;
-import gregtech.api.gui.Widget;
 import gregtech.api.gui.igredient.IGhostIngredientTarget;
 import gregtech.api.gui.igredient.IIngredientSlot;
-import gregtech.api.gui.resources.TextureArea;
 import gregtech.api.util.*;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import mezz.jei.api.gui.IGhostIngredientHandler;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.PacketBuffer;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidUtil;
-import net.minecraftforge.fml.client.config.GuiUtils;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import tj.TJ;
 import tj.mui.TJGuiUtils;
+import tj.mui.widgets.TJWidget;
+import tj.util.references.IntegerReference;
 
 import javax.annotation.Nonnull;
 import java.awt.*;
@@ -28,13 +26,12 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-public class TJPhantomFluidSlotWidget extends Widget implements IGhostIngredientTarget, IIngredientSlot {
+public class TJPhantomFluidSlotWidget extends TJWidget<TJPhantomFluidSlotWidget> implements IGhostIngredientTarget, IIngredientSlot {
 
     private final Consumer<FluidStack> onUpdate;
     private final Consumer<FluidStack> onExtracted;
     private final IMultipleTankHandler tanks;
     private final int slotIndex;
-    private TextureArea backgroundTexture;
     private FluidStack fluidStack;
     private boolean specialDrainingMode;
     private Predicate<FluidStack> putFluidsPredicate;
@@ -50,11 +47,6 @@ public class TJPhantomFluidSlotWidget extends Widget implements IGhostIngredient
         this.slotIndex = slotIndex;
         this.onUpdate = onUpdate;
         this.onExtracted = onExtracted;
-    }
-
-    public TJPhantomFluidSlotWidget setBackgroundTexture(TextureArea backgroundTexture) {
-        this.backgroundTexture = backgroundTexture;
-        return this;
     }
 
     /**
@@ -84,29 +76,25 @@ public class TJPhantomFluidSlotWidget extends Widget implements IGhostIngredient
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void drawInForeground(int mouseX, int mouseY) {
-        if (!this.isMouseOverElement(mouseX, mouseY)) return;
-        final FontRenderer fontRenderer = Minecraft.getMinecraft().fontRenderer;
-        final int screenWidth = Minecraft.getMinecraft().displayWidth;
-        final int screenHeight = Minecraft.getMinecraft().displayHeight;
+    protected void getTooltips(int mouseX, int mouseY, IntegerReference index, Int2ObjectMap<String> tooltips) {
+        super.getTooltips(mouseX, mouseY, index, tooltips);
         if (this.fluidStack != null) {
             String formula = FluidTooltipUtil.getFluidTooltip(this.fluidStack);
             formula = formula == null || formula.isEmpty() ? "" : this.fluidStack.getLocalizedName();
-            GuiUtils.drawHoveringText(Collections.singletonList(formula), mouseX, mouseY, screenWidth, screenHeight, 100, fontRenderer);
+            tooltips.put(index.getAndIncrement(1), formula);
         }
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public void drawInBackground(int mouseX, int mouseY, IRenderContext context) {
+        super.drawInBackground(mouseX, mouseY, context);
         final Size size = this.getSize();
         final Position pos = this.getPosition();
-        if (this.backgroundTexture != null)
-            this.backgroundTexture.draw(pos.getX(), pos.getY(), size.getWidth(), size.getHeight());
         if (this.fluidStack != null)
             TJGuiUtils.drawFluidStack(pos.x, pos.y, this.fluidStack, this.fluidStack.amount);
         if (this.isMouseOverElement(mouseX, mouseY))
-            drawSelectionOverlay(pos.getX() + 1, pos.getY() + 1, size.getWidth() - 2, size.getHeight() - 2);
+            drawSelectionOverlay(pos.x + 1, pos.y + 1, size.width - 2, size.height - 2);
     }
 
     @Override
@@ -118,8 +106,8 @@ public class TJPhantomFluidSlotWidget extends Widget implements IGhostIngredient
                 if (fluidStack != null) {
                     this.fluidStack = fluidStack.copy();
                     this.writeClientAction(1, buffer -> buffer.writeCompoundTag(this.fluidStack.writeToNBT(new NBTTagCompound())));
-                    return true;
                 }
+                return true;
             } else if (button == 1) { // Right-Click
                 this.writeClientAction(2, buffer -> {});
                 this.fluidStack = null;
@@ -132,6 +120,7 @@ public class TJPhantomFluidSlotWidget extends Widget implements IGhostIngredient
     @Override
     @SideOnly(Side.CLIENT)
     public void readUpdateInfo(int id, PacketBuffer buffer) {
+        super.readUpdateInfo(id, buffer);
         if (id == 1) {
             try {
                 this.fluidStack = FluidStack.loadFluidStackFromNBT(buffer.readCompoundTag());
@@ -145,6 +134,7 @@ public class TJPhantomFluidSlotWidget extends Widget implements IGhostIngredient
 
     @Override
     public void detectAndSendChanges() {
+        super.detectAndSendChanges();
         final FluidStack stack = this.tanks.getTankAt(this.slotIndex).getFluid();
         if (stack != null) {
             this.fluidStack = stack;
@@ -154,6 +144,7 @@ public class TJPhantomFluidSlotWidget extends Widget implements IGhostIngredient
 
     @Override
     public void handleClientAction(int id, PacketBuffer buffer) {
+        super.handleClientAction(id, buffer);
         if (id == 1) {
             try {
                 final FluidStack fluidStack = FluidStack.loadFluidStackFromNBT(buffer.readCompoundTag());

@@ -118,7 +118,7 @@ public class EnderFluidCover extends AbstractEnderCover<FluidTank> {
                     fluid -> {
                         if (fluid != null)
                             this.fluidType.put(fluid, fluid);
-                    }, this.fluidType::remove).setBackgroundTexture(GuiTextures.FLUID_SLOT)
+                    }, this.fluidType::remove).addBackgroundTextures(GuiTextures.FLUID_SLOT)
                     .setPutFluidsPredicate(fluid -> !this.fluidType.containsKey(fluid)));
         }
         tab.add(new TJToggleButtonWidget(151, 161, 18, 18, panelWidgetGroup::isPanelOpen, (BooleanConsumer) value -> {

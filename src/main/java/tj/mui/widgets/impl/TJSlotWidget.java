@@ -113,7 +113,7 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
             backgroundTextures.put(this.backgroundIndex++,
                     new TextureAreaWrapper(textureArea.imageLocation, textureArea.offsetX, textureArea.offsetY, textureArea.imageWidth, textureArea.imageHeight) {
                 @Override
-                public void drawAtMouse(int x, int y, int width, int height, int mouseX, int mouseY) {
+                public void draw(int x, int y, int width, int height, int mouseX, int mouseY) {
                    textureArea.draw(x, y, width, height);
                 }
             });

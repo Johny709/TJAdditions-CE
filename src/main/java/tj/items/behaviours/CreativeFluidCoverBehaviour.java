@@ -84,7 +84,7 @@ public class CreativeFluidCoverBehaviour implements IItemBehaviour, ItemUIFactor
                 if (fluid != null) {
                     compound.setTag("slot:" + index, fluid.writeToNBT(new NBTTagCompound()));
                 } else compound.removeTag("slot:" + index);
-            }).setBackgroundTexture(GuiTextures.FLUID_SLOT));
+            }).addBackgroundTextures(GuiTextures.FLUID_SLOT));
             selectionWidgetGroup.addSelectionBox(i, 18 * (i % 3), 18 * (i / 3), 18, 18);
         }
         final PanelWidgetGroup panelWidgetGroup = TJGuiUtils.createTickPanel(tickSetter);
