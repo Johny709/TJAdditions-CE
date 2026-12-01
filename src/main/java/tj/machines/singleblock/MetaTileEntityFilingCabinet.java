@@ -38,11 +38,8 @@ import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.ItemStackHandler;
 import tj.TJValues;
 import tj.mui.TJGuiTextures;
-import tj.mui.widgets.impl.SlotWidgetGroup;
-import tj.mui.widgets.impl.TJLabelWidget;
-import tj.mui.widgets.impl.TJSlotWidget;
+import tj.mui.widgets.impl.*;
 import tj.items.handlers.CabinetItemStackHandler;
-import tj.mui.widgets.impl.TJToggleButtonWidget;
 import tj.util.TooltipHelper;
 
 import javax.annotation.Nullable;
@@ -164,7 +161,7 @@ public class MetaTileEntityFilingCabinet extends MetaTileEntity implements IFast
                         .setItemLabel(this.getStackForm()).setLocale(this.getMetaFullName()))
                 .bindOpenListener(() -> this.guiUsers.put(player, slotWidgetGroup))
                 .bindCloseListener(() -> this.guiUsers.remove(player))
-                .widget(new ImageWidget(7, 15, 126, 18, GuiTextures.DISPLAY))
+                .widget(new TJImageWidget(7, 15, 126, 18, GuiTextures.DISPLAY))
                 .widget(new AdvancedTextWidget(10, 20, this::addDisplayText, 0xFFFFFF))
                 .widget(new TJToggleButtonWidget(133, 15, 18, 18, TJGuiTextures.TOGGLE_CLEAR_GRID_BUTTON, () -> false, this::onClear)
                         .addHoverTooltip("machine.universal.toggle.clear.disabled"))

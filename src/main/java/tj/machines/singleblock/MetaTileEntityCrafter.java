@@ -159,8 +159,8 @@ public class MetaTileEntityCrafter extends TJTieredWorkableMetaTileEntity implem
                         .setTexture(TJGuiTextures.FLUID_BAR)
                         .setInverted(true))
                 .widget(new ProgressWidget(this.recipeLogic::getProgressPercent, 37, 111, 21, 20, PROGRESS_BAR_ARROW, ProgressWidget.MoveType.HORIZONTAL))
-                .widget(new ImageWidget(72, 28, 26, 26, SLOT))
-                .widget(new ImageWidget(109, 14, 54, 54, DARKENED_SLOT))
+                .widget(new TJImageWidget(72, 28, 26, 26, SLOT))
+                .widget(new TJImageWidget(109, 14, 54, 54, DARKENED_SLOT))
                 .widget(new SlotDisplayWidget(this.resultInventory, 0, 76, 32)
                         .onPressedConsumer((button, slot, stack) -> this.addRecipe(this.currentRecipe)))
                 .widget(new DischargerSlotWidget(this.chargerInventory, 0, -24, 82)
@@ -174,7 +174,7 @@ public class MetaTileEntityCrafter extends TJTieredWorkableMetaTileEntity implem
                 .widget(new TJToggleButtonWidget(7, 112, 18, 18, BUTTON_ITEM_OUTPUT, this::isAutoOutputItems, this::setItemAutoOutput)
                         .addHoverTooltip(false, "gregtech.gui.item_auto_output.tooltip.disabled")
                         .addHoverTooltip(true, "gregtech.gui.item_auto_output.tooltip.enabled"))
-                .widget(new ImageWidget(79, 62, 18, 18, INDICATOR_NO_ENERGY)
+                .widget(new TJImageWidget(79, 62, 18, 18, INDICATOR_NO_ENERGY)
                         .setPredicate(this.recipeLogic::hasNotEnoughEnergy))
                 .widget(new ButtonWidget<>(62, 14, 8, 8, "", clickData -> {
                     this.clearCraftingResult();
@@ -182,7 +182,7 @@ public class MetaTileEntityCrafter extends TJTieredWorkableMetaTileEntity implem
                 }).addBackgroundTextures(BUTTON_CLEAR_GRID)
                         .addHoverTooltip("tj.multiblock.large_crafter.clear_recipe"))
                 .widget(new CraftingRecipeTransferWidget(this::setCraftingResult))
-                .widget(new ImageWidget(79, 60, 18, 18, GuiTextures.CAUTION_ICON)
+                .widget(new TJImageWidget(79, 60, 18, 18, GuiTextures.CAUTION_ICON)
                         .setHoverTooltip(this.recipeLogic::getHasProblemReason)
                         .setPredicate(this.recipeLogic::isHasProblems))
                 .widget(craftingSlotGroup)

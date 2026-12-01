@@ -4,7 +4,6 @@ import gregicadditions.Gregicality;
 import gregtech.api.capability.impl.RecipeLogicSteam;
 import gregtech.api.gui.ModularUI;
 import gregtech.api.gui.resources.TextureArea;
-import gregtech.api.gui.widgets.ImageWidget;
 import gregtech.api.gui.widgets.ProgressWidget;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.SteamMetaTileEntity;
@@ -19,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import tj.TJConfig;
 import tj.mui.TJGuiTextures;
+import tj.mui.widgets.impl.TJImageWidget;
 import tj.mui.widgets.impl.TJLabelWidget;
 import tj.mui.widgets.impl.TJProgressBarWidget;
 import tj.machines.singleblock.MetaTileEntityCoalBoiler;
@@ -59,7 +59,7 @@ public abstract class MixinSteamMetaTileEntity extends MetaTileEntity {
                         .setLocale("tj.multiblock.bars.fluid", () -> new Object[]{MetaTileEntityCoalBoiler.STEAM.getLocalizedName()})
                         .setFluid(() -> MetaTileEntityCoalBoiler.STEAM)
                         .setTexture(BRONZE_SLOT_BACKGROUND_TEXTURE))
-                .widget(new ImageWidget(79, 42, 18, 18, this.getFullGuiTexture("not_enough_steam_%s"))
+                .widget(new TJImageWidget(79, 42, 18, 18, this.getFullGuiTexture("not_enough_steam_%s"))
                         .setPredicate(() -> this.workableHandler.isHasNotEnoughEnergy()))
                 .bindPlayerInventory(player.inventory, BRONZE_SLOT_BACKGROUND_TEXTURE));
     }

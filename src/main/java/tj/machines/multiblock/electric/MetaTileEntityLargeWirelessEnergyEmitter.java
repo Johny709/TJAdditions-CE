@@ -58,7 +58,6 @@ import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidStack;
-import org.apache.commons.lang3.ArrayUtils;
 import tj.util.TJFluidUtils;
 import tj.util.TJItemUtils;
 import tj.util.TextUtils;
@@ -155,7 +154,7 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
                         widgetGroup.addWidget(new ScrollingWidgetGroup<>(10, -15, 185, 142)
                                 .addSubWidget(displayWidget)
                                 .setResetScrollOnSizeChange(true));
-                        widgetGroup.addWidget(new ImageWidget(7, this.getOffsetY(114), 162, 18, DISPLAY));
+                        widgetGroup.addWidget(new TJImageWidget(7, this.getOffsetY(114), 162, 18, DISPLAY));
                         widgetGroup.addWidget(new NewTextFieldWidget<>(12, this.getOffsetY(119), 157, 18)
                                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                                 .setBackgroundText("machine.universal.search")
@@ -172,8 +171,8 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
                             .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("machine.universal.ok"))
                             .setButtonSupplier(() -> false))
                     .addPopup(0, 61, 182, 60, displayWidget, false, widgetGroup -> {
-                        widgetGroup.addWidget(new ImageWidget(0, 0, 182, 60, BORDERED_BACKGROUND));
-                        widgetGroup.addWidget(new ImageWidget(10, 15, 162, 18, DISPLAY));
+                        widgetGroup.addWidget(new TJImageWidget(0, 0, 182, 60, BORDERED_BACKGROUND));
+                        widgetGroup.addWidget(new TJImageWidget(10, 15, 162, 18, DISPLAY));
                         widgetGroup.addWidget(new AdvancedTextWidget(45, 4, (textList) -> {
                             int index = textFieldWidgetRename.getTextId().lastIndexOf(";");
                             String entry = textFieldWidgetRename.getTextId().substring(0, index);
@@ -192,7 +191,7 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
     @Override
     protected void mainDisplayTab(List<Widget> widgetGroup) {
         super.mainDisplayTab(widgetGroup);
-        widgetGroup.add(new ImageWidget(28, 114, 141, 18, DISPLAY));
+        widgetGroup.add(new TJImageWidget(28, 114, 141, 18, DISPLAY));
         widgetGroup.add(new NewTextFieldWidget<>(33, 119, 136, 18, () -> String.valueOf(this.workableHandler.getMaxProgress()), (maxProgress, id) -> this.workableHandler.setMaxProgress(maxProgress.isEmpty() ? 1 : Integer.parseInt(maxProgress)))
                 .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
                 .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("machine.universal.tick.speed",
@@ -204,8 +203,8 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
     }
 
     private boolean addSearchTextWidgets(WidgetGroup widgetGroup, int[] patternFlags) {
-        widgetGroup.addWidget(new ImageWidget(0, 0, 60, 78, BORDERED_BACKGROUND));
-        widgetGroup.addWidget(new ImageWidget(3, 57, 54, 18, DISPLAY));
+        widgetGroup.addWidget(new TJImageWidget(0, 0, 60, 78, BORDERED_BACKGROUND));
+        widgetGroup.addWidget(new TJImageWidget(3, 57, 54, 18, DISPLAY));
         widgetGroup.addWidget(new AdvancedTextWidget(5, 62, textList -> textList.add(new TextComponentTranslation("string.regex.flag", this.getFlags(patternFlags))), 0x404040));
         widgetGroup.addWidget(new TJToggleButtonWidget(3, 3, 18, 18)
                 .setToggleButtonResponder((pressed, s) -> patternFlags[0] = pressed ? Pattern.UNIX_LINES : 0)

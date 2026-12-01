@@ -8,6 +8,7 @@ import gregtech.common.sound.MachineSoundManager;
 import net.minecraft.util.SoundEvent;
 import tj.capability.IHeatInfo;
 import tj.mui.TJGuiTextures;
+import tj.mui.widgets.impl.TJImageWidget;
 import tj.mui.widgets.impl.TJLabelWidget;
 import tj.textures.TJTextures;
 import gregtech.api.capability.IFuelInfo;
@@ -209,7 +210,7 @@ public class MetaTileEntityCoalBoiler extends MetaTileEntity implements IWorkabl
                 .setBackgroundTexture(boilerType.getSlot(), boilerType.getIn()));
         widgetGroup.addWidget(new SlotWidget(exportItems, 0, 38, 57, true, false)
                 .setBackgroundTexture(boilerType.getSlot(), boilerType.getOut()));
-        widgetGroup.addWidget(new ImageWidget(38, 35, 18, 18, boilerType.getCanister()));
+        widgetGroup.addWidget(new TJImageWidget(38, 35, 18, 18, boilerType.getCanister()));
         return ModularUI.builder(boilerType.getBackground(), 176, 167)
                 .widget(new TJLabelWidget(7, -18, 162, 18, this.boilerType == BRONZE ? TJGuiTextures.MACHINE_LABEL_BRONZE : this.boilerType == STEEL ? TJGuiTextures.MACHINE_LABEL_STEEL : TJGuiTextures.MACHINE_LABEL)
                         .setItemLabel(this.getStackForm()).setLocale(this.getMetaFullName()))

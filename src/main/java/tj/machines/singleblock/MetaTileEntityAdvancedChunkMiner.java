@@ -161,7 +161,7 @@ public class MetaTileEntityAdvancedChunkMiner extends TJTieredWorkableMetaTileEn
                 .widget(new ButtonPopUpWidget<>()
                         .addPopup(widgetGroup -> {
                             widgetGroup.addWidget(new ProgressWidget(this.workableHandler::getProgressPercent, 90, 33, 21, 20, PROGRESS_BAR_ARROW, ProgressWidget.MoveType.HORIZONTAL));
-                            widgetGroup.addWidget(new ImageWidget(7, 6, 81, 71, GuiTextures.DISPLAY));
+                            widgetGroup.addWidget(new TJImageWidget(7, 6, 81, 71, GuiTextures.DISPLAY));
                             widgetGroup.addWidget(tankWidget);
                             widgetGroup.addWidget(new LabelWidget(11, 10, "gregtech.gui.fluid_amount", 0xFFFFFF));
                             widgetGroup.addWidget(new DynamicLabelWidget(11, 20, tankWidget::getFormattedFluidAmount, 0xFFFFFF));

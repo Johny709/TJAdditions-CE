@@ -14,6 +14,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import tj.TJValues;
 import tj.items.handlers.NotifiableLargeItemStackHandler;
 import tj.mui.TJGuiTextures;
+import tj.mui.widgets.impl.TJImageWidget;
 import tj.mui.widgets.impl.TJLabelWidget;
 import gregicadditions.GAValues;
 import gregicadditions.machines.multi.multiblockpart.GAMetaTileEntityMultiblockPart;
@@ -123,7 +124,7 @@ public class MetaTileEntitySuperItemBus extends GAMetaTileEntityMultiblockPart i
         final WidgetGroup widgetGroup = new WidgetGroup();
         widgetGroup.addWidget(new TJLabelWidget(7, -19, 180, 19, TJGuiTextures.MACHINE_LABEL_2)
                 .setItemLabel(this.getStackForm()).setLocale(this.getMetaFullName()));
-        widgetGroup.addWidget(new ImageWidget(169, 72 * tier, 18, 18, GuiTextures.DISPLAY));
+        widgetGroup.addWidget(new TJImageWidget(169, 72 * tier, 18, 18, GuiTextures.DISPLAY));
         widgetGroup.addWidget(new AdvancedTextWidget(170, 5 + 72 * tier, this::addDisplayText, 0xFFFFFF));
         widgetGroup.addWidget(new TJToggleButtonWidget(169, -18 + 72 * tier, 18, 18, TJGuiTextures.TOGGLE_UP_BUTTON, () -> false, this::onIncrement)
                 .addHoverTooltip(false, "machine.universal.toggle.increment.disabled")

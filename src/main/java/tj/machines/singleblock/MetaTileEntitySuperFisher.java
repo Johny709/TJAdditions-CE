@@ -133,7 +133,7 @@ public class MetaTileEntitySuperFisher extends TJTieredWorkableMetaTileEntity im
                 .widget(new TJToggleButtonWidget(25, 29 + offsetY, 18, 18, BUTTON_FLUID_OUTPUT, this::isAutoOutputFluids, this::setFluidAutoOutput)
                         .addHoverTooltip(false, "gregtech.gui.fluid_auto_output.tooltip.disabled")
                         .addHoverTooltip(true, "gregtech.gui.fluid_auto_output.tooltip.enabled"))
-                .widget(new ImageWidget(79, 27, 18, 18, INDICATOR_NO_ENERGY)
+                .widget(new TJImageWidget(79, 27, 18, 18, INDICATOR_NO_ENERGY)
                         .setPredicate(this.workableHandler::hasNotEnoughEnergy))
                 .widget(slotWidgetGroup)
                 .bindPlayerInventory(player.inventory, 51 + offsetY)

@@ -19,7 +19,6 @@ import baubles.api.BaublesApi;
 import com.glodblock.github.common.part.PartDualInterface;
 import com.glodblock.github.common.tile.TileDualInterface;
 import gregtech.api.gui.*;
-import gregtech.api.gui.widgets.ImageWidget;
 import gregtech.api.gui.widgets.LabelWidget;
 import gregtech.api.gui.widgets.WidgetGroup;
 import gregtech.api.gui.widgets.tab.VerticalTabListRenderer;
@@ -213,7 +212,7 @@ public class ItemWirelessSuperInterfaceTerminal extends ToolWirelessTerminal imp
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldNames")
                 .setUpdateOnTyping(true));
-        tab.add(new ImageWidget(6, 49, 164, 164, TJGuiTextures.BLANK_SLOT));
+        tab.add(new TJImageWidget(6, 49, 164, 164, TJGuiTextures.BLANK_SLOT));
         tab.add(aeItemListWidget.setSlotPredicate((slot, interfaceHost) -> slot / 9 <= interfaceHost.getInterfaceDuality().getInstalledUpgrades(Upgrades.PATTERN_EXPANSION))
                 .setItemStackTransfer((itemStack, simulate) -> TJItemUtils.insertIntoItemHandler(multiPatternSlots, itemStack, simulate))
                 .setInventorySupplier(interfaceHost -> interfaceHost.getInterfaceDuality().getPatterns())
@@ -251,7 +250,7 @@ public class ItemWirelessSuperInterfaceTerminal extends ToolWirelessTerminal imp
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                 .setUpdateOnTyping(true));
-        tab.add(new ImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
+        tab.add(new TJImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
         tab.add(aeItemListConfig.setInventorySupplier(interfaceHost -> interfaceHost.getInterfaceDuality().getConfig())
                 .setScrollSlider(1, 1, 10, 24, GuiTextures.BORDERED_BACKGROUND)
                 .setItemStackTransfer((itemStack, simulate) -> itemStack)
@@ -269,7 +268,7 @@ public class ItemWirelessSuperInterfaceTerminal extends ToolWirelessTerminal imp
                 .setIndexSupplier(() -> aeItemListConfig.getSelectedIndex() >= 0 ? 1 : 0)
                 .addPopup(widgetGroup -> false)
                 .addPopup(widgetGroup -> {
-                    widgetGroup.addWidget(new ImageWidget(-167, 221, 162, 100, GuiTextures.BORDERED_BACKGROUND));
+                    widgetGroup.addWidget(new TJImageWidget(-167, 221, 162, 100, GuiTextures.BORDERED_BACKGROUND));
                     widgetGroup.addWidget(new LabelWidget(-160, 226, "machine.universal.stack_size"));
                     widgetGroup.addWidget(new NewTextFieldWidget<>(-160, 267, 148, 18, true, () -> String.valueOf(superInterfaceTerminal.getItemStackSize(aeItemListConfig)), (text, id) -> {
                         final ItemStack itemStack = aeItemListConfig.getItemAt(aeItemListConfig.getSelectedIndex());
@@ -305,7 +304,7 @@ public class ItemWirelessSuperInterfaceTerminal extends ToolWirelessTerminal imp
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                 .setUpdateOnTyping(true));
-        tab.add(new ImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
+        tab.add(new TJImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
         tab.add(aeItemListStorage.setInventorySupplier(interfaceHost -> interfaceHost.getInterfaceDuality().getStorage())
                 .setScrollSlider(1, 1, 10, 24, GuiTextures.BORDERED_BACKGROUND)
                 .setItemStackTransfer((itemStack, simulate) -> itemStack)
@@ -428,7 +427,7 @@ public class ItemWirelessSuperInterfaceTerminal extends ToolWirelessTerminal imp
             final SlotWidgetGroup multiPatternSlotGroup = new SlotWidgetGroup(-118, 14, 72, 162, 4)
                     .setItemStackTransfer(aeItemListWidget::insertItem)
                     .setItemHandler(multiPatternSlots);
-            builder.widget(new ImageWidget(-125, 0, 105, 218, GuiTextures.BORDERED_BACKGROUND))
+            builder.widget(new TJImageWidget(-125, 0, 105, 218, GuiTextures.BORDERED_BACKGROUND))
                     .widget(new LabelWidget(-118, 4, "item.nae2.pattern_multiplier.name"))
                     .widget(new ButtonWidget<>(-118, 176, 18, 18, "*2", data ->
                             changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m * 2,

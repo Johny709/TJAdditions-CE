@@ -239,7 +239,7 @@ public class DualCover extends CoverBehavior implements CoverWithUI, ITickable, 
                 .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("tj.machine.universal.item_throughput",
                         String.valueOf(this.itemTransferRate)))));
         widgetGroup.add(new TJCycleButtonWidget<>(7, 65, 78, 20, CoverConveyor.ConveyorMode.class, () -> this.conveyorMode, this::setConveyorMode));
-        widgetGroup.add(new ImageWidget(-28, 127, 26, 44, GuiTextures.BORDERED_BACKGROUND));
+        widgetGroup.add(new TJImageWidget(-28, 127, 26, 44, GuiTextures.BORDERED_BACKGROUND));
         widgetGroup.add(new TJSlotWidget<>(this.itemFilterSlot, 0, -24, 131)
                 .addBackgroundTextures(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));
         widgetGroup.add(itemFilterPopup);
@@ -252,7 +252,7 @@ public class DualCover extends CoverBehavior implements CoverWithUI, ITickable, 
                 .setUpdateOnTyping(true));
         widgetGroup.add(new ButtonWidget<>(92, 151, 38, 18, "/2", data -> this.setItemTicks(String.valueOf((long) this.itemTicks / 2), "")));
         widgetGroup.add(new ButtonWidget<>(130, 151, 38, 18, "*2", data -> this.setItemTicks(String.valueOf((long) this.itemTicks * 2), "")));
-        widgetGroup.add(new ImageWidget(-28, 244, 26, 26, GuiTextures.BORDERED_BACKGROUND));
+        widgetGroup.add(new TJImageWidget(-28, 244, 26, 26, GuiTextures.BORDERED_BACKGROUND));
         widgetGroup.add(new TJToggleButtonWidget(-24, 248, 18, 18, TJGuiTextures.TOGGLE_POWER_BUTTON, () -> this.isConveyorWorking, this::setConveyorWorking)
                 .addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
                 .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"));
@@ -293,7 +293,7 @@ public class DualCover extends CoverBehavior implements CoverWithUI, ITickable, 
                 .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("tj.machine.universal.fluid_throughput",
                         String.valueOf(this.fluidTransferRate)))));
         widgetGroup.add(new TJCycleButtonWidget<>(7, 85, 78, 18, CoverPump.PumpMode.class, () -> this.pumpMode, this::setPumpMode));
-        widgetGroup.add(new ImageWidget(-28, 147, 26, 44, GuiTextures.BORDERED_BACKGROUND));
+        widgetGroup.add(new TJImageWidget(-28, 147, 26, 44, GuiTextures.BORDERED_BACKGROUND));
         widgetGroup.add(new TJSlotWidget<>(this.fluidFilterSlot, 0, -24, 151)
                 .addBackgroundTextures(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));
         widgetGroup.add(fluidFilterPopup);
@@ -306,7 +306,7 @@ public class DualCover extends CoverBehavior implements CoverWithUI, ITickable, 
                 .setUpdateOnTyping(true));
         widgetGroup.add(new ButtonWidget<>(92, 169, 38, 18, "/2", data -> this.setFluidTicks(String.valueOf((long) this.fluidTicks / 2), "")));
         widgetGroup.add(new ButtonWidget<>(130, 169, 38, 18, "*2", data -> this.setFluidTicks(String.valueOf((long) this.fluidTicks * 2), "")));
-        widgetGroup.add(new ImageWidget(-28, 244, 26, 26, GuiTextures.BORDERED_BACKGROUND));
+        widgetGroup.add(new TJImageWidget(-28, 244, 26, 26, GuiTextures.BORDERED_BACKGROUND));
         widgetGroup.add(new TJToggleButtonWidget(-24, 248, 18, 18, TJGuiTextures.TOGGLE_POWER_BUTTON, () -> this.isPumpWorking, this::setPumpWorking)
                 .addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
                 .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"));

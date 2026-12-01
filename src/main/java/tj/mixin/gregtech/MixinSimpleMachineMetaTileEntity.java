@@ -72,9 +72,9 @@ public abstract class MixinSimpleMachineMetaTileEntity extends MixinWorkableTier
                         .addHoverTooltip(true, "gregtech.gui.fluid_auto_output.tooltip.enabled"));
             }
             uiBuilder.bindPlayerInventory(player.inventory, 48 + offsetY)
-                    .widget(new ImageWidget(79, 42, 18, 18, GuiTextures.INDICATOR_NO_ENERGY)
+                    .widget(new TJImageWidget(79, 42, 18, 18, GuiTextures.INDICATOR_NO_ENERGY)
                             .setPredicate(this.workable::isHasNotEnoughEnergy))
-                    .widget(new ImageWidget(79, 60, 18, 18, GuiTextures.CAUTION_ICON)
+                    .widget(new TJImageWidget(79, 60, 18, 18, GuiTextures.CAUTION_ICON)
                             .setHoverTooltip(this.workable::getHasProblemsReason)
                             .setPredicate(this.workable::isHasProblems))
                     .widget(new TJCycleButtonWidget<>(leftButtonStart.getAndIncrement(18), 26 + offsetY, 18, 18, VoltageOverclock.class,

@@ -19,23 +19,23 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-public class TJTabGroup extends AbstractWidgetGroup {
+public class TJTabGroup extends TJWidgetGroup<TJTabGroup> {
 
     private final List<ITabInfo> tabInfos = new ArrayList<>();
-    private final Int2ObjectMap<AbstractWidgetGroup> tabWidgets = new Int2ObjectOpenHashMap<>();
-    private int selectedTabIndex = 0;
+    private final Int2ObjectMap<TJWidgetGroup<?>> tabWidgets = new Int2ObjectOpenHashMap<>();
     private final TabListRenderer tabListRenderer;
+    private int selectedTabIndex = 0;
 
     public TJTabGroup(Supplier<TabListRenderer> tabLocation, Position position) {
         super(position);
         this.tabListRenderer = tabLocation.get();
     }
 
-    public void addTab(ITabInfo tabInfo, AbstractWidgetGroup tabWidget) {
+    public void addTab(ITabInfo tabInfo, TJWidgetGroup<?> tabWidget) {
         this.tabInfos.add(tabInfo);
-        final int tabIndex = tabInfos.size() - 1;
+        final int tabIndex = this.tabInfos.size() - 1;
         this.tabWidgets.put(tabIndex, tabWidget);
-        tabWidget.setVisible(tabIndex == selectedTabIndex);
+        tabWidget.setVisible(tabIndex == this.selectedTabIndex);
         this.addWidget(tabWidget);
     }
 
@@ -51,7 +51,7 @@ public class TJTabGroup extends AbstractWidgetGroup {
                     containedWidgets.addAll(widget.getContainedWidgets(true));
             }
         } else {
-            final AbstractWidgetGroup widgetGroup = tabWidgets.get(selectedTabIndex);
+            final AbstractWidgetGroup widgetGroup = this.tabWidgets.get(this.selectedTabIndex);
             containedWidgets.add(widgetGroup);
             containedWidgets.addAll(widgetGroup.getContainedWidgets(false));
         }
@@ -63,7 +63,7 @@ public class TJTabGroup extends AbstractWidgetGroup {
     @SideOnly(Side.CLIENT)
     public void drawInBackground(int mouseX, int mouseY, IRenderContext context) {
         this.tabWidgets.get(this.selectedTabIndex).drawInBackground(mouseX, mouseY, context);
-        this.tabListRenderer.renderTabs(getPosition(), tabInfos, sizes.getWidth(), sizes.getHeight(), selectedTabIndex);
+        this.tabListRenderer.renderTabs(getPosition(), this.tabInfos, this.sizes.getWidth(), this.sizes.getHeight(), this.selectedTabIndex);
     }
 
     @Override
@@ -74,8 +74,8 @@ public class TJTabGroup extends AbstractWidgetGroup {
         if (tabOnMouse != null) {
             final int[] tabSizes = tabOnMouse.getSecond();
             final ITabInfo tabInfo = tabOnMouse.getFirst();
-            final boolean isSelected = tabInfos.get(selectedTabIndex) == tabInfo;
-            tabInfo.renderHoverText(tabSizes[0], tabSizes[1], tabSizes[2], tabSizes[3], sizes.getWidth(), sizes.getHeight(), isSelected, mouseX, mouseY);
+            final boolean isSelected = this.tabInfos.get(this.selectedTabIndex) == tabInfo;
+            tabInfo.renderHoverText(tabSizes[0], tabSizes[1], tabSizes[2], tabSizes[3], this.sizes.getWidth(), this.sizes.getHeight(), isSelected, mouseX, mouseY);
         }
     }
 
@@ -84,10 +84,10 @@ public class TJTabGroup extends AbstractWidgetGroup {
         final Tuple<ITabInfo, int[]> tabOnMouse = getTabOnMouse(mouseX, mouseY);
         if (tabOnMouse != null) {
             final ITabInfo tabInfo = tabOnMouse.getFirst();
-            final int tabIndex = tabInfos.indexOf(tabInfo);
-            if (selectedTabIndex != tabIndex) {
-                setSelectedTab(tabIndex);
-                playButtonClickSound();
+            final int tabIndex = this.tabInfos.indexOf(tabInfo);
+            if (this.selectedTabIndex != tabIndex) {
+                this.setSelectedTab(tabIndex);
+                this.playButtonClickSound();
                 this.writeClientAction(2, buf -> buf.writeVarInt(tabIndex));
                 return true;
             }
@@ -120,7 +120,7 @@ public class TJTabGroup extends AbstractWidgetGroup {
     }
 
     private void setSelectedTab(int tabIndex) {
-        this.tabWidgets.get(selectedTabIndex).setVisible(false);
+        this.tabWidgets.get(this.selectedTabIndex).setVisible(false);
         this.tabWidgets.get(tabIndex).setVisible(true);
         this.selectedTabIndex = tabIndex;
     }
@@ -135,7 +135,7 @@ public class TJTabGroup extends AbstractWidgetGroup {
         super.handleClientAction(id, buffer);
         if (id == 2) {
             final int tabIndex = buffer.readVarInt();
-            if (selectedTabIndex != tabIndex) {
+            if (this.selectedTabIndex != tabIndex) {
                 this.setSelectedTab(tabIndex);
             }
         }
@@ -151,10 +151,21 @@ public class TJTabGroup extends AbstractWidgetGroup {
         return this.tabWidgets.get(this.selectedTabIndex).getPhantomTargets(ingredient);
     }
 
+    @Override
+    public void getRectangles(List<Rectangle> rectangles) {
+        super.getRectangles(rectangles);
+        for (int tabIndex = 0; tabIndex < this.tabInfos.size(); tabIndex++) {
+            final int[] tabSizes = this.tabListRenderer.getTabPos(tabIndex, this.sizes.getWidth(), this.sizes.getHeight());
+            tabSizes[0] += getPosition().x;
+            tabSizes[1] += getPosition().y;
+            rectangles.add(new Rectangle(tabSizes[0], tabSizes[1], tabSizes[2], tabSizes[3]));
+        }
+    }
+
     private Tuple<ITabInfo, int[]> getTabOnMouse(int mouseX, int mouseY) {
-        for (int tabIndex = 0; tabIndex < tabInfos.size(); tabIndex++) {
-            final ITabInfo tabInfo = tabInfos.get(tabIndex);
-            final int[] tabSizes = tabListRenderer.getTabPos(tabIndex, sizes.getWidth(), sizes.getHeight());
+        for (int tabIndex = 0; tabIndex < this.tabInfos.size(); tabIndex++) {
+            final ITabInfo tabInfo = this.tabInfos.get(tabIndex);
+            final int[] tabSizes = this.tabListRenderer.getTabPos(tabIndex, this.sizes.getWidth(), this.sizes.getHeight());
             tabSizes[0] += getPosition().x;
             tabSizes[1] += getPosition().y;
             if (isMouseOverTab(mouseX, mouseY, tabSizes)) {
@@ -173,24 +184,7 @@ public class TJTabGroup extends AbstractWidgetGroup {
     }
 
     @Override
-    public Rectangle toRectangleBox() {
-        final Rectangle rectangle = super.toRectangleBox();
-        int x = rectangle.x;
-        int y = rectangle.y;
-        int width = rectangle.width;
-        int height = rectangle.height;
-        for (Widget widget : this.tabWidgets.get(this.selectedTabIndex).getContainedWidgets(true)) {
-            final Rectangle rec = widget.toRectangleBox();
-            x = Math.min(x, rec.x);
-            y = Math.min(y, rec.y);
-            width = Math.max(width, rec.width);
-            height = Math.max(height, rec.height);
-        }
-        return new Rectangle(x, y, width, height);
-    }
-
-    @Override
     public boolean isWidgetVisible(Widget widget) {
-        return tabWidgets.containsKey(selectedTabIndex) && tabWidgets.get(selectedTabIndex) == widget;
+        return this.tabWidgets.containsKey(this.selectedTabIndex) && this.tabWidgets.get(this.selectedTabIndex) == widget;
     }
 }

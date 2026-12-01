@@ -10,7 +10,6 @@ import appeng.items.tools.powered.ToolWirelessTerminal;
 import appeng.tile.AEBaseInvTile;
 import appeng.tile.storage.TileDrive;
 import gregtech.api.gui.*;
-import gregtech.api.gui.widgets.ImageWidget;
 import gregtech.api.gui.widgets.LabelWidget;
 import gregtech.api.items.gui.ItemUIFactory;
 import gregtech.api.items.gui.PlayerInventoryHolder;
@@ -32,6 +31,7 @@ import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
 import tj.mui.widgets.impl.AEItemListWidget;
 import tj.mui.widgets.impl.NewTextFieldWidget;
+import tj.mui.widgets.impl.TJImageWidget;
 import tj.mui.widgets.impl.TJLabelWidget;
 import tj.util.TJItemUtils;
 import tj.util.references.ObjectReference;
@@ -92,7 +92,7 @@ public class ItemWirelessCellTerminal extends ToolWirelessTerminal implements It
                         .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                         .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                         .setUpdateOnTyping(true))
-                .widget(new ImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT))
+                .widget(new TJImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT))
                 .widget(new AEItemListWidget<IChestOrDrive>(7, 22, 162, 190, gridNode, TileDrive.class)
                         .setInventorySupplier(drive -> ((AEBaseInvTile) drive).getInternalInventory())
                         .setScrollSlider(1, 1, 10, 24, GuiTextures.BORDERED_BACKGROUND)

@@ -4,15 +4,14 @@ import codechicken.lib.render.CCRenderState;
 import codechicken.lib.render.pipeline.IVertexOperation;
 import codechicken.lib.vec.Matrix4;
 import gregtech.api.gui.Widget;
-import gregtech.api.gui.widgets.ImageWidget;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.MetaTileEntityHolder;
 import gregtech.api.render.Textures;
-import net.minecraft.init.Blocks;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import tj.mui.widgets.impl.TJImageWidget;
 
 import java.util.function.Consumer;
 
@@ -45,7 +44,7 @@ public class MetaTileEntitySolarBoiler extends MetaTileEntityCoalBoiler {
 
     @Override
     protected void addWidgets(Consumer<Widget> widget) {
-        widget.accept(new ImageWidget(120, 15, 40, 40, this.isActive() ? this.boilerType.getSun() : this.boilerType.getMoon()));
+        widget.accept(new TJImageWidget(120, 15, 40, 40, this.isActive() ? this.boilerType.getSun() : this.boilerType.getMoon()));
     }
 
     @Override

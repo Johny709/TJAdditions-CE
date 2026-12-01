@@ -10,7 +10,6 @@ import appeng.core.localization.PlayerMessages;
 import appeng.fluids.parts.PartFluidStorageBus;
 import appeng.items.tools.powered.ToolWirelessTerminal;
 import gregtech.api.gui.*;
-import gregtech.api.gui.widgets.ImageWidget;
 import gregtech.api.gui.widgets.LabelWidget;
 import gregtech.api.gui.widgets.tab.VerticalTabListRenderer;
 import gregtech.api.items.gui.ItemUIFactory;
@@ -116,7 +115,7 @@ public class ItemWirelessFluidStorageBusTerminal extends ToolWirelessTerminal im
                 .widget(new TJLabelWidget(7, -18, 162, 18, TJGuiTextures.MACHINE_LABEL_2)
                         .setItemLabel(TJItems.PART_FLUID_STORAGE_BUS_TERMINAL.maybeStack(1).orElse(ItemStack.EMPTY))
                         .setLocale("item.me.part.fluid_storage_bus_terminal.name"))
-                .widget(new ImageWidget(-22, 0, 4, 55, GuiTextures.BORDERED_BACKGROUND)) // to move JEI GUI out of the way for tabs
+                .widget(new TJImageWidget(-22, 0, 4, 55, GuiTextures.BORDERED_BACKGROUND)) // to move JEI GUI out of the way for tabs
                 .widget(new WidgetTabBuilder()
                         .setTabListRenderer(() -> new VerticalTabListRenderer(TOP, LEFT))
                         .addTab("tj.multiblock.tab.config", Api.INSTANCE.definitions().items().certusQuartzWrench().maybeStack(1).orElse(ItemStack.EMPTY), tab -> createConfigTab(tab, gridNode, superInterfaceTerminal))
@@ -129,7 +128,7 @@ public class ItemWirelessFluidStorageBusTerminal extends ToolWirelessTerminal im
     private static void createConfigTab(List<Widget> tab, IGridNode gridNode, ISuperFluidInterfaceTerminal superFluidInterfaceTerminal) {
         final ObjectReference<String> searchName = new ObjectReference<>("");
         final AEGhostFluidListWidget<PartFluidStorageBus> ghostFluidListWidget = new AEGhostFluidListWidget<>(7, 22, 162, 190, gridNode, PartFluidStorageBus.class);
-        tab.add(new ImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
+        tab.add(new TJImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
         tab.add(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchName::getValue, (s, id) -> searchName.setValue(s))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
@@ -144,7 +143,7 @@ public class ItemWirelessFluidStorageBusTerminal extends ToolWirelessTerminal im
                 .setIndexSupplier(() -> ghostFluidListWidget.getSelectedIndex() >= 0 ? 1 : 0)
                 .addPopup(widgetGroup -> true)
                 .addPopup(widgetGroup -> {
-                    widgetGroup.addWidget(new ImageWidget(-167, 107, 162, 100, GuiTextures.BORDERED_BACKGROUND));
+                    widgetGroup.addWidget(new TJImageWidget(-167, 107, 162, 100, GuiTextures.BORDERED_BACKGROUND));
                     widgetGroup.addWidget(new LabelWidget(-160, 112, "machine.universal.stack_size"));
                     widgetGroup.addWidget(new NewTextFieldWidget<>(-160, 153, 148, 18, true, () -> String.valueOf(superFluidInterfaceTerminal.getFluidStackSize(ghostFluidListWidget)), (text, id) -> {
                         final FluidStack fluidStack = ghostFluidListWidget.getFluidAt(ghostFluidListWidget.getSelectedIndex());
@@ -172,7 +171,7 @@ public class ItemWirelessFluidStorageBusTerminal extends ToolWirelessTerminal im
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                 .setUpdateOnTyping(true));
-        tab.add(new ImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
+        tab.add(new TJImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
         tab.add(new AEFluidListWidget<PartFluidStorageBus>(7, 22, 162, 190, gridNode, PartFluidStorageBus.class)
                 .setPredicate(storageBus -> searchName.getValue().isEmpty() || TJFluidUtils.isFluidPresent(getFluidInventory(storageBus), searchName.getValue()))
                 .setScrollSlider(1, 1, 10, 24, GuiTextures.BORDERED_BACKGROUND)

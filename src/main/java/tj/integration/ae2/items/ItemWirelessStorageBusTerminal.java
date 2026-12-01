@@ -10,7 +10,6 @@ import appeng.core.localization.PlayerMessages;
 import appeng.items.tools.powered.ToolWirelessTerminal;
 import appeng.parts.misc.PartStorageBus;
 import gregtech.api.gui.*;
-import gregtech.api.gui.widgets.ImageWidget;
 import gregtech.api.gui.widgets.LabelWidget;
 import gregtech.api.gui.widgets.tab.VerticalTabListRenderer;
 import gregtech.api.items.gui.ItemUIFactory;
@@ -40,10 +39,7 @@ import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
 import tj.mui.widgets.ButtonWidget;
 import tj.mui.widgets.PopUpWidget;
-import tj.mui.widgets.impl.AEGhostItemListWidget;
-import tj.mui.widgets.impl.AEItemListWidget;
-import tj.mui.widgets.impl.NewTextFieldWidget;
-import tj.mui.widgets.impl.TJLabelWidget;
+import tj.mui.widgets.impl.*;
 import tj.util.TJItemUtils;
 import tj.util.references.ObjectReference;
 
@@ -119,7 +115,7 @@ public class ItemWirelessStorageBusTerminal extends ToolWirelessTerminal impleme
                 .widget(new TJLabelWidget(7, -18, 162, 18, TJGuiTextures.MACHINE_LABEL_2)
                         .setItemLabel(TJItems.PART_STORAGE_BUS_TERMINAL.maybeStack(1).orElse(ItemStack.EMPTY))
                         .setLocale("item.me.part.storage_bus_terminal.name"))
-                .widget(new ImageWidget(-22, 0, 4, 55, GuiTextures.BORDERED_BACKGROUND)) // to move JEI GUI out of the way for tabs
+                .widget(new TJImageWidget(-22, 0, 4, 55, GuiTextures.BORDERED_BACKGROUND)) // to move JEI GUI out of the way for tabs
                 .widget(new WidgetTabBuilder()
                         .setTabListRenderer(() -> new VerticalTabListRenderer(TOP, LEFT))
                         .addTab("tj.multiblock.tab.config", Api.INSTANCE.definitions().items().certusQuartzWrench().maybeStack(1).orElse(ItemStack.EMPTY), tab -> createConfigTab(tab, gridNode, superInterfaceTerminal))
@@ -132,7 +128,7 @@ public class ItemWirelessStorageBusTerminal extends ToolWirelessTerminal impleme
     private static void createConfigTab(List<Widget> tab, IGridNode gridNode, ISuperInterfaceTerminal superInterfaceTerminal) {
         final ObjectReference<String> searchName = new ObjectReference<>("");
         final AEGhostItemListWidget<PartStorageBus> aeItemListConfig = new AEGhostItemListWidget<>(7, 22, 162, 190, gridNode, PartStorageBus.class);
-        tab.add(new ImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
+        tab.add(new TJImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
         tab.add(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchName::getValue, (s, id) -> searchName.setValue(s))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
@@ -148,7 +144,7 @@ public class ItemWirelessStorageBusTerminal extends ToolWirelessTerminal impleme
                 .setIndexSupplier(() -> aeItemListConfig.getSelectedIndex() >= 0 ? 1 : 0)
                 .addPopup(widgetGroup -> true)
                 .addPopup(widgetGroup -> {
-                    widgetGroup.addWidget(new ImageWidget(-167, 107, 162, 100, GuiTextures.BORDERED_BACKGROUND));
+                    widgetGroup.addWidget(new TJImageWidget(-167, 107, 162, 100, GuiTextures.BORDERED_BACKGROUND));
                     widgetGroup.addWidget(new LabelWidget(-160, 112, "machine.universal.stack_size"));
                     widgetGroup.addWidget(new NewTextFieldWidget<>(-160, 153, 148, 18, true, () -> String.valueOf(superInterfaceTerminal.getItemStackSize(aeItemListConfig)), (text, id) -> {
                         final ItemStack itemStack = aeItemListConfig.getItemAt(aeItemListConfig.getSelectedIndex());
@@ -176,7 +172,7 @@ public class ItemWirelessStorageBusTerminal extends ToolWirelessTerminal impleme
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                 .setUpdateOnTyping(true));
-        tab.add(new ImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
+        tab.add(new TJImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
         tab.add(new AEItemListWidget<PartStorageBus>(7, 22, 162, 190, gridNode, PartStorageBus.class)
                 .setPredicate(storageBus -> searchName.getValue().isEmpty() || TJItemUtils.isItemPresent(getInventory(storageBus), searchName.getValue()))
                 .setScrollSlider(1, 1, 10, 24, GuiTextures.BORDERED_BACKGROUND)

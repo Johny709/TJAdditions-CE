@@ -184,7 +184,7 @@ public final class TJGuiUtils {
             final SlotWidgetGroup multiPatternSlotGroup = new SlotWidgetGroup(-122, 14, 72, 162, 8, true)
                     .setItemStackTransfer(itemStack -> TJItemUtils.insertIntoItemHandler(patternSlots, itemStack, false))
                     .setItemHandler(multiPatternSlots);
-            ui.widget(new ImageWidget(-129, 0, 109, 222, GuiTextures.BORDERED_BACKGROUND))
+            ui.widget(new TJImageWidget(-129, 0, 109, 222, GuiTextures.BORDERED_BACKGROUND))
                     .widget(new LabelWidget(-122, 4, "item.nae2.pattern_multiplier.name"))
                     .widget(new ButtonWidget<>(-122, 180, 18, 18, "*2", data ->
                             changePatternAmount(multiPatternSlots, multiPatternSlotGroup, m -> m * 2,

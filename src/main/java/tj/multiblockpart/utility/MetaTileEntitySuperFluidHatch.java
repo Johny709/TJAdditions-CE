@@ -36,6 +36,7 @@ import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.event.HoverEvent;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.IFluidTank;
+import tj.mui.widgets.impl.TJImageWidget;
 import tj.mui.widgets.impl.TJLabelWidget;
 import tj.mui.widgets.impl.TJToggleButtonWidget;
 import tj.textures.TJTextures;
@@ -125,7 +126,7 @@ public class MetaTileEntitySuperFluidHatch extends GAMetaTileEntityMultiblockPar
         final WidgetGroup widgetGroup = new WidgetGroup();
         widgetGroup.addWidget(new TJLabelWidget(7, -19, 180, 19, TJGuiTextures.MACHINE_LABEL_2)
                 .setItemLabel(this.getStackForm()).setLocale(this.getMetaFullName()));
-        widgetGroup.addWidget(new ImageWidget(169, 81 + 18 * (tier - 1), 18, 18, GuiTextures.DISPLAY));
+        widgetGroup.addWidget(new TJImageWidget(169, 81 + 18 * (tier - 1), 18, 18, GuiTextures.DISPLAY));
         widgetGroup.addWidget(new AdvancedTextWidget(170, 86 + 18 * (tier - 1), this::addDisplayText, 0xFFFFFF));
         widgetGroup.addWidget(new TJToggleButtonWidget(169, 63 + 18 * (tier - 1), 18, 18, TJGuiTextures.TOGGLE_UP_BUTTON, this::isIncrement, this::onIncrement)
                 .addHoverTooltip(false, "machine.universal.toggle.increment.disabled")

@@ -61,6 +61,7 @@ import tj.mui.TJGuiTextures;
 import tj.mui.widgets.PopUpWidget;
 import tj.machines.ExtendedItemFilter;
 import tj.machines.TJMiner;
+import tj.mui.widgets.impl.TJImageWidget;
 import tj.mui.widgets.impl.TJToggleButtonWidget;
 import tj.textures.TJTextures;
 import tj.util.references.BooleanReference;
@@ -340,7 +341,7 @@ public class MetaTileEntityEliteLargeMiner extends TJMultiblockControllerBase im
             filterTab.add(new TJToggleButtonWidget(175, 133, 18, 18, GuiTextures.TOGGLE_BUTTON_BACK, this::isEnableFilter, this::setEnableFilter)
                     .addHoverTooltip(false, "machine.universal.toggle.filter.disabled")
                     .addHoverTooltip(true, "machine.universal.toggle.filter.enabled"));
-            filterTab.add(new ImageWidget(175, 133, 18, 18, TJGuiTextures.ITEM_FILTER));
+            filterTab.add(new TJImageWidget(175, 133, 18, 18, TJGuiTextures.ITEM_FILTER));
             filterTab.add(new TJToggleButtonWidget(175, 151, 18, 18, GuiTextures.BUTTON_BLACKLIST, this::isBlackListFilter, this::setBlackListFilter)
                     .addHoverTooltip(false, "cover.filter.blacklist.disabled")
                     .addHoverTooltip(true, "cover.filter.blacklist.enabled"));
@@ -352,7 +353,7 @@ public class MetaTileEntityEliteLargeMiner extends TJMultiblockControllerBase im
                         this.blockFilter.initUI(widgetGroup::addWidget);
                         return false;
                     }).addPopup(widgetGroup -> {
-                        widgetGroup.addWidget(new ImageWidget(0, 0, 179, 90, GuiTextures.BORDERED_BACKGROUND));
+                        widgetGroup.addWidget(new TJImageWidget(0, 0, 179, 90, GuiTextures.BORDERED_BACKGROUND));
                         this.oreDictFilter.initUI(widgetGroup::addWidget);
                         return false;
                     }).setIndexSupplier(() -> oreDict.isValue() ? 1 : 0)

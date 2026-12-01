@@ -6,6 +6,7 @@ import codechicken.lib.vec.Matrix4;
 import tj.TJValues;
 import tj.machines.controllers.OldParallelRecipeMapMultiblockController;
 import tj.mui.widgets.ButtonWidget;
+import tj.mui.widgets.impl.TJImageWidget;
 import tj.mui.widgets.impl.TJToggleButtonWidget;
 import tj.multiblockpart.TJMultiblockAbility;
 import gregtech.api.gui.GuiTextures;
@@ -67,7 +68,7 @@ public class MetaTileEntityMachineController extends MetaTileEntityMultiblockPar
     @Override
     protected ModularUI createUI(EntityPlayer player) {
         final WidgetGroup widgetGroup = new WidgetGroup();
-        widgetGroup.addWidget(new ImageWidget(10, 40, 150, 20, GuiTextures.DISPLAY));
+        widgetGroup.addWidget(new TJImageWidget(10, 40, 150, 20, GuiTextures.DISPLAY));
         widgetGroup.addWidget(new AdvancedTextWidget(15, 45, this::addDisplayText, 0xFFFFFF));
         widgetGroup.addWidget(new TJToggleButtonWidget(10, 60, 50, 20, this::isAutomatic, this::setAutomatic)
                 .addHoverTooltip(false, "tj.machine.machine_controller.automatic.not")
