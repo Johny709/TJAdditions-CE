@@ -170,6 +170,12 @@ public class PanelWidgetGroup extends TJWidgetGroup<PanelWidgetGroup> {
     }
 
     @Override
+    public void getRectangles(List<Rectangle> rectangles) {
+        if (this.panelOpen)
+            super.getRectangles(rectangles);
+    }
+
+    @Override
     public Object getIngredientOverMouse(int mouseX, int mouseY) {
         return this.panelOpen ? super.getIngredientOverMouse(mouseX, mouseY) : null;
     }

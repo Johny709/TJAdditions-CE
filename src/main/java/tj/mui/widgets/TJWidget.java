@@ -45,6 +45,7 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
 
     public TJWidget(Position selfPosition, Size size) {
         super(selfPosition, size);
+        this.setVisible(true);
     }
 
     /**

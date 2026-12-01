@@ -8,6 +8,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.awt.*;
+import java.util.List;
 
 
 public class TJWidgetGroup<R extends TJWidgetGroup<R>> extends WidgetGroup {
@@ -119,22 +120,13 @@ public class TJWidgetGroup<R extends TJWidgetGroup<R>> extends WidgetGroup {
         return false;
     }
 
-    @Override
-    public Rectangle toRectangleBox() {
-        final Rectangle rectangle = super.toRectangleBox();
-        int x = rectangle.x;
-        int y = rectangle.y;
-        int width = rectangle.width;
-        int height = rectangle.height;
+    public void getRectangles(List<Rectangle> rectangles) {
         for (Widget widget : this.widgets) {
             if (!widget.isVisible()) continue;
-            final Rectangle rec = widget.toRectangleBox();
-            x = Math.min(x, rec.x);
-            y = Math.min(y, rec.y);
-            width = Math.max(width, rec.width);
-            height = Math.max(height, rec.height);
+            rectangles.add(widget.toRectangleBox());
+            if (widget instanceof TJWidgetGroup<?>)
+                ((TJWidgetGroup<?>) widget).getRectangles(rectangles);
         }
-        return new Rectangle(x, y, width, height);
     }
 
     /**

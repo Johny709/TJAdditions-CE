@@ -13,6 +13,7 @@ public class TJImageWidget extends ImageWidget {
 
     public TJImageWidget(int xPosition, int yPosition, int width, int height, TextureArea area) {
         super(xPosition, yPosition, width, height, area);
+        this.setVisible(true);
     }
 
     @Override

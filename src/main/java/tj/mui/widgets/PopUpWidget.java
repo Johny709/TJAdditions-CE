@@ -205,26 +205,6 @@ public class PopUpWidget<R extends PopUpWidget<R>> extends TJWidgetGroup<R> impl
         }
     }
 
-    @Override
-    public Rectangle toRectangleBox() {
-        final Rectangle rectangle = super.toRectangleBox();
-        final Pair<Boolean, TJWidgetGroup<?>> widgetGroup = this.widgetMap.get(this.selectedIndex);
-        if (!widgetGroup.getKey())
-            return rectangle;
-        int x = rectangle.x;
-        int y = rectangle.y;
-        int width = rectangle.width;
-        int height = rectangle.height;
-        for (Widget widget : widgetGroup.getValue().getContainedWidgets(true)) {
-            final Rectangle rec = widget.toRectangleBox();
-            x = Math.min(x, rec.x);
-            y = Math.min(y, rec.y);
-            width = Math.max(width, rec.width);
-            height = Math.max(height, rec.height);
-        }
-        return new Rectangle(x, y, width, height);
-    }
-
     protected void setPopupIndex(String index) {
         try {
             final int lastIndex = this.selectedIndex;
@@ -236,6 +216,16 @@ public class PopUpWidget<R extends PopUpWidget<R>> extends TJWidgetGroup<R> impl
             });
         } catch (NumberFormatException e) {
             TJ.logger.info(e.getMessage());
+        }
+    }
+
+    @Override
+    public void getRectangles(List<Rectangle> rectangles) {
+        for (Widget widget : this.widgetMap.get(this.selectedIndex).getRight().getContainedWidgets(true)) {
+            if (!widget.isVisible()) continue;
+            rectangles.add(widget.toRectangleBox());
+            if (widget instanceof TJWidgetGroup<?>)
+                ((TJWidgetGroup<?>) widget).getRectangles(rectangles);
         }
     }
 
