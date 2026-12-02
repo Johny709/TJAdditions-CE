@@ -62,14 +62,13 @@ public class TJTabGroup extends TJWidgetGroup<TJTabGroup> {
     @Override
     @SideOnly(Side.CLIENT)
     public void drawInBackground(int mouseX, int mouseY, IRenderContext context) {
+        this.tabListRenderer.renderTabs(this.getPosition(), this.tabInfos, this.sizes.getWidth(), this.sizes.getHeight(), this.selectedTabIndex);
         this.tabWidgets.get(this.selectedTabIndex).drawInBackground(mouseX, mouseY, context);
-        this.tabListRenderer.renderTabs(getPosition(), this.tabInfos, this.sizes.getWidth(), this.sizes.getHeight(), this.selectedTabIndex);
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public void drawInForeground(int mouseX, int mouseY) {
-        this.tabWidgets.get(this.selectedTabIndex).drawInForeground(mouseX, mouseY);
         final Tuple<ITabInfo, int[]> tabOnMouse = getTabOnMouse(mouseX, mouseY);
         if (tabOnMouse != null) {
             final int[] tabSizes = tabOnMouse.getSecond();
@@ -77,6 +76,7 @@ public class TJTabGroup extends TJWidgetGroup<TJTabGroup> {
             final boolean isSelected = this.tabInfos.get(this.selectedTabIndex) == tabInfo;
             tabInfo.renderHoverText(tabSizes[0], tabSizes[1], tabSizes[2], tabSizes[3], this.sizes.getWidth(), this.sizes.getHeight(), isSelected, mouseX, mouseY);
         }
+        this.tabWidgets.get(this.selectedTabIndex).drawInForeground(mouseX, mouseY);
     }
 
     @Override

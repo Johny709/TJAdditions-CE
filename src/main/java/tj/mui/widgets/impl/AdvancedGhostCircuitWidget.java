@@ -35,7 +35,7 @@ public class AdvancedGhostCircuitWidget extends GhostCircuitWidget {
                 .setPutItemsPredicate(itemStack -> false)
                 .setTakeItemsPredicate(itemStack -> false)
                 .addBackgroundTextures(GuiTextures.SLOT, GuiTextures.INT_CIRCUIT_OVERLAY));
-        this.panelWidgetGroup.addWidget(new ButtonWidget<>(160, 4, 12, 12, "", clickData ->this. panelWidgetGroup.closePanel())
+        this.panelWidgetGroup.addWidget(new ButtonWidget<>(160, 4, 12, 12, "", clickData -> this.panelWidgetGroup.closePanel())
                 .addHoverTooltip("tj.machine.universal.close_panel")
                 .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
         for (int i = 0; i < 33; i++) {
@@ -55,7 +55,7 @@ public class AdvancedGhostCircuitWidget extends GhostCircuitWidget {
     @SideOnly(Side.CLIENT)
     public boolean mouseClicked(int mouseX, int mouseY, int button) {
         final boolean shiftClick = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT);
-        if (shiftClick && button == 0 && this.panelWidgetGroup != null) {
+        if (this.isMouseOverElement(mouseX, mouseY) && shiftClick && button == 0 && this.panelWidgetGroup != null) {
             if (this.panelWidgetGroup.isPanelOpen()) {
                 this.panelWidgetGroup.closePanel();
             } else this.panelWidgetGroup.openPanel();

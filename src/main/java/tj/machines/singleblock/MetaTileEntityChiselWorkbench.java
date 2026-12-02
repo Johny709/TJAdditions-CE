@@ -25,6 +25,7 @@ import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.ItemStackHandler;
 import tj.capability.impl.workable.ChiselWorkbenchWorkableHandler;
 import tj.mui.TJGuiTextures;
+import tj.mui.widgets.TJModularUI;
 import tj.mui.widgets.impl.*;
 import tj.textures.TJTextures;
 import tj.util.EnumFacingHelper;
@@ -88,13 +89,14 @@ public class MetaTileEntityChiselWorkbench extends TJTieredWorkableMetaTileEntit
                 .setItemOutputSupplier(this.workableHandler::getItemOutputs)
                 .setItemOutputInventorySupplier(this::getExportItems)
                 .setFluidOutputTankSupplier(this::getExportFluids);
-        final ModularUI.Builder builder = ModularUI.builder(BORDERED_BACKGROUND, 176, 166);
+        final TJModularUI builder = TJModularUI.builder(this.getHolder(), player);
         for (int i = 0; i < this.exportItems.getSlots(); i++) {
             builder.widget(new SlotWidget(this.exportItems, i, 105 + (18 * (i % 2)), 22 + (18 * (i / 2)), true, false)
                             .setBackgroundTexture(SLOT))
                     .widget(new RecipeOutputSlotWidget(i, 105 + (18 * (i % 2)), 22 + (18 * (i / 2)), 18, 18, displayWidget::getItemOutputAt, null));
         }
-        return builder.image(-28, 0, 26, 104, BORDERED_BACKGROUND)
+        return builder.setWidthHeight(176, 166)
+                .image(-28, 0, 26, 104, BORDERED_BACKGROUND)
                 .image(-28, 138, 26, 26, BORDERED_BACKGROUND)
                 .widget(new TJLabelWidget(7, -18, 162, 18, TJGuiTextures.MACHINE_LABEL_2, this::getRecipeUid)
                         .setItemLabel(this.getStackForm()).setLocale(this.getMetaFullName()))
@@ -130,9 +132,8 @@ public class MetaTileEntityChiselWorkbench extends TJTieredWorkableMetaTileEntit
                 .widget(new TJImageWidget(79, 60, 18, 18, GuiTextures.CAUTION_ICON)
                         .setHoverTooltip(this.workableHandler::getHasProblemReason)
                         .setPredicate(this.workableHandler::isHasProblems))
-                .bindPlayerInventory(player.inventory)
                 .widget(displayWidget)
-                .build(this.getHolder(), player);
+                .build();
     }
 
     @Override
