@@ -171,7 +171,6 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
         return this.thisWidget();
     }
 
-
     @Override
     @SideOnly(Side.CLIENT)
     protected void getTooltips(int mouseX, int mouseY, IntegerReference index, Int2ObjectMap<String> tooltips) {

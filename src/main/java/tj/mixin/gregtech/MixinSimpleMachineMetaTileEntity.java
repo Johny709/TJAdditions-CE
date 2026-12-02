@@ -80,8 +80,7 @@ public abstract class MixinSimpleMachineMetaTileEntity extends MixinWorkableTier
                     .widget(new TJCycleButtonWidget<>(leftButtonStart.getAndIncrement(18), 26 + offsetY, 18, 18, VoltageOverclock.class,
                             () -> VoltageOverclock.values()[this.workable.getOverclockTier()],
                             voltage -> this.workable.setOverclockTier(Math.min(this.getTier() + 1, voltage.ordinal())))
-                            .addHoverTooltip("gregtech.gui.overclock.description")
-                            .addBackgroundTextures(TJGuiTextures.EMPTY_BUTTON))
+                            .addHoverTooltip("gregtech.gui.overclock.description"))
                     .widget(new TJToggleButtonWidget(leftButtonStart.getAndIncrement(18), 26 + offsetY, 18, 18,
                             GuiTextures.TOGGLE_BUTTON_BACK,
                             this.workable::isCheckOutputsFitBeforeStarting, this.workable::setCheckOutputsFitBeforeStarting)
