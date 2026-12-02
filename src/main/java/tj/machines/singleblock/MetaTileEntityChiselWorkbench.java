@@ -11,7 +11,6 @@ import gregtech.api.gui.widgets.*;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.MetaTileEntityHolder;
 import gregtech.api.render.Textures;
-import gregtech.common.gui.widget.GhostCircuitWidget;
 import gregtech.common.sound.GTSoundEvents;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.EntityPlayer;
@@ -113,8 +112,10 @@ public class MetaTileEntityChiselWorkbench extends TJTieredWorkableMetaTileEntit
                         .setBackgroundTexture(SLOT, MOLD_OVERLAY))
                 .widget(new DischargerSlotWidget(this.chargerInventory, 0, -24, 82)
                         .setBackgroundTexture(SLOT, CHARGER_OVERLAY))
-                .widget(new GhostCircuitWidget(this.ghostCircuitSlot, 133, 62))
-                .widget(new GhostCircuitWidget(this.ghostCircuitSlot1, 151, 62))
+                .widget(new AdvancedGhostCircuitWidget(this.ghostCircuitSlot, 133, 62)
+                        .addSelectorPanel(builder::widget))
+                .widget(new AdvancedGhostCircuitWidget(this.ghostCircuitSlot1, 151, 62)
+                        .addSelectorPanel(builder::widget))
                 .widget(new TJToggleButtonWidget(-24, 142, 18, 18, TOGGLE_POWER_BUTTON, this.workableHandler::isWorkingEnabled, this.workableHandler::setWorkingEnabled)
                         .addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
                         .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"))

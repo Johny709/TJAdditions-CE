@@ -13,6 +13,7 @@ import tj.mui.widgets.impl.TJImageWidget;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 public final class TJModularUI {
 
@@ -45,6 +46,11 @@ public final class TJModularUI {
 
     public TJModularUI widget(Widget widget) {
         this.widgetGroup.addWidget(widget);
+        return this;
+    }
+
+    public TJModularUI widget(Function<TJModularUI, Widget> widgetFunction) {
+        this.widgetGroup.addWidget(widgetFunction.apply(this));
         return this;
     }
 

@@ -1188,6 +1188,7 @@ tj.machine.universal.production.tick=Producing: §7(§b%s§7) §b%s%s/t
 tj.machine.universal.production.ticks=Producing: §b%s §7(§b%s§7) §7every §b%s §7ticks
 tj.machine.universal.linked.dimension=Dimension: §6%s§7 (§6%s§7)
 tj.machine.universal.linked.pos=Position: §7{§rX: §b%s§r Y: §b%s§r Z: §b%s§7}
+tj.machine.universal.set_circuit_configuration=Set Circuit Configuration
 
 machine.universal.tooltip.voltage_tier=Voltage Tier: §7(%s§7)
 machine.universal.toggle.run.mode.disabled=§c[OFF]

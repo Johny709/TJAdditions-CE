@@ -18,7 +18,6 @@ import gregtech.api.metatileentity.multiblock.MultiblockAbility;
 import gregtech.api.metatileentity.multiblock.MultiblockControllerBase;
 import gregtech.api.render.Textures;
 import gregtech.api.util.Position;
-import gregtech.common.gui.widget.GhostCircuitWidget;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -98,7 +97,8 @@ public class MetaTileEntityCreativeItemBus extends GAMetaTileEntityMultiblockPar
                 .setWidthHeight(196, 184)
                 .widget(new TJLabelWidget(7, -19, 180, 19, TJGuiTextures.MACHINE_LABEL_2)
                         .setItemLabel(this.getStackForm()).setLocale(this.getMetaFullName()))
-                .widget(new GhostCircuitWidget(this.circuitInventory, 151, 78))
+                .widget(builder -> new AdvancedGhostCircuitWidget(this.circuitInventory, 151, 78)
+                        .addSelectorPanel(builder::widget))
                 .widget(widgetGroup)
                 .widget(selectionWidgetGroup)
                 .widget(TJGuiUtils.createItemConfigPanel(this, selectionWidgetGroup))

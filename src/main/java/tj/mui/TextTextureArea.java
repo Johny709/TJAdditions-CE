@@ -20,8 +20,8 @@ public class TextTextureArea extends TextureArea {
     @SideOnly(Side.CLIENT)
     public void drawSubArea(double x, double y, int width, int height, double drawnU, double drawnV, double drawnWidth, double drawnHeight) {
         if (this.text != null) {
-            final int offsetX = width / 2 - this.text.length() * 3;
-            final int offsetY = height / 2 - 4;
+            final int offsetX = Math.max(2, width / 2 - this.text.length() * 3);
+            final int offsetY = Math.max(2, height / 2 - 4);
             Minecraft.getMinecraft().fontRenderer.drawString(this.text, (int) (offsetX + x), (int) (offsetY + y), 0xFFFFFF);
         }
     }

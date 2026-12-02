@@ -7,13 +7,14 @@ import gregtech.api.capability.IInventoryNotifiable;
 import gregtech.api.capability.impl.NotifiableItemHandlerList;
 import gregtech.api.capability.impl.NotifiableItemStackHandler;
 import gregtech.api.metatileentity.multiblock.MultiblockControllerBase;
-import gregtech.common.gui.widget.GhostCircuitWidget;
 import net.minecraft.util.EnumFacing;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import tj.TJValues;
 import tj.items.handlers.NotifiableLargeItemStackHandler;
 import tj.mui.TJGuiTextures;
+import tj.mui.widgets.TJModularUI;
+import tj.mui.widgets.impl.AdvancedGhostCircuitWidget;
 import tj.mui.widgets.impl.TJImageWidget;
 import tj.mui.widgets.impl.TJLabelWidget;
 import gregicadditions.GAValues;
@@ -122,25 +123,23 @@ public class MetaTileEntitySuperItemBus extends GAMetaTileEntityMultiblockPart i
         final IItemHandlerModifiable bus = this.isExport ? this.exportItems : this.importItems;
         final int tier = Math.min(3, this.getTier() / 3);
         final WidgetGroup widgetGroup = new WidgetGroup();
-        widgetGroup.addWidget(new TJLabelWidget(7, -19, 180, 19, TJGuiTextures.MACHINE_LABEL_2)
-                .setItemLabel(this.getStackForm()).setLocale(this.getMetaFullName()));
-        widgetGroup.addWidget(new TJImageWidget(169, 72 * tier, 18, 18, GuiTextures.DISPLAY));
-        widgetGroup.addWidget(new AdvancedTextWidget(170, 5 + 72 * tier, this::addDisplayText, 0xFFFFFF));
-        widgetGroup.addWidget(new TJToggleButtonWidget(169, -18 + 72 * tier, 18, 18, TJGuiTextures.TOGGLE_UP_BUTTON, () -> false, this::onIncrement)
-                .addHoverTooltip(false, "machine.universal.toggle.increment.disabled")
-                .addHoverTooltip(true, "machine.universal.toggle.increment.enabled"));
-        widgetGroup.addWidget(new TJToggleButtonWidget(169, 18 + 72 * tier, 18, 18, TJGuiTextures.TOGGLE_DOWN_BUTTON, () -> false, this::onDecrement)
-                .addHoverTooltip(false, "machine.universal.toggle.decrement.disabled")
-                .addHoverTooltip(true, "machine.universal.toggle.decrement.enabled"));
-        widgetGroup.addWidget(new GhostCircuitWidget(this.ghostCircuitSlot, 169, 40 + 72 * tier));
         for (int i = 0; i < bus.getSlots(); i++) {
             widgetGroup.addWidget(new SlotWidget(bus, i, 7 + 18 * (i % 10), 14 + 18 * (i / 10), true, !this.isExport)
                     .setBackgroundTexture(GuiTextures.SLOT));
         }
-        return ModularUI.builder(GuiTextures.BORDERED_BACKGROUND, 196, 63 + 72 * tier)
-                .bindPlayerInventory(player.inventory, -18 + 72 * tier)
+        return TJModularUI.builder(this.getHolder(), player)
+                .setWidthHeight(196, 63 + 72 * tier)
+                .widget(new TJLabelWidget(7, -19, 180, 19, TJGuiTextures.MACHINE_LABEL_2)
+                        .setItemLabel(this.getStackForm()).setLocale(this.getMetaFullName()))
+                .widget(new TJImageWidget(169, 72 * tier, 18, 18, GuiTextures.DISPLAY))
+                .widget(new AdvancedTextWidget(170, 5 + 72 * tier, this::addDisplayText, 0xFFFFFF))
+                .widget(new TJToggleButtonWidget(169, -18 + 72 * tier, 18, 18, TJGuiTextures.TOGGLE_UP_BUTTON, () -> false, this::onIncrement)
+                        .addHoverTooltip(false, "machine.universal.toggle.increment.disabled")
+                        .addHoverTooltip(true, "machine.universal.toggle.increment.enabled"))
+                .widget(builder -> new AdvancedGhostCircuitWidget(this.ghostCircuitSlot, 169, 40 + 72 * tier)
+                        .addSelectorPanel(builder::widget))
                 .widget(widgetGroup)
-                .build(getHolder(), player);
+                .build();
     }
 
     private void addDisplayText(List<ITextComponent> textList) {
