@@ -90,11 +90,11 @@ public final class TextUtils {
     }
 
     public static TextBuilder.TooltipComponent text(String text) {
-        return new TextBuilder.TooltipComponent(text);
+        return new TextBuilder.TooltipComponent(false, text);
     }
 
     public static TextBuilder.TooltipComponent lang(String lang, Object... args) {
-        return new TextBuilder.TooltipComponent(lang, args);
+        return new TextBuilder.TooltipComponent(true, lang, args);
     }
 
     public static class TextBuilder {
@@ -166,10 +166,10 @@ public final class TextUtils {
             private String color = "";
             private String sep = " ";
 
-            private TooltipComponent(String text, Object... args) {
+            private TooltipComponent(boolean lang, String text, Object... args) {
+                this.lang = lang;
                 this.text = text;
                 this.args = args;
-                this.lang = args.length > 0;
             }
 
             public TooltipComponent setTextColor(String color) {
@@ -183,6 +183,7 @@ public final class TextUtils {
             }
 
             public void writeToBuffer(PacketBuffer buffer) {
+                buffer.writeBoolean(this.lang);
                 buffer.writeString(this.text);
                 buffer.writeString(this.color);
                 buffer.writeString(this.sep);
@@ -192,6 +193,7 @@ public final class TextUtils {
             }
 
             public static TooltipComponent readFromBuffer(PacketBuffer buffer) {
+                final boolean lang = buffer.readBoolean();
                 final String text = buffer.readString(Short.MAX_VALUE);
                 final String color = buffer.readString(Short.MAX_VALUE);
                 final String sep = buffer.readString(Short.MAX_VALUE);
@@ -199,7 +201,7 @@ public final class TextUtils {
                 for (int i = 0; i < args.length; i++) {
                     args[i] = NetworkUtils.readObjectFromBuffer(buffer);
                 }
-                return new TooltipComponent(text, args)
+                return new TooltipComponent(lang, text, args)
                         .setTextColor(color)
                         .setSep(sep);
             }
