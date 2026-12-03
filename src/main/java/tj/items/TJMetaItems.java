@@ -27,6 +27,7 @@ public final class TJMetaItems {
     public static MetaItem<?>.MetaValueItem ROBOT_ARM_ULV;
     public static MetaItem<?>.MetaValueItem SENSOR_ULV;
 
+    public static MetaItem<?>.MetaValueItem CREATIVE_SPRAY_CAN;
     public static MetaItem<?>.MetaValueItem GAUGE_DROPPER;
     public static MetaItem<?>.MetaValueItem TOOLBOX;
     public static MetaItem<?>.MetaValueItem CREATIVE_FLUID_COVER;

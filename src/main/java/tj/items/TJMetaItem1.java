@@ -32,6 +32,7 @@ public class TJMetaItem1 extends MaterialMetaItem {
 
     @Override
     public void registerSubItems() {
+        CREATIVE_SPRAY_CAN = this.addItem(982, "creative_spray_can").addComponents(new CreativeSprayCanBehavior());
         ELECTRIC_MOTOR_ULV = this.addItem(983, "electric.motor.ulv");
         ELECTRIC_PUMP_ULV = this.addItem(984, "electric.pump.ulv");
         CONVEYOR_MODULE_ULV = this.addItem(985, "conveyor.module.ulv");

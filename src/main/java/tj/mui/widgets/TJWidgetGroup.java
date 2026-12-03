@@ -17,6 +17,10 @@ public class TJWidgetGroup<R extends TJWidgetGroup<R>> extends WidgetGroup {
         this(Position.ORIGIN, Size.ZERO);
     }
 
+    public TJWidgetGroup(int x, int y) {
+        this(new Position(x, y));
+    }
+
     public TJWidgetGroup(Position position) {
         super(position);
     }
