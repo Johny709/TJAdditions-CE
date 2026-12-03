@@ -58,7 +58,7 @@ public class GaugeDropperBehavior implements IItemBehaviour, ItemUIFactory, IIte
         final NBTTagCompound compound = playerStack.getOrCreateSubCompound("settings");
         return ModularUI.builder(GuiTextures.BORDERED_BACKGROUND, 176, 166)
                 .widget(new TJLabelWidget(7, -18, 162, 18, TJGuiTextures.MACHINE_LABEL_2)
-                        .setItemLabel(TJMetaItems.TOOLBOX.getStackForm()).setLocale("metaitem.gauge_dropper.name"))
+                        .setItemLabel(TJMetaItems.GAUGE_DROPPER.getStackForm()).setLocale("metaitem.gauge_dropper.name"))
                 .widget(new NewTextFieldWidget<>(27, 30, 119, 18, true, () -> String.valueOf(compound.getInteger("capacity")), (text, id) -> compound.setInteger("capacity", (int) Math.min(Integer.MAX_VALUE, Long.parseLong(text))))
                         .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
                         .setUpdateOnTyping(true)
