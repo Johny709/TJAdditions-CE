@@ -87,6 +87,7 @@ public class CreativeSprayCanBehavior extends ColorSprayBehaviour implements IIt
                                 tab -> this.createSelectColorTab(tab, creativeSprayCan))
                         .addTab("metaitem.creative_spray_can.custom_color", creativeSprayCan,
                                 tab -> this.createCustomColorTab(tab, creativeSprayCan)))
+                .bindPlayerInventory(creativeSprayCan)
                 .build();
     }
 
