@@ -165,7 +165,7 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
                                 } else failPanel.openPanel();
                             }
                         })));
-        tab.add(new NewTextFieldWidget<>(30, 43, 116, 18, true)
+        tab.add(new NewTextFieldWidget<>(30, 38, 116, 18, true)
                 .setTextResponder((key, id) -> this.getEnderProfile().setChannel(key, id, this))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .setBackgroundText("machine.universal.toggle.current.channel")
@@ -174,7 +174,7 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
                 .setTextSupplier(this::getChannel)
                 .setMaxStringLength(256)
                 .setUpdateOnTyping(true));
-        tab.add(new NewTextFieldWidget<>(30, 20, 116, 18, true)
+        tab.add(new NewTextFieldWidget<>(30, 15, 116, 18, true)
                 .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
                 .setBackgroundText("metaitem.ender_cover.transfer")
                 .setTextResponder(this::setTransferRate)
@@ -182,7 +182,7 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
                 .setUpdateOnTyping(true)
                 .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("metaitem.ender_cover.transfer",
                         this.getTransferRate()))));
-        tab.add(new NewTextFieldWidget<>(30, 147, 116, 18, true)
+        tab.add(new NewTextFieldWidget<>(30, 143, 116, 18, true)
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .setTextResponder((result, id) -> search[0] = result)
                 .setBackgroundText("machine.universal.search")
@@ -312,7 +312,7 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
                                 } else failPanel.openPanel();
                             }
                         })));
-        tab.add(new NewTextFieldWidget<>(30, 20, 116, 18, true)
+        tab.add(new NewTextFieldWidget<>(30, 15, 116, 18, true)
                 .setTextResponder((key, id) -> this.getEnderProfile().setFrequency(key, id, this))
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .setBackgroundText("machine.universal.toggle.current.frequency")
@@ -326,7 +326,7 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
                 .setButtonId(player.getUniqueID().toString())
                 .setToggleButtonResponder(this.getEnderProfile()::setPublic)
                 .addToggleTextures(UNLOCK_LOCK));
-        tab.add(new NewTextFieldWidget<>(30, 147, 116, 18, true)
+        tab.add(new NewTextFieldWidget<>(30, 143, 116, 18, true)
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .setTextResponder((result, id) -> search[1] = result)
                 .setBackgroundText("machine.universal.search")

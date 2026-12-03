@@ -98,7 +98,7 @@ public class EnderFluidCover extends AbstractEnderCover<FluidTank> {
         final int amount = !empty ? fluid.amount : 0;
         keyEntry.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponentTranslation(name)
                 .appendText("\n")
-                .appendSibling(new TextComponentTranslation("gregtech.fluid.amount", amount, capacity))));
+                .appendSibling(new TextComponentTranslation("tj.machine.universal.fluid.stored", amount, capacity))));
     }
 
     @Override
