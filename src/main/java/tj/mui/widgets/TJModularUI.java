@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 public final class TJModularUI {
 
@@ -60,6 +61,11 @@ public final class TJModularUI {
         if (widget instanceof PanelWidgetGroup) {
             this.panelWidgetGroupQueue.add((PanelWidgetGroup) widget);
         } else this.widgetGroup.addWidget(widget);
+        return this;
+    }
+
+    public TJModularUI tabs(UnaryOperator<WidgetTabBuilder> tabBuilder) {
+        this.widgetGroup.addWidget(tabBuilder.apply(new WidgetTabBuilder()).build());
         return this;
     }
 

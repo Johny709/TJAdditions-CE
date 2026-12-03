@@ -3,10 +3,17 @@ package tj.items.behaviours;
 import appeng.api.util.AEColor;
 import appeng.tile.networking.TileCableBus;
 import gregtech.api.GTValues;
+import gregtech.api.block.machines.BlockMachine;
+import gregtech.api.gui.GuiTextures;
 import gregtech.api.gui.ModularUI;
+import gregtech.api.gui.Widget;
+import gregtech.api.gui.widgets.LabelWidget;
+import gregtech.api.gui.widgets.SliderWidget;
+import gregtech.api.gui.widgets.tab.VerticalTabListRenderer;
 import gregtech.api.items.gui.ItemUIFactory;
 import gregtech.api.items.gui.PlayerInventoryHolder;
 import gregtech.api.items.metaitem.stats.IItemColorProvider;
+import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.common.ConfigHolder;
 import gregtech.common.items.MetaItems;
 import gregtech.common.items.behaviors.ColorSprayBehaviour;
@@ -20,6 +27,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.EnumDyeColor;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.*;
 import net.minecraft.util.math.BlockPos;
@@ -30,11 +38,15 @@ import tj.mui.TJGuiTextures;
 import tj.mui.TJTextureArea;
 import tj.mui.widgets.ButtonWidget;
 import tj.mui.widgets.TJModularUI;
-import tj.mui.widgets.TJWidgetGroup;
+import tj.mui.widgets.impl.TJImageWidget;
 import tj.mui.widgets.impl.TJLabelWidget;
 import tj.util.TJItemUtils;
 
 import java.util.List;
+
+import static gregtech.api.gui.widgets.tab.VerticalTabListRenderer.HorizontalLocation.LEFT;
+import static gregtech.api.gui.widgets.tab.VerticalTabListRenderer.VerticalStartCorner.TOP;
+
 
 public class CreativeSprayCanBehavior extends ColorSprayBehaviour implements IItemColorProvider, ItemUIFactory {
 
@@ -67,20 +79,49 @@ public class CreativeSprayCanBehavior extends ColorSprayBehaviour implements IIt
     @Override
     public ModularUI createUI(PlayerInventoryHolder playerInventoryHolder, EntityPlayer entityPlayer) {
         final ItemStack creativeSprayCan = entityPlayer.getHeldItemMainhand();
-        final TJWidgetGroup<?> widgetGroup = new TJWidgetGroup<>(7, 7);
-        for (int i = 0; i < MetaItems.SPRAY_CAN_DYES.length; i++) {
-            final int index = i;
-            final ItemStack sprayCan = MetaItems.SPRAY_CAN_DYES[i].getStackForm();
-            widgetGroup.addWidget(new ButtonWidget<>(18 * (i % 9), 18 * (i / 9), 18, 18, "", clickData ->
-                    TJItemUtils.getCompoundFromStack(creativeSprayCan).setInteger("SprayColor", EnumDyeColor.values()[index].getMetadata()))
-                    .addBackgroundTextures(TJGuiTextures.EMPTY_BUTTON, TJTextureArea.item(sprayCan))
-                    .addHoverTooltip(sprayCan.getDisplayName()));
-        }
         return TJModularUI.builder(playerInventoryHolder, entityPlayer)
                 .widget(new TJLabelWidget(7, -18, 162, 18, TJGuiTextures.MACHINE_LABEL_2)
                         .setItemLabel(TJMetaItems.CREATIVE_SPRAY_CAN.getStackForm()).setLocale("metaitem.creative_spray_can.name"))
-                .widget(widgetGroup)
+                .tabs(tabBuilder -> tabBuilder.setTabListRenderer(() -> new VerticalTabListRenderer(TOP, LEFT))
+                        .addTab("metaitem.creative_spray_can.select_color", MetaItems.INFINITY_SPRAY_CAN.getStackForm(),
+                                tab -> this.createSelectColorTab(tab, creativeSprayCan))
+                        .addTab("metaitem.creative_spray_can.custom_color", creativeSprayCan,
+                                tab -> this.createCustomColorTab(tab, creativeSprayCan)))
                 .build();
+    }
+
+    private void createSelectColorTab(List<Widget> tab, ItemStack creativeSprayCan) {
+        tab.add(new LabelWidget(7, 7, "metaitem.creative_spray_can.select_color"));
+        for (int i = 0; i < MetaItems.SPRAY_CAN_DYES.length; i++) {
+            final int index = i;
+            final int x = 18 * (i % 9) + 7;
+            final int y = 18 * (i / 9) + 20;
+            final ItemStack sprayCan = MetaItems.SPRAY_CAN_DYES[i].getStackForm();
+            tab.add(new ButtonWidget<>(x, y, 18, 18, "", clickData -> {
+                creativeSprayCan.getOrCreateSubCompound("sprayColorRGB").setBoolean("enabled", false);
+                TJItemUtils.getCompoundFromStack(creativeSprayCan).setInteger("SprayColor", EnumDyeColor.values()[index].getMetadata());
+            }).addBackgroundTextures(TJGuiTextures.EMPTY_BUTTON, TJTextureArea.item(sprayCan))
+                    .addHoverTooltip(sprayCan.getDisplayName()));
+        }
+    }
+
+    private void createCustomColorTab(List<Widget> tab, ItemStack creativeSprayCan) {
+        final NBTTagCompound compound = creativeSprayCan.getOrCreateSubCompound("sprayColorRGB");
+        tab.add(new TJImageWidget(0, 0, 269, 82, GuiTextures.BORDERED_BACKGROUND));
+        tab.add(new LabelWidget(7, 7, "metaitem.creative_spray_can.custom_color"));
+        tab.add(new SliderWidget("", 7, 20, 255, 18, 0, 255, compound.getShort("red"), responder -> {
+            compound.setBoolean("enabled", true);
+            compound.setShort("red", (short) responder);
+        }));
+        tab.add(new SliderWidget("", 7, 40, 255, 18, 0, 255, compound.getShort("green"), responder -> {
+            compound.setBoolean("enabled", true);
+            compound.setShort("green", (short) responder);
+        }));
+        tab.add(new SliderWidget("", 7, 60, 255, 18, 0, 255, compound.getShort("blue"), responder -> {
+            compound.setBoolean("enabled", true);
+            compound.setShort("blue", (short) responder);
+        }));
+
     }
 
     @Override
@@ -89,10 +130,18 @@ public class CreativeSprayCanBehavior extends ColorSprayBehaviour implements IIt
         Block block = blockState.getBlock();
         final int meta = TJItemUtils.getCompoundFromStack(player.getHeldItemMainhand()).getInteger("SprayColor");
         final EnumDyeColor color = EnumDyeColor.byMetadata(meta);
-        return block.recolorBlock(world, pos, side, color) || this.tryPaintSpecialBlock(world, pos, block, player, color);
+        int rgb = -1;
+        final NBTTagCompound compoundRGB = player.getHeldItemMainhand().getOrCreateSubCompound("sprayColorRGB");
+        if (compoundRGB.getBoolean("enabled")) {
+            final int red = compoundRGB.getShort("red");
+            final int green = compoundRGB.getShort("green");
+            final int blue = compoundRGB.getShort("blue");
+            rgb = (red << 16) | (green << 8) | blue;
+        }
+        return this.tryPaintSpecialBlock(world, pos, block, player, color, rgb) || block.recolorBlock(world, pos, side, color);
     }
 
-    private boolean tryPaintSpecialBlock(World world, BlockPos pos, Block block, EntityPlayer player, EnumDyeColor color) {
+    private boolean tryPaintSpecialBlock(World world, BlockPos pos, Block block, EntityPlayer player, EnumDyeColor color, int rgb) {
         if (block == Blocks.GLASS) {
             IBlockState newBlockState = Blocks.STAINED_GLASS.getDefaultState()
                     .withProperty(BlockStainedGlass.COLOR, color);
@@ -103,6 +152,11 @@ public class CreativeSprayCanBehavior extends ColorSprayBehaviour implements IIt
             IBlockState newBlockState = Blocks.STAINED_GLASS_PANE.getDefaultState()
                     .withProperty(BlockStainedGlassPane.COLOR, color);
             world.setBlockState(pos, newBlockState);
+            return true;
+        }
+        final MetaTileEntity metaTileEntity = BlockMachine.getMetaTileEntity(world, pos);
+        if (metaTileEntity != null && metaTileEntity.getPaintingColor() != rgb && rgb >= 0) {
+            metaTileEntity.setPaintingColor(rgb);
             return true;
         }
         if (Loader.isModLoaded(GTValues.MODID_AE2)) {
@@ -119,6 +173,13 @@ public class CreativeSprayCanBehavior extends ColorSprayBehaviour implements IIt
 
     @Override
     public int getItemStackColor(ItemStack itemStack, int i) {
+        final NBTTagCompound compoundRGB = itemStack.getOrCreateSubCompound("sprayColorRGB");
+        if (compoundRGB.getBoolean("enabled")) {
+            final int red = compoundRGB.getShort("red");
+            final int green = compoundRGB.getShort("green");
+            final int blue = compoundRGB.getShort("blue");
+            return (red << 16) | (green << 8) | blue;
+        }
         final int meta = TJItemUtils.getCompoundFromStack(itemStack).getInteger("SprayColor");
         return EnumDyeColor.byMetadata(meta).colorValue;
     }
@@ -127,8 +188,13 @@ public class CreativeSprayCanBehavior extends ColorSprayBehaviour implements IIt
     public void addInformation(ItemStack itemStack, List<String> lines) {
         final int meta = TJItemUtils.getCompoundFromStack(itemStack).getInteger("SprayColor");
         final EnumDyeColor color = EnumDyeColor.byMetadata(meta);
+        final NBTTagCompound compoundRGB = itemStack.getOrCreateSubCompound("sprayColorRGB");
         lines.add(I18n.format("cover.creative.only"));
-        lines.add(I18n.format("behaviour.paintspray." + color.getTranslationKey() + ".tooltip"));
         lines.add(I18n.format("metaitem.creative_spray_can.description"));
+        lines.add(I18n.format("behaviour.paintspray." + color.getTranslationKey() + ".tooltip"));
+        lines.add(I18n.format("metaitem.creative_spray_can.custom_colors"));
+        lines.add(I18n.format("metaitem.creative_spray_can.custom_colors.red", compoundRGB.getShort("red")));
+        lines.add(I18n.format("metaitem.creative_spray_can.custom_colors.green", compoundRGB.getShort("green")));
+        lines.add(I18n.format("metaitem.creative_spray_can.custom_colors.blue", compoundRGB.getShort("blue")));
     }
 }

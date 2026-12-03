@@ -5,11 +5,15 @@ import gregtech.api.gui.widgets.tab.ItemTabInfo;
 import gregtech.api.gui.widgets.tab.TabListRenderer;
 import gregtech.api.util.Position;
 import net.minecraft.item.ItemStack;
+import tj.mui.TJHorizontoalTabListRenderer;
 import tj.mui.widgets.impl.PanelWidgetGroup;
 
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+
+import static tj.mui.TJHorizontoalTabListRenderer.HorizontalStartCorner.LEFT;
+import static tj.mui.TJHorizontoalTabListRenderer.VerticalLocation.TOP;
 
 public final class WidgetTabBuilder {
 
@@ -17,7 +21,7 @@ public final class WidgetTabBuilder {
     private final Queue<PanelWidgetGroup> panelWidgetGroupQueue = new ArrayDeque<>();
     private final List<Widget> widgetGroup = new ArrayList<>();
     private Position position = Position.ORIGIN;
-    private Supplier<TabListRenderer> tabListRenderer;
+    private Supplier<TabListRenderer> tabListRenderer = () -> new TJHorizontoalTabListRenderer(LEFT, TOP);
     private int offsetY;
 
     public WidgetTabBuilder setTabListRenderer(Supplier<TabListRenderer> tabListRenderer) {
