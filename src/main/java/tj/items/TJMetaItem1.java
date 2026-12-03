@@ -2,8 +2,11 @@ package tj.items;
 
 import gregicadditions.GAValues;
 import gregtech.api.items.materialitem.MaterialMetaItem;
+import gregtech.api.items.metaitem.MetaItem;
 import gregtech.api.unification.ore.OrePrefix;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
+import tj.TJ;
 import tj.TJValues;
 import tj.items.behaviours.*;
 import tj.util.TJUtility;
@@ -29,36 +32,36 @@ public class TJMetaItem1 extends MaterialMetaItem {
 
     @Override
     public void registerSubItems() {
-        ELECTRIC_MOTOR_ULV = addItem(983, "electric.motor.ulv");
-        ELECTRIC_PUMP_ULV = addItem(984, "electric.pump.ulv");
-        CONVEYOR_MODULE_ULV = addItem(985, "conveyor.module.ulv");
-        ELECTRIC_PISTON_ULV = addItem(986, "electric.piston.ulv");
-        ROBOT_ARM_ULV = addItem(987, "robot.arm.ulv");
-        FIELD_GENERATOR_ULV = addItem(988, "field.generator.ulv");
-        EMITTER_ULV = addItem(989, "emitter.ulv");
-        SENSOR_ULV = addItem(990, "sensor.ulv");
-        FLUID_REGULATOR_ULV = addItem(991, "fluid.regulator.ulv");
-        GAUGE_DROPPER = addItem(992, "gauge_dropper").addComponents(new GaugeDropperBehavior()).setMaxStackSize(1);
-        VOID_ADVANCED_ITEM_COVER = addItem(993, "void_advanced_item_cover").addComponents(new VoidAdvancedItemCoverBehaviour());
-        VOID_ADVANCED_FLUID_COVER = addItem(994, "void_advanced_fluid_cover").addComponents(new VoidAdvancedFluidCoverBehaviour());
-        VOID_ADVANCED_ENERGY_COVER = addItem(995, "void_advanced_energy_cover").addComponents(new VoidAdvancedEnergyCoverBehaviour());
-        VOID_ITEM_COVER = addItem(996, "void_item_cover").addComponents(new VoidItemCoverBehaviour());
-        VOID_FLUID_COVER = addItem(997, "void_fluid_cover").addComponents(new VoidFluidCoverBehaviour());
-        VOID_ENERGY_COVER = addItem(998, "void_energy_cover").addComponents(new VoidEnergyCoverBehaviour());
-        TOOLBOX = addItem(999, "toolbox").addComponents(new ToolboxBehaviour()).setMaxStackSize(1);
-        CREATIVE_FLUID_COVER = addItem(1000, "creative.fluid.cover").addComponents(new CreativeFluidCoverBehaviour());
-        CREATIVE_ITEM_COVER = addItem(1001, "creative.item.cover").addComponents(new CreativeItemCoverBehaviour());
-        CREATIVE_ENERGY_COVER = addItem(1002, "creative.energy.cover").addComponents(new CreativeEnergyCoverBehaviour());
-        LINKING_DEVICE = addItem(1003,"item.linking.device").addComponents(new LinkingDeviceBehavior()).setMaxStackSize(1);
-        VOID_PLUNGER = addItem(1004, "void_plunger").addComponents(new VoidPlungerBehaviour()).setMaxStackSize(1);
-        NBT_READER = addItem(1005, "nbt_reader").addComponents(new NBTReaderBehaviour()).setMaxStackSize(1);
-        FLUID_REGULATOR_UHV = addItem(1059, "fluid.regulator.uhv");
-        FLUID_REGULATOR_UEV = addItem(1060, "fluid.regulator.uev");
-        FLUID_REGULATOR_UIV = addItem(1061, "fluid.regulator.uiv");
-        FLUID_REGULATOR_UMV = addItem(1062, "fluid.regulator.umv");
-        FLUID_REGULATOR_UXV = addItem(1063, "fluid.regulator.uxv");
-        FLUID_REGULATOR_MAX = addItem(1064, "fluid.regulator.max");
-        REMOTE_MULTIBLOCK_CONTROLLER = addItem(1065, "remote_multiblock_controller").addComponents(new RemoteMultiblockControllerBehaviour()).setMaxStackSize(1);
+        ELECTRIC_MOTOR_ULV = this.addItem(983, "electric.motor.ulv");
+        ELECTRIC_PUMP_ULV = this.addItem(984, "electric.pump.ulv");
+        CONVEYOR_MODULE_ULV = this.addItem(985, "conveyor.module.ulv");
+        ELECTRIC_PISTON_ULV = this.addItem(986, "electric.piston.ulv");
+        ROBOT_ARM_ULV = this.addItem(987, "robot.arm.ulv");
+        FIELD_GENERATOR_ULV = this.addItem(988, "field.generator.ulv");
+        EMITTER_ULV = this.addItem(989, "emitter.ulv");
+        SENSOR_ULV = this.addItem(990, "sensor.ulv");
+        FLUID_REGULATOR_ULV = this.addItem(991, "fluid.regulator.ulv");
+        GAUGE_DROPPER = this.addItem(992, "gauge_dropper").addComponents(new GaugeDropperBehavior()).setMaxStackSize(1);
+        VOID_ADVANCED_ITEM_COVER = this.addItem(993, "void_advanced_item_cover").addComponents(new VoidAdvancedItemCoverBehaviour());
+        VOID_ADVANCED_FLUID_COVER = this.addItem(994, "void_advanced_fluid_cover").addComponents(new VoidAdvancedFluidCoverBehaviour());
+        VOID_ADVANCED_ENERGY_COVER = this.addItem(995, "void_advanced_energy_cover").addComponents(new VoidAdvancedEnergyCoverBehaviour());
+        VOID_ITEM_COVER = this.addItem(996, "void_item_cover").addComponents(new VoidItemCoverBehaviour());
+        VOID_FLUID_COVER = this.addItem(997, "void_fluid_cover").addComponents(new VoidFluidCoverBehaviour());
+        VOID_ENERGY_COVER = this.addItem(998, "void_energy_cover").addComponents(new VoidEnergyCoverBehaviour());
+        TOOLBOX = this.addItem(999, "toolbox").addComponents(new ToolboxBehaviour()).setMaxStackSize(1);
+        CREATIVE_FLUID_COVER = this.addItem(1000, "creative.fluid.cover").addComponents(new CreativeFluidCoverBehaviour());
+        CREATIVE_ITEM_COVER = this.addItem(1001, "creative.item.cover").addComponents(new CreativeItemCoverBehaviour());
+        CREATIVE_ENERGY_COVER = this.addItem(1002, "creative.energy.cover").addComponents(new CreativeEnergyCoverBehaviour());
+        LINKING_DEVICE = this.addItem(1003,"item.linking.device").addComponents(new LinkingDeviceBehavior()).setMaxStackSize(1);
+        VOID_PLUNGER = this.addItem(1004, "void_plunger").addComponents(new VoidPlungerBehaviour()).setMaxStackSize(1);
+        NBT_READER = this.addItem(1005, "nbt_reader").addComponents(new NBTReaderBehaviour()).setMaxStackSize(1);
+        FLUID_REGULATOR_UHV = this.addItem(1059, "fluid.regulator.uhv");
+        FLUID_REGULATOR_UEV = this.addItem(1060, "fluid.regulator.uev");
+        FLUID_REGULATOR_UIV = this.addItem(1061, "fluid.regulator.uiv");
+        FLUID_REGULATOR_UMV = this.addItem(1062, "fluid.regulator.umv");
+        FLUID_REGULATOR_UXV = this.addItem(1063, "fluid.regulator.uxv");
+        FLUID_REGULATOR_MAX = this.addItem(1064, "fluid.regulator.max");
+        REMOTE_MULTIBLOCK_CONTROLLER = this.addItem(1065, "remote_multiblock_controller").addComponents(new RemoteMultiblockControllerBehaviour()).setMaxStackSize(1);
         TJUtility.addToArray(MOTORS, ELECTRIC_MOTOR_ULV, ELECTRIC_MOTOR_LV, ELECTRIC_MOTOR_MV, ELECTRIC_MOTOR_HV, ELECTRIC_MOTOR_EV, ELECTRIC_MOTOR_IV, ELECTRIC_MOTOR_LUV, ELECTRIC_MOTOR_ZPM, ELECTRIC_MOTOR_UV, ELECTRIC_MOTOR_UHV, ELECTRIC_MOTOR_UEV, ELECTRIC_MOTOR_UIV, ELECTRIC_MOTOR_UMV, ELECTRIC_MOTOR_UXV, ELECTRIC_MOTOR_MAX);
         TJUtility.addToArray(PUMPS, ELECTRIC_PUMP_ULV, ELECTRIC_PUMP_LV, ELECTRIC_PUMP_MV, ELECTRIC_PUMP_HV, ELECTRIC_PUMP_EV, ELECTRIC_PUMP_IV, ELECTRIC_PUMP_LUV, ELECTRIC_PUMP_ZPM, ELECTRIC_PUMP_UV, ELECTRIC_PUMP_UHV, ELECTRIC_PUMP_UEV, ELECTRIC_PUMP_UIV, ELECTRIC_PUMP_UMV, ELECTRIC_PUMP_UXV, ELECTRIC_PUMP_MAX);
         TJUtility.addToArray(CONVEYORS, CONVEYOR_MODULE_ULV, CONVEYOR_MODULE_LV, CONVEYOR_MODULE_MV, CONVEYOR_MODULE_HV, CONVEYOR_MODULE_EV, CONVEYOR_MODULE_IV, CONVEYOR_MODULE_LUV, CONVEYOR_MODULE_ZPM, CONVEYOR_MODULE_UV, CONVEYOR_MODULE_UHV, CONVEYOR_MODULE_UEV, CONVEYOR_MODULE_UIV, CONVEYOR_MODULE_UMV, CONVEYOR_MODULE_UXV, CONVEYOR_MODULE_MAX);
@@ -70,22 +73,22 @@ public class TJMetaItem1 extends MaterialMetaItem {
         TJUtility.addToArray(FLUID_REGULATORS, FLUID_REGULATOR_ULV, FLUID_REGULATOR_LV, FLUID_REGULATOR_MV, FLUID_REGULATOR_HV, FLUID_REGULATOR_EV, FLUID_REGULATOR_IV, FLUID_REGULATOR_LUV, FLUID_REGULATOR_ZPM, FLUID_REGULATOR_UV, FLUID_REGULATOR_UHV, FLUID_REGULATOR_UEV, FLUID_REGULATOR_UIV, FLUID_REGULATOR_UMV, FLUID_REGULATOR_UXV, FLUID_REGULATOR_MAX);
 
         for (int i = 0; i < UNIVERSAL_CIRCUITS.length; i++) { // occupies range 1006 - 1021
-            UNIVERSAL_CIRCUITS[i] = addItem(1006 + i, GAValues.VN[i].toLowerCase() + "_universal_circuit").setUnificationData(OrePrefix.circuit, CIRCUIT_TIERS[i]);
+            UNIVERSAL_CIRCUITS[i] = this.addItem(1006 + i, GAValues.VN[i].toLowerCase() + "_universal_circuit").setUnificationData(OrePrefix.circuit, CIRCUIT_TIERS[i]);
         }
         int enderCoverID = 1022; // occupies range 1022 - 1058
         for (int i = 0; i < ENDER_FLUID_COVERS.length; i++) {
-            ENDER_FLUID_COVERS[i] = addItem(enderCoverID++, "ender_fluid_cover_" + GAValues.VN[i + 3].toLowerCase()).addComponents(new EnderCoverBehaviour(EnderCoverBehaviour.EnderCoverType.FLUID,i + 3));
-            ENDER_ITEM_COVERS[i] = addItem(enderCoverID++, "ender_item_cover_" + GAValues.VN[i + 3].toLowerCase()).addComponents(new EnderCoverBehaviour(EnderCoverBehaviour.EnderCoverType.ITEM, i + 3));
-            ENDER_ENERGY_COVERS[i] = addItem(enderCoverID++, "ender_energy_cover_" + GAValues.VN[i + 3].toLowerCase()).addComponents(new EnderCoverBehaviour(EnderCoverBehaviour.EnderCoverType.ENERGY, i + 3));
+            ENDER_FLUID_COVERS[i] = this.addItem(enderCoverID++, "ender_fluid_cover_" + GAValues.VN[i + 3].toLowerCase()).addComponents(new EnderCoverBehaviour(EnderCoverBehaviour.EnderCoverType.FLUID,i + 3));
+            ENDER_ITEM_COVERS[i] = this.addItem(enderCoverID++, "ender_item_cover_" + GAValues.VN[i + 3].toLowerCase()).addComponents(new EnderCoverBehaviour(EnderCoverBehaviour.EnderCoverType.ITEM, i + 3));
+            ENDER_ENERGY_COVERS[i] = this.addItem(enderCoverID++, "ender_energy_cover_" + GAValues.VN[i + 3].toLowerCase()).addComponents(new EnderCoverBehaviour(EnderCoverBehaviour.EnderCoverType.ENERGY, i + 3));
         }
         for (int i = 0; i < DUAL_COVERS.length; i++) { // occupies range 1170 - 1184
-            DUAL_COVERS[i] = addItem(1170 + i, "dual_cover." + GAValues.VN[i].toLowerCase()).addComponents(new DualCoverBehaviour(i));
+            DUAL_COVERS[i] = this.addItem(1170 + i, "dual_cover." + GAValues.VN[i].toLowerCase()).addComponents(new DualCoverBehaviour(i));
         }
         for (int i = 0; i < DUAL_COVERS.length; i++) { // occupies range 1185 - 1199
-            CONTROLLABLE_DUAL_COVERS[i] = addItem(1185 + i, "controllable_dual_cover." + GAValues.VN[i].toLowerCase()).addComponents(new ControllableDualCoverBehaviour(i));
+            CONTROLLABLE_DUAL_COVERS[i] = this.addItem(1185 + i, "controllable_dual_cover." + GAValues.VN[i].toLowerCase()).addComponents(new ControllableDualCoverBehaviour(i));
         }
         for (int i = 0; i < TURBINE_UPGRADES.length; i++) { // occupies range 1200 - 1205
-            TURBINE_UPGRADES[i] = addItem(1200 + i, "turbine_upgrade").addComponents(new TurbineUpgradeBehaviour(TJValues.VC[i + GAValues.UHV], 4 + 4 * i)).setMaxStackSize(1);
+            TURBINE_UPGRADES[i] = this.addItem(1200 + i, "turbine_upgrade").addComponents(new TurbineUpgradeBehaviour(TJValues.VC[i + GAValues.UHV], 4 + 4 * i)).setMaxStackSize(1);
         }
     }
 
@@ -93,5 +96,10 @@ public class TJMetaItem1 extends MaterialMetaItem {
     @Override
     public ItemStack getContainerItem(ItemStack stack) {
         return stack.copy();
+    }
+
+    @Override
+    public ResourceLocation createItemModelPath(MetaItem<?>.MetaValueItem metaValueItem, String postfix) {
+        return new ResourceLocation(TJ.MODID, this.formatModelPath(metaValueItem) + postfix);
     }
 }

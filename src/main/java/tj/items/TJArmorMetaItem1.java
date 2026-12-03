@@ -9,12 +9,14 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 import net.minecraftforge.fluids.capability.IFluidTankProperties;
 import net.minecraftforge.items.ItemHandlerHelper;
+import tj.TJ;
 import tj.TJValues;
 import tj.items.behaviours.ModularArmorBehaviour;
 
@@ -65,5 +67,10 @@ public class TJArmorMetaItem1 extends ArmorMetaItem<ArmorMetaItem<?>.ArmorMetaVa
         for (IItemBehaviour behaviour : getBehaviours(itemStack)) {
             behaviour.addInformation(itemStack, lines);
         }
+    }
+
+    @Override
+    public ResourceLocation createItemModelPath(ArmorMetaItem<?>.ArmorMetaValueItem metaValueItem, String postfix) {
+        return new ResourceLocation(TJ.MODID, this.formatModelPath(metaValueItem) + postfix);
     }
 }

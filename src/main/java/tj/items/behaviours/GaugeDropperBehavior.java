@@ -1,6 +1,5 @@
 package tj.items.behaviours;
 
-import gregtech.api.GTValues;
 import gregtech.api.gui.GuiTextures;
 import gregtech.api.gui.ModularUI;
 import gregtech.api.gui.widgets.WidgetGroup;
@@ -21,6 +20,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.templates.FluidHandlerItemStack;
+import tj.TJ;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
 import tj.mui.TJTextureArea;
@@ -37,7 +37,7 @@ import static tj.mui.TJGuiTextures.*;
 
 public class GaugeDropperBehavior implements IItemBehaviour, ItemUIFactory, IItemCapabilityProvider {
 
-    private static final ResourceLocation OVERRIDE_KEY_LOCATION = new ResourceLocation(GTValues.MODID, "gauge_dropper_void");
+    private static final ResourceLocation OVERRIDE_KEY_LOCATION = new ResourceLocation(TJ.MODID, "gauge_dropper_void");
 
     @Override
     public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand) {
@@ -48,7 +48,8 @@ public class GaugeDropperBehavior implements IItemBehaviour, ItemUIFactory, IIte
 
     @Override
     public void onAddedToItem(MetaItem.MetaValueItem metaValueItem) {
-        metaValueItem.getMetaItem().addPropertyOverride(OVERRIDE_KEY_LOCATION, (stack, world, entity) -> this.isVoiding(stack) ? 1.0F : 0.0F);
+        metaValueItem.getMetaItem().addPropertyOverride(OVERRIDE_KEY_LOCATION, (stack, world, entity) ->
+                entity != null && this.isVoiding(stack) ? 1.0F : 0.0F);
     }
 
     @Override
