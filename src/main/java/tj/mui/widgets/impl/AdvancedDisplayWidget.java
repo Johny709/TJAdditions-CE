@@ -271,7 +271,7 @@ public class AdvancedDisplayWidget extends Widget implements IIngredientSlot {
                     stackApplied = false;
                     totalHeight += 20;
                 }
-                maxStringWidth = Math.max(maxStringWidth, fontRenderer.getStringWidth(((ITextComponent) component.getValue()).getUnformattedText() + TextFormatting.RESET));
+                maxStringWidth = Math.max(maxStringWidth, fontRenderer.getStringWidth(TextUtils.getFormattedText((ITextComponent) component.getValue()) + TextFormatting.RESET));
                 totalHeight += 11;
             } else {
                 if (slot++ > 8 || !stackApplied) {
@@ -299,7 +299,7 @@ public class AdvancedDisplayWidget extends Widget implements IIngredientSlot {
         final FontRenderer fontRenderer = Minecraft.getMinecraft().fontRenderer;
         final int maxTextWidthResult = this.maxWidthLimit == 0 ? Integer.MAX_VALUE : this.maxWidthLimit;
         return displayText.stream()
-                .flatMap(component -> component.getValue() instanceof ITextComponent ? TextUtils.splitText((ITextComponent) component.getValue(), maxTextWidthResult, fontRenderer).stream()
+                .flatMap(component -> component.getValue() instanceof ITextComponent ? TextUtils.splitTextComponent((ITextComponent) component.getValue(), maxTextWidthResult, fontRenderer).stream()
                         .map(component2 -> new TextComponentWrapper<>(component2).setPriority(component.getPriority()).setAdvancedHoverComponent(component.getAdvancedHoverComponent()))
                         : Stream.of(component))
                 .sorted(Comparator.comparingInt(TextComponentWrapper::getPriority))
@@ -358,7 +358,7 @@ public class AdvancedDisplayWidget extends Widget implements IIngredientSlot {
                     widthApplied = 0;
                     heightApplied += 20;
                 }
-                fontRenderer.drawString(((ITextComponent) component.getValue()).getUnformattedText() + TextFormatting.RESET, x + widthApplied, y + heightApplied, color);
+                fontRenderer.drawString(TextUtils.getFormattedText((ITextComponent) component.getValue()) + TextFormatting.RESET, x + widthApplied, y + heightApplied, color);
                 heightApplied += 11;
             } else {
                 if (slot++ > 8 || !stackApplied) {

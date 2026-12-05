@@ -34,41 +34,54 @@ public final class TextUtils {
         return textComponent;
     }
 
-    public static List<ITextComponent> splitText(ITextComponent textComponent, int maxTextLength, FontRenderer fontRendererIn) {
-        boolean flag = false;
-        StringBuilder colorCode = new StringBuilder();
+    public static List<ITextComponent> splitTextComponent(ITextComponent textComponent, int maxTextLength, FontRenderer fontRendererIn) {
         final List<ITextComponent> textComponentList = new ArrayList<>();
-        final List<ITextComponent> siblings = new ArrayList<>(Collections.singleton(textComponent));
-        siblings.addAll(textComponent.getSiblings());
-        for (int i = 0; i < siblings.size(); i++) {
-            final ITextComponent sibling = siblings.get(i);
-            String text = sibling.getUnformattedComponentText();
+        if (fontRendererIn.getStringWidth(getFormattedText(textComponent)) <= maxTextLength) {
+            textComponentList.add(textComponent);
+            return textComponentList;
+        }
+        final List<ITextComponent> components = new ArrayList<>(Collections.singleton(textComponent));
+        addNestedSiblings(components, textComponent);
+        StringBuilder colorCode = new StringBuilder();
+        for (ITextComponent component : components) {
+            String text = component.getStyle().getFormattingCode() + component.getUnformattedComponentText();
             int textLeft = fontRendererIn.getStringWidth(text);
-            if (textLeft >= maxTextLength) {
-                for (; textLeft > 0; textLeft -= maxTextLength) {
-                    final String text1 = fontRendererIn.trimStringToWidth(text, Math.min(maxTextLength, textLeft), true);
-                    final String text2 = fontRendererIn.trimStringToWidth(text, Math.min(maxTextLength, textLeft));
-                    textComponent.appendSibling(new TextComponentString(colorCode + text1)
-                            .setStyle(sibling.getStyle().createShallowCopy()));
-                    textComponentList.add(textComponent);
-                    colorCode = new StringBuilder();
-                    for (int j = 0; j < text2.length(); j++) {
-                        final char letter = text2.charAt(j);
-                        if (i < text2.length() - 1 && letter == '§')
-                            colorCode.append(text2, j, j + 2);
-                    }
-                    textComponent = new TextComponentString("");
-                    text = text1;
-                }
-                if (i == 0) {
-                    flag = true;
-                    break;
+            for (; textLeft > 0; textLeft -= maxTextLength) {
+                final String trimmedText = fontRendererIn.trimStringToWidth(text, maxTextLength, false);
+                text = text.substring(trimmedText.length());
+                textComponentList.add(new TextComponentString(colorCode + trimmedText)
+                        .setStyle(component.getStyle()));
+                colorCode = new StringBuilder();
+                for (int j = 0; j < trimmedText.length(); j++) {
+                    final char letter = trimmedText.charAt(j);
+                    if (j < trimmedText.length() - 1 && letter == '§')
+                        colorCode.append(trimmedText, j, j + 2);
                 }
             }
         }
-        if (!flag)
-            textComponentList.add(textComponent);
         return textComponentList;
+    }
+
+    public static void addNestedSiblings(List<ITextComponent> textComponentList, ITextComponent textComponent) {
+        for (ITextComponent component : textComponent.getSiblings()) {
+            if (!textComponentList.contains(component))
+                textComponentList.add(component);
+            if (!component.getSiblings().isEmpty()) {
+                addNestedSiblings(textComponentList, component);
+            }
+        }
+    }
+
+    public static String getFormattedText(ITextComponent textComponent) {
+        final StringBuilder stringbuilder = new StringBuilder();
+        for (ITextComponent itextcomponent : textComponent) {
+            final String s = itextcomponent.getUnformattedComponentText();
+            if (!s.isEmpty()) {
+                stringbuilder.append(itextcomponent.getStyle().getFormattingCode());
+                stringbuilder.append(s);
+            }
+        }
+        return stringbuilder.toString();
     }
 
     public static String stringFromArgs(int start, int end, String... args) {
