@@ -33,6 +33,7 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -48,7 +49,6 @@ import tj.capability.impl.workable.BasicRecipeLogic;
 import tj.textures.TJOrientedOverlayRenderer;
 import tj.textures.TJTextures;
 import tj.util.TJItemUtils;
-import tj.util.TextUtils;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -108,8 +108,10 @@ public class MetaTileEntityParallelCircuitAssemblyLine extends TJRecipeMapMultib
                 .where('a', statePredicate(MetaBlocks.MUTLIBLOCK_CASING.getState(BlockMultiblockCasing.MultiblockCasingType.ASSEMBLER_CASING)))
                 .where('I', tilePredicate(inputBusPredicate()))
                 .where('O', statePredicate(this.getCasingState()).or(abilityPartPredicate(MultiblockAbility.EXPORT_ITEMS)))
-                .where('F', statePredicate(this.getCasingState()).or(abilityPartPredicate(MultiblockAbility.IMPORT_FLUIDS, GregicAdditionsCapabilities.MAINTENANCE_HATCH)))
-                .where('e', statePredicate(this.getCasingState()).or(abilityPartPredicate(MultiblockAbility.INPUT_ENERGY, GregicAdditionsCapabilities.INPUT_QBIT)))
+                .where('F', statePredicate(this.getCasingState()).or(abilityPartPredicate(MultiblockAbility.IMPORT_FLUIDS,
+                        GregicAdditionsCapabilities.MAINTENANCE_HATCH)))
+                .where('e', statePredicate(this.getCasingState()).or(abilityPartPredicate(MultiblockAbility.INPUT_ENERGY,
+                        GregicAdditionsCapabilities.INPUT_QBIT)))
                 .where('c', LargeSimpleRecipeMapMultiblockController.conveyorPredicate())
                 .where('r', LargeSimpleRecipeMapMultiblockController.robotArmPredicate())
                 .where('#', isAirPredicate())
@@ -128,7 +130,8 @@ public class MetaTileEntityParallelCircuitAssemblyLine extends TJRecipeMapMultib
         final int robotArm = context.getOrDefault("RobotArm", RobotArmCasing.CasingType.ROBOT_ARM_LV).getTier();
         final int tier = Math.min(conveyor, Math.min(robotArm, context.getOrDefault("frameworkTier", 0)));
         this.inputBusPos.addAll(context.getOrDefault("InputBuses", new HashSet<>()));
-        this.inputBusPos.sort(Comparator.comparingInt(pos -> Math.abs(pos.getX() - this.getPos().getX()) + Math.abs(pos.getY() - this.getPos().getY()) + Math.abs(pos.getZ() - this.getPos().getZ())));
+        this.inputBusPos.sort(Comparator.comparingInt(pos ->
+                Math.abs(pos.getX() - this.getPos().getX()) + Math.abs(pos.getY() - this.getPos().getY()) + Math.abs(pos.getZ() - this.getPos().getZ())));
         if (tier < GAValues.MAX) {
             this.maxVoltage = 8L << tier * 2;
             this.tier = tier;
@@ -150,10 +153,13 @@ public class MetaTileEntityParallelCircuitAssemblyLine extends TJRecipeMapMultib
     public boolean onScrewdriverClick(EntityPlayer playerIn, EnumHand hand, EnumFacing facing, CuboidRayTraceResult hitResult) {
         if (!this.getWorld().isRemote) {
             final int lastParallelLayer = this.parallelLayer;
-            this.parallelLayer = MathHelper.clamp(playerIn.isSneaking() ? this.parallelLayer - 1 : this.parallelLayer + 1, 1, TJConfig.parallelCircuitAssemblyLine.maximumSlices);
+            this.parallelLayer = MathHelper.clamp(playerIn.isSneaking() ? this.parallelLayer - 1 :
+                    this.parallelLayer + 1, 1, TJConfig.parallelCircuitAssemblyLine.maximumSlices);
             if (this.parallelLayer != lastParallelLayer) {
-                playerIn.sendMessage(TextUtils.addTranslationText(playerIn.isSneaking() ? "tj.multiblock.parallel.layer.decrement.success" : "tj.multiblock.parallel.layer.increment.success", this.parallelLayer));
-            } else playerIn.sendMessage(TextUtils.addTranslationText(playerIn.isSneaking() ? "tj.multiblock.parallel.layer.decrement.fail" : "tj.multiblock.parallel.layer.increment.fail", this.parallelLayer));
+                playerIn.sendMessage(new TextComponentTranslation(playerIn.isSneaking() ? "tj.multiblock.parallel.layer.decrement.success" :
+                        "tj.multiblock.parallel.layer.increment.success", "§b" + TJValues.thousandFormat.format(this.parallelLayer)));
+            } else playerIn.sendMessage(new TextComponentTranslation(playerIn.isSneaking() ? "tj.multiblock.parallel.layer.decrement.fail" :
+                    "tj.multiblock.parallel.layer.increment.fail", "§b" + TJValues.thousandFormat.format(this.parallelLayer)));
             this.resetStructure();
             this.writeCustomData(PARALLEL_LAYER, buf -> buf.writeInt(this.parallelLayer));
             this.markDirty();
@@ -269,7 +275,8 @@ public class MetaTileEntityParallelCircuitAssemblyLine extends TJRecipeMapMultib
                 inputBus = this.handler.getInputBusAt(i);
                 if (inputBus == null) return 0;
                 if (ingredient.getCount() > 0) {
-                    parallels = Math.min(parallels, TJItemUtils.extractFromItemHandlerByIngredient(inputBus, ingredient.getIngredient(), ingredient.getCount() * parallels, true) / ingredient.getCount());
+                    parallels = Math.min(parallels, TJItemUtils.extractFromItemHandlerByIngredient(inputBus, ingredient.getIngredient(),
+                            ingredient.getCount() * parallels, true) / ingredient.getCount());
                     if (parallels < 1) return 0;
                 } else if (!TJItemUtils.checkItemHandlerForIngredient(inputBus, ingredient.getIngredient()))
                     return 0;
@@ -282,7 +289,8 @@ public class MetaTileEntityParallelCircuitAssemblyLine extends TJRecipeMapMultib
             for (int i = 0; i < recipe.getInputs().size(); i++) {
                 final CountableIngredient ingredient = recipe.getInputs().get(i);
                 inputBus = this.handler.getInputBusAt(i);
-                TJItemUtils.extractFromItemHandlerByIngredientToList(inputBus, ingredient.getIngredient(), ingredient.getCount() * parallels, false, this.getItemInputs());
+                TJItemUtils.extractFromItemHandlerByIngredientToList(inputBus, ingredient.getIngredient(),
+                        ingredient.getCount() * parallels, false, this.getItemInputs());
             }
         }
     }

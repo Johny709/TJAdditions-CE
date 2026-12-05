@@ -56,7 +56,7 @@ import tj.mui.widgets.impl.*;
 import tj.items.TJMetaItems;
 import tj.util.TJFluidUtils;
 import tj.util.TJItemUtils;
-import tj.util.TextUtils;
+import tj.util.text.TextUtils;
 import tj.util.consumers.QuadConsumer;
 
 import javax.annotation.Nullable;

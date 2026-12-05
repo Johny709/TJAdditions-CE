@@ -26,7 +26,7 @@ import tj.items.handlers.LargeItemStackHandler;
 import tj.textures.TJSimpleOverlayRenderer;
 import tj.textures.TJTextures;
 import tj.util.EnderWorldData;
-import tj.util.TextUtils;
+import tj.util.text.TextUtils;
 import tj.util.map.Strategies;
 
 import java.util.List;
@@ -100,12 +100,13 @@ public class MetaTileEntityEnderItemBus extends AbstractEnderHatch<IItemHandlerM
     protected void addChannelText(ITextComponent keyEntry, String key, LargeItemStackHandler value) {
         final ItemStack item = value.getStackInSlot(0);
         final boolean empty = item.isEmpty();
-        final String name = !empty ? item.getTranslationKey() + ".name" : TextUtils.translate("metaitem.fluid_cell.empty");
+        final String name = !empty ? item.getTranslationKey() + ".name" : "metaitem.fluid_cell.empty";
         final int capacity = value.getCapacity();
         final int amount = !empty ? item.getCount() : 0;
         keyEntry.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponentTranslation(name)
                 .appendText("\n")
-                .appendText(TextUtils.translate("machine.universal.item.stored", TJValues.thousandFormat.format(amount), TJValues.thousandFormat.format(capacity)))));
+                .appendSibling(new TextComponentTranslation("machine.universal.item.stored", TJValues.thousandFormat.format(amount),
+                        TJValues.thousandFormat.format(capacity)))));
     }
 
     @Override

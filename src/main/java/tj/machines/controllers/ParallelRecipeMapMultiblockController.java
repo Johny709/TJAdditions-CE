@@ -33,7 +33,6 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import org.apache.commons.lang3.ArrayUtils;
 import org.lwjgl.input.Keyboard;
 import tj.TJValues;
 import tj.mui.widgets.WidgetTabBuilder;
@@ -46,7 +45,7 @@ import tj.machines.multiblock.BatchMode;
 import tj.multiblockpart.TJMultiblockAbility;
 import tj.multiblockpart.utility.MetaTileEntityMachineController;
 import tj.util.TJUtility;
-import tj.util.TextUtils;
+import tj.util.text.TextUtils;
 
 import javax.annotation.Nullable;
 import java.time.Instant;
@@ -369,15 +368,16 @@ public abstract class ParallelRecipeMapMultiblockController extends TJMultiblock
     @Override
     public boolean onScrewdriverClick(EntityPlayer playerIn, EnumHand hand, EnumFacing facing, CuboidRayTraceResult hitResult) {
         if (!this.getWorld().isRemote) {
-
-            int multiplier = Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) || Keyboard.isKeyDown(Keyboard.KEY_RCONTROL) ? 10 : 1;
-
+            final int multiplier = Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) || Keyboard.isKeyDown(Keyboard.KEY_RCONTROL) ? 10 : 1;
             final int lastParallelLayer = this.parallelLayer;
-            this.parallelLayer = MathHelper.clamp(playerIn.isSneaking() ? this.parallelLayer - multiplier : this.parallelLayer + multiplier, 1, this.getMaxParallel());
+            this.parallelLayer = MathHelper.clamp(playerIn.isSneaking() ? this.parallelLayer - multiplier :
+                    this.parallelLayer + multiplier, 1, this.getMaxParallel());
             if (this.parallelLayer != lastParallelLayer) {
-                playerIn.sendMessage(TextUtils.addTranslationText(playerIn.isSneaking() ? "tj.multiblock.parallel.layer.decrement.success" : "tj.multiblock.parallel.layer.increment.success", this.parallelLayer));
+                playerIn.sendMessage(new TextComponentTranslation(playerIn.isSneaking() ? "tj.multiblock.parallel.layer.decrement.success" :
+                        "tj.multiblock.parallel.layer.increment.success", "§b" + TJValues.thousandFormat.format(this.parallelLayer)));
                 this.recipeLogic.setLayer(this.parallelLayer, playerIn.isSneaking());
-            } else playerIn.sendMessage(TextUtils.addTranslationText(playerIn.isSneaking() ? "tj.multiblock.parallel.layer.decrement.fail" : "tj.multiblock.parallel.layer.increment.fail", this.parallelLayer));
+            } else playerIn.sendMessage(new TextComponentTranslation(playerIn.isSneaking() ? "tj.multiblock.parallel.layer.decrement.fail" :
+                    "tj.multiblock.parallel.layer.increment.fail", "§b" + TJValues.thousandFormat.format(this.parallelLayer)));
             this.resetStructure();
             this.writeCustomData(PARALLEL_LAYER, buf -> buf.writeInt(this.parallelLayer));
             this.markDirty();
@@ -444,12 +444,12 @@ public abstract class ParallelRecipeMapMultiblockController extends TJMultiblock
             if (this.recipeLogic.getRecipe(i) == null) {
                 final Recipe newRecipe = ((IRecipeMap) this.recipeMaps[this.getRecipeMapIndex()]).findByInputsAndOutputs(this.maxVoltage, itemInputs, itemOutputs, fluidInputs, fluidOutput);
                 this.recipeLogic.setRecipe(newRecipe, i);
-                player.sendMessage(newRecipe != null ? this.displayRecipe(TextUtils.addTranslationText("tj.multiblock.recipe.transfer.success", i + 1), newRecipe)
-                        : TextUtils.addTranslationText("tj.multiblock.recipe.transfer.fail_2", i + 1));
+                player.sendMessage(newRecipe != null ? this.displayRecipe(new TextComponentTranslation("tj.multiblock.recipe.transfer.success", "§b" + TJValues.thousandFormat.format(i + 1)), newRecipe)
+                        : new TextComponentTranslation("tj.multiblock.recipe.transfer.fail_2", "§b" + TJValues.thousandFormat.format(i + 1)));
                 return;
             }
         }
-        player.sendMessage(TextUtils.addTranslationText("tj.multiblock.recipe.transfer.fail"));
+        player.sendMessage(new TextComponentTranslation("tj.multiblock.recipe.transfer.fail"));
     }
 
     private ITextComponent displayRecipe(ITextComponent textComponent, Recipe recipe) {
@@ -464,7 +464,7 @@ public abstract class ParallelRecipeMapMultiblockController extends TJMultiblock
     }
 
     private ITextComponent displayItemInputs(Recipe recipe) {
-        final ITextComponent itemInputs = TextUtils.addTranslationText("tj.multiblock.parallel.advanced.itemInputs");
+        final ITextComponent itemInputs = new TextComponentTranslation("tj.multiblock.parallel.advanced.itemInputs");
         for (CountableIngredient item : recipe.getInputs()) {
             itemInputs.appendText("\n-");
             itemInputs.appendSibling(new TextComponentString("§6" + item.getIngredient().getMatchingStacks()[0].getDisplayName()));
@@ -475,7 +475,7 @@ public abstract class ParallelRecipeMapMultiblockController extends TJMultiblock
     }
 
     private ITextComponent displayItemOutputs(Recipe recipe) {
-        final ITextComponent itemOutputs = TextUtils.addTranslationText("tj.multiblock.parallel.advanced.itemOutputs");
+        final ITextComponent itemOutputs = new TextComponentTranslation("tj.multiblock.parallel.advanced.itemOutputs");
         for (ItemStack item : recipe.getOutputs()) {
             itemOutputs.appendText("\n-");
             itemOutputs.appendSibling(new TextComponentString("§6" + item.getDisplayName()));
@@ -488,13 +488,13 @@ public abstract class ParallelRecipeMapMultiblockController extends TJMultiblock
             itemOutputs.appendText(" §7{");
             itemOutputs.appendText("§6" + String.format("%,d", entry.getItemStack().getCount()) + "§7}");
             itemOutputs.appendText(" §7{");
-            itemOutputs.appendText("§6" + TextUtils.addTranslationText("gregtech.recipe.chance", entry.getChance() / 100, entry.getBoostPerTier() / 100) + "§7}");
+            itemOutputs.appendText("§6" + new TextComponentTranslation("gregtech.recipe.chance", entry.getChance() / 100, entry.getBoostPerTier() / 100) + "§7}");
         }
         return itemOutputs;
     }
 
     private ITextComponent displayFluids(List<FluidStack> fluidStacks, String fluidTextLocale) {
-        final ITextComponent fluidInputs = TextUtils.addTranslationText(fluidTextLocale);
+        final ITextComponent fluidInputs = new TextComponentTranslation(fluidTextLocale);
         for (FluidStack fluid : fluidStacks) {
             fluidInputs.appendText("\n-");
             fluidInputs.appendSibling(new TextComponentString("§b" + fluid.getLocalizedName()));

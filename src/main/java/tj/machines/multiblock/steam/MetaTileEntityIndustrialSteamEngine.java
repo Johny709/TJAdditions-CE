@@ -58,7 +58,7 @@ import tj.capability.impl.handler.ISteamHandler;
 import tj.mui.TJGuiTextures;
 import tj.mui.widgets.impl.TJToggleButtonWidget;
 import tj.util.TJFluidUtils;
-import tj.util.TextUtils;
+import tj.util.text.TextUtils;
 
 import javax.annotation.Nullable;
 import java.util.*;

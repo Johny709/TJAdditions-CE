@@ -15,7 +15,7 @@ import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import tj.mui.TextureAreaWrapper;
-import tj.util.TextUtils;
+import tj.util.text.TextBuilder;
 import tj.util.references.IntegerReference;
 
 import java.util.ArrayList;
@@ -35,9 +35,9 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
     protected final List<TextureArea> foregroundTextures = new ArrayList<>();
     protected final Int2ObjectMap<TextureArea> backgroundTextures = new Int2ObjectAVLTreeMap<>();
     protected final Int2ObjectMap<String> tooltips = new Int2ObjectAVLTreeMap<>();
-    protected Consumer<TextUtils.TextBuilder> clientTooltipBuilder;
-    protected Consumer<TextUtils.TextBuilder> serverTooltipBuilder;
-    protected TextUtils.TextBuilder fromServerTooltipBuilder;
+    protected Consumer<TextBuilder> clientTooltipBuilder;
+    protected Consumer<TextBuilder> serverTooltipBuilder;
+    protected TextBuilder fromServerTooltipBuilder;
     protected BooleanSupplier activeSupplier;
     protected boolean isActive = true;
     protected int backgroundIndex;
@@ -94,7 +94,7 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
      * @param side if set to {@link Side#CLIENT}, text will be retrieved dynamically from client side and no syncing is required.
      *             if set to {@link Side#SERVER}, text will be retrieved dynamically from server side and will send packets to be synced in client side.
      */
-    public R setDynamicHoverTooltip(Side side, Consumer<TextUtils.TextBuilder> textBuilder) {
+    public R setDynamicHoverTooltip(Side side, Consumer<TextBuilder> textBuilder) {
         if (side == Side.CLIENT) {
             this.clientTooltipBuilder = textBuilder;
         } else this.serverTooltipBuilder = textBuilder;
@@ -145,7 +145,7 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
     @SideOnly(Side.CLIENT)
     protected void getTooltips(int mouseX, int mouseY, IntegerReference index, Int2ObjectMap<String> tooltips) {
         if (this.clientTooltipBuilder != null) {
-            final TextUtils.TextBuilder textBuilder = new TextUtils.TextBuilder();
+            final TextBuilder textBuilder = new TextBuilder();
             this.clientTooltipBuilder.accept(textBuilder);
             for (String tooltip : textBuilder.build())
                 tooltips.put(index.getAndIncrement(1), tooltip);
@@ -185,7 +185,7 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
         if (id == 10) {
             this.isActive = buffer.readBoolean();
         } else if (id == 11) {
-            this.fromServerTooltipBuilder = TextUtils.TextBuilder.readFromBuffer(buffer);
+            this.fromServerTooltipBuilder = TextBuilder.readFromBuffer(buffer);
         }
     }
 
@@ -199,7 +199,7 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
             }
         }
         if (this.serverTooltipBuilder != null) {
-            final TextUtils.TextBuilder textBuilder = new TextUtils.TextBuilder();
+            final TextBuilder textBuilder = new TextBuilder();
             this.serverTooltipBuilder.accept(textBuilder);
             this.writeUpdateInfo(11, textBuilder::writeToBuffer);
         }

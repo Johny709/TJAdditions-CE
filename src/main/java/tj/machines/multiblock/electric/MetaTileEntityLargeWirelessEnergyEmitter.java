@@ -60,7 +60,7 @@ import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidStack;
 import tj.util.TJFluidUtils;
 import tj.util.TJItemUtils;
-import tj.util.TextUtils;
+import tj.util.text.TextUtils;
 import tj.util.consumers.QuadConsumer;
 
 import javax.annotation.Nullable;

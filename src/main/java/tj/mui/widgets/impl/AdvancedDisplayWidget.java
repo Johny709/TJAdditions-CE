@@ -27,8 +27,8 @@ import tj.TJValues;
 import tj.machines.controllers.GUIDisplayBuilder;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
-import tj.util.TextUtils;
 import tj.util.consumers.QuadConsumer;
+import tj.util.text.TextUtils;
 import tj.util.wrappers.GTFluidStackWrapper;
 import tj.util.wrappers.GTItemStackWrapper;
 

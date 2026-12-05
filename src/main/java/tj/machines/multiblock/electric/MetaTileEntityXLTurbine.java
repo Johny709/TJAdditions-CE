@@ -52,7 +52,7 @@ import tj.mui.widgets.impl.TJSlotWidget;
 import tj.items.behaviours.TurbineUpgradeBehaviour;
 import tj.items.handlers.FilteredItemStackHandler;
 import tj.util.TJFluidUtils;
-import tj.util.TextUtils;
+import tj.util.text.TextUtils;
 import tj.util.TooltipHelper;
 
 import javax.annotation.Nonnull;

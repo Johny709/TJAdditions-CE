@@ -33,7 +33,7 @@ import tj.items.TJMetaItems;
 import tj.items.covers.ControllableDualCover;
 import tj.items.handlers.FilteredItemStackHandler;
 import tj.items.handlers.LargeItemStackHandler;
-import tj.util.TextUtils;
+import tj.util.text.TextUtils;
 import tj.util.map.Strategies;
 import tj.util.references.BooleanReference;
 import tj.util.references.IntegerReference;

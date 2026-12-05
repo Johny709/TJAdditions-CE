@@ -50,7 +50,7 @@ import tj.items.TJMetaItems;
 import tj.items.handlers.FilteredItemStackHandler;
 import tj.items.handlers.LargeItemStackHandler;
 import tj.util.TJItemUtils;
-import tj.util.TextUtils;
+import tj.util.text.TextUtils;
 import tj.util.map.Strategies;
 
 import java.util.List;

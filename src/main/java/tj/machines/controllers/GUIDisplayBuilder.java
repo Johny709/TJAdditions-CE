@@ -24,7 +24,6 @@ import tj.mui.widgets.impl.AdvancedDisplayWidget;
 import tj.mixin.gregtech.IMixinAbstractRecipeLogic;
 import tj.util.TJFluidUtils;
 import tj.util.TJUtility;
-import tj.util.TextUtils;
 import tj.util.map.Strategies;
 import tj.util.wrappers.GTFluidStackWrapper;
 import tj.util.wrappers.GTItemStackWrapper;
@@ -572,7 +571,10 @@ public final class GUIDisplayBuilder {
 
     public GUIDisplayBuilder addRecipeMapLine(RecipeMap<?> recipeMap) {
         return this.addTextComponent(new TextComponentTranslation("gtadditions.multiblock.universal.tooltip.1")
-                .appendSibling(withButton(new TextComponentString("§e[" + TextUtils.translate("recipemap." + recipeMap.getUnlocalizedName() + ".name") + "]"), recipeMap.getUnlocalizedName())));
+                .appendText("§e[")
+                .appendSibling(withButton(new TextComponentTranslation("recipemap." + recipeMap.getUnlocalizedName() + ".name"),
+                        recipeMap.getUnlocalizedName()))
+                .appendText("§e]"));
     }
 
     public GUIDisplayBuilder addTemperatureLine(long current, long max) {

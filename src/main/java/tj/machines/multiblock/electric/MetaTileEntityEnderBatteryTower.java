@@ -63,7 +63,7 @@ import tj.mui.widgets.impl.*;
 import tj.items.covers.EnderCoverProfile;
 import tj.util.EnderWorldData;
 import tj.util.TJItemUtils;
-import tj.util.TextUtils;
+import tj.util.text.TextUtils;
 import tj.util.references.ObjectReference;
 
 import javax.annotation.Nonnull;
@@ -612,14 +612,12 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
     private Consumer<List<ITextComponent>> addChannelDisplayText(int[] searchResults, int[][] patternFlags, String[] search) {
         return (textList) -> {
             int results = 0;
-            textList.add(new TextComponentString("§l" + TextUtils.translate("tj.multiblock.tab.channels") + "§r(§e" + searchResults[0]
-                    + "§r/§e" + this.getEnderProfile().getChannels().size() + "§r)"));
+            textList.add(new TextComponentTranslation("metaitem.ender_cover.tab_channels", "§e" + searchResults[0],
+                    "§e" + this.getEnderProfile().getChannels().size()));
             for (Map.Entry<String, BasicEnergyHandler> entry : this.getEnderProfile().getChannels().entrySet()) {
-                String text = entry.getKey();
-                if (!search[0].isEmpty() && !Pattern.compile(search[0], this.getFlags(patternFlags[0])).matcher(text).find())
-                    continue;
-
-                ITextComponent keyEntry = new TextComponentString(": [§a" + (++results) + "§r] " + text + (text.equals(this.channel) ? " §a<<<" : ""))
+                final String text = entry.getKey();
+                if (!search[0].isEmpty() && !Pattern.compile(search[0], this.getFlags(patternFlags[0])).matcher(text).find()) continue;
+                final ITextComponent keyEntry = new TextComponentString(": [§a" + (++results) + "§r] " + text + (text.equals(this.channel) ? " §a<<<" : ""))
                         .appendText("\n")
                         .appendSibling(TJAdvancedTextWidget.withButton(new TextComponentTranslation("machine.universal.linked.select")
                                 .setStyle(new Style().setColor(text.equals(this.channel) ? GRAY : YELLOW)), "select:channel:" + text))
@@ -639,13 +637,11 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
     private Consumer<List<ITextComponent>> addFrequencyDisplayText(int[] searchResults, int[][] patternFlags, String[] search) {
         return (textList) -> {
             int results = 0;
-            textList.add(new TextComponentString("§l" + TextUtils.translate("tj.multiblock.tab.frequencies") + "§r(§e" + searchResults[1]
-                    + "§r/§e" + this.getPlayerMap().size() + "§r)"));
+            textList.add(new TextComponentTranslation("metaitem.ender_cover.tab_frequencies", "§e" + searchResults[1],
+                    "§e" + this.getPlayerMap().size()));
             for (Map.Entry<String, EnderCoverProfile<BasicEnergyHandler>> entry : this.getPlayerMap().entrySet()) {
-                String text =  entry.getKey() != null ? entry.getKey() : "PUBLIC";
-                if (!search[1].isEmpty() && !Pattern.compile(search[1], this.getFlags(patternFlags[1])).matcher(text).find())
-                    continue;
-
+                final String text =  entry.getKey() != null ? entry.getKey() : "PUBLIC";
+                if (!search[1].isEmpty() && !Pattern.compile(search[1], this.getFlags(patternFlags[1])).matcher(text).find()) continue;
                 textList.add(new TextComponentString(": [§a" + (++results) + "§r] " + text + (text.equals(this.frequency) ? " §a<<<" : ""))
                         .appendText("\n")
                         .appendSibling(TJAdvancedTextWidget.withButton(new TextComponentTranslation("machine.universal.linked.select")
@@ -666,14 +662,12 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
     private Consumer<List<ITextComponent>> addPlayerDisplayText(int[] searchResults, int[][] patternFlags, String[] search) {
         return (textList) -> {
             int results = 0;
-            List<EntityPlayerMP> playerList = FMLCommonHandler.instance().getMinecraftServerInstance().getPlayerList().getPlayers();
-            textList.add(new TextComponentString("§l" + TextUtils.translate("tj.multiblock.tab.players") + "§r(§e" + searchResults[2]
-                    + "§r/§e" + playerList.size() + "§r)"));
+            final List<EntityPlayerMP> playerList = FMLCommonHandler.instance().getMinecraftServerInstance().getPlayerList().getPlayers();
+            textList.add(new TextComponentTranslation("metaitem.ender_cover.tab_players", "§e" + searchResults[2], "§e" + playerList.size()));
             for (EntityPlayer player : playerList) {
-                String text = player.getDisplayNameString();
-                if (!search[2].isEmpty() && !Pattern.compile(search[2], this.getFlags(patternFlags[2])).matcher(text).find())
-                    continue;
-                boolean contains = this.getEnderProfile().getAllowedUsers().containsKey(player.getUniqueID());
+                final String text = player.getDisplayNameString();
+                if (!search[2].isEmpty() && !Pattern.compile(search[2], this.getFlags(patternFlags[2])).matcher(text).find()) continue;
+                final boolean contains = this.getEnderProfile().getAllowedUsers().containsKey(player.getUniqueID());
                 textList.add(new TextComponentString(": [§a" + (++results) + "§r] " + text)
                         .setStyle(new Style().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponentString(text)))).appendText("\n")
                         .appendSibling(TJAdvancedTextWidget.withButton(new TextComponentTranslation("machine.universal.linked.add").

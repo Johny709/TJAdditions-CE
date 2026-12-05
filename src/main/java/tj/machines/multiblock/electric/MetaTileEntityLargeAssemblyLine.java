@@ -59,7 +59,6 @@ import tj.capability.impl.workable.BasicRecipeLogic;
 import tj.textures.TJOrientedOverlayRenderer;
 import tj.textures.TJTextures;
 import tj.util.TJItemUtils;
-import tj.util.TextUtils;
 
 import javax.annotation.Nullable;
 
@@ -78,7 +77,8 @@ public class MetaTileEntityLargeAssemblyLine extends TJMultiRecipeMapMultiblockC
     private int parallelLayer = 4;
 
     public MetaTileEntityLargeAssemblyLine(ResourceLocation metaTileEntityId) {
-        super(metaTileEntityId, true, false, 4,TJConfig.parallelCircuitAssemblyLine.maximumSlices, GARecipeMaps.ASSEMBLY_LINE_RECIPES);
+        super(metaTileEntityId, true, false, 4,TJConfig.parallelCircuitAssemblyLine.maximumSlices,
+                GARecipeMaps.ASSEMBLY_LINE_RECIPES);
     }
 
     @Override
@@ -121,7 +121,8 @@ public class MetaTileEntityLargeAssemblyLine extends TJMultiRecipeMapMultiblockC
         if (!this.isStructureFormed() || qubit < 1) return;
         if (this.qubitContainer.getQubitStored() >= qubit)
             builder.addTranslationLine(2, "tj.multiblock.large_assembly_line.qubit", qubit);
-        else builder.addTextComponent(new TextComponentTranslation("gtadditions.multiblock.not_enough_qubit").setStyle(new Style().setColor(TextFormatting.RED)), 2);
+        else builder.addTextComponent(new TextComponentTranslation("gtadditions.multiblock.not_enough_qubit")
+                .setStyle(new Style().setColor(TextFormatting.RED)), 2);
     }
 
     @Override
@@ -141,8 +142,10 @@ public class MetaTileEntityLargeAssemblyLine extends TJMultiRecipeMapMultiblockC
                 .where('X', statePredicate(this.getCasingState()).or(abilityPartPredicate(GregicAdditionsCapabilities.MAINTENANCE_HATCH)))
                 .where('I', tilePredicate(inputBusPredicate()))
                 .where('O', statePredicate(this.getCasingState()).or(abilityPartPredicate(MultiblockAbility.EXPORT_ITEMS)))
-                .where('F', statePredicate(this.getCasingState()).or(abilityPartPredicate(MultiblockAbility.IMPORT_FLUIDS, GregicAdditionsCapabilities.MAINTENANCE_HATCH)))
-                .where('e', statePredicate(this.getCasingState()).or(abilityPartPredicate(MultiblockAbility.INPUT_ENERGY, GregicAdditionsCapabilities.INPUT_QBIT)))
+                .where('F', statePredicate(this.getCasingState()).or(abilityPartPredicate(MultiblockAbility.IMPORT_FLUIDS,
+                        GregicAdditionsCapabilities.MAINTENANCE_HATCH)))
+                .where('e', statePredicate(this.getCasingState()).or(abilityPartPredicate(MultiblockAbility.INPUT_ENERGY,
+                        GregicAdditionsCapabilities.INPUT_QBIT)))
                 .where('c', LargeSimpleRecipeMapMultiblockController.conveyorPredicate())
                 .where('r', LargeSimpleRecipeMapMultiblockController.robotArmPredicate())
                 .where('#', isAirPredicate())
@@ -177,7 +180,8 @@ public class MetaTileEntityLargeAssemblyLine extends TJMultiRecipeMapMultiblockC
         final int tier = Math.min(conveyor, robotArm);
         this.qubitContainer = new QubitContainerList(this.getAbilities(GregicAdditionsCapabilities.INPUT_QBIT));
         this.inputBusPos.addAll(context.getOrDefault("InputBuses", new HashSet<>()));
-        this.inputBusPos.sort(Comparator.comparingInt(pos -> Math.abs(pos.getX() - this.getPos().getX()) + Math.abs(pos.getY() - this.getPos().getY()) + Math.abs(pos.getZ() - this.getPos().getZ())));
+        this.inputBusPos.sort(Comparator.comparingInt(pos ->
+                Math.abs(pos.getX() - this.getPos().getX()) + Math.abs(pos.getY() - this.getPos().getY()) + Math.abs(pos.getZ() - this.getPos().getZ())));
         if (tier < GAValues.MAX) {
             this.maxVoltage = 8L << tier * 2;
             this.tier = tier;
@@ -200,10 +204,13 @@ public class MetaTileEntityLargeAssemblyLine extends TJMultiRecipeMapMultiblockC
     public boolean onScrewdriverClick(EntityPlayer playerIn, EnumHand hand, EnumFacing facing, CuboidRayTraceResult hitResult) {
         if (!this.getWorld().isRemote) {
             final int lastParallelLayer = this.parallelLayer;
-            this.parallelLayer = MathHelper.clamp(playerIn.isSneaking() ? this.parallelLayer - 1 : this.parallelLayer + 1, 1, TJConfig.largeAssemblyLine.maximumSlices);
+            this.parallelLayer = MathHelper.clamp(playerIn.isSneaking() ? this.parallelLayer - 1 :
+                    this.parallelLayer + 1, 1, TJConfig.largeAssemblyLine.maximumSlices);
             if (this.parallelLayer != lastParallelLayer) {
-                playerIn.sendMessage(TextUtils.addTranslationText(playerIn.isSneaking() ? "tj.multiblock.parallel.layer.decrement.success" : "tj.multiblock.parallel.layer.increment.success", this.parallelLayer));
-            } else playerIn.sendMessage(TextUtils.addTranslationText(playerIn.isSneaking() ? "tj.multiblock.parallel.layer.decrement.fail" : "tj.multiblock.parallel.layer.increment.fail", this.parallelLayer));
+                playerIn.sendMessage(new TextComponentTranslation(playerIn.isSneaking() ? "tj.multiblock.parallel.layer.decrement.success" :
+                        "tj.multiblock.parallel.layer.increment.success", "§b" + TJValues.thousandFormat.format(this.parallelLayer)));
+            } else playerIn.sendMessage(new TextComponentTranslation(playerIn.isSneaking() ? "tj.multiblock.parallel.layer.decrement.fail" :
+                    "tj.multiblock.parallel.layer.increment.fail", "§b" + TJValues.thousandFormat.format(this.parallelLayer)));
             this.resetStructure();
             this.writeCustomData(PARALLEL_LAYER, buf -> buf.writeInt(this.parallelLayer));
             this.markDirty();
@@ -339,7 +346,8 @@ public class MetaTileEntityLargeAssemblyLine extends TJMultiRecipeMapMultiblockC
                 inputBus = this.handler.getInputBusAt(i);
                 if (inputBus == null) return 0;
                 if (ingredient.getCount() > 0) {
-                    parallels = Math.min(parallels, TJItemUtils.extractFromItemHandlerByIngredient(inputBus, ingredient.getIngredient(), ingredient.getCount() * parallels, true) / ingredient.getCount());
+                    parallels = Math.min(parallels, TJItemUtils.extractFromItemHandlerByIngredient(inputBus, ingredient.getIngredient(),
+                            ingredient.getCount() * parallels, true) / ingredient.getCount());
                     if (parallels < 1) return 0;
                 } else if (!TJItemUtils.checkItemHandlerForIngredient(inputBus, ingredient.getIngredient()))
                     return 0;
@@ -352,7 +360,8 @@ public class MetaTileEntityLargeAssemblyLine extends TJMultiRecipeMapMultiblockC
             for (int i = 0; i < recipe.getInputs().size(); i++) {
                 final CountableIngredient ingredient = recipe.getInputs().get(i);
                 inputBus = this.handler.getInputBusAt(i);
-                TJItemUtils.extractFromItemHandlerByIngredientToList(inputBus, ingredient.getIngredient(), ingredient.getCount() * parallels, false, this.getItemInputs());
+                TJItemUtils.extractFromItemHandlerByIngredientToList(inputBus, ingredient.getIngredient(),
+                        ingredient.getCount() * parallels, false, this.getItemInputs());
             }
         }
 

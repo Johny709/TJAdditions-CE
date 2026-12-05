@@ -42,7 +42,7 @@ import tj.mui.widgets.PopUpWidget;
 import tj.items.TJMetaItems;
 import tj.util.Counter;
 import tj.util.TJItemUtils;
-import tj.util.TextUtils;
+import tj.util.text.TextUtils;
 import tj.util.map.Strategies;
 import tj.util.wrappers.GTFluidStackWrapper;
 import tj.util.wrappers.GTItemStackWrapper;

@@ -37,7 +37,7 @@ import tj.items.handlers.FilteredItemStackHandler;
 import tj.mui.widgets.impl.AdvancedDisplayWidget;
 import tj.mui.widgets.impl.ScrollingWidgetGroup;
 import tj.mui.widgets.impl.TJSlotWidget;
-import tj.util.TextUtils;
+import tj.util.text.TextUtils;
 import tj.util.TooltipHelper;
 
 import javax.annotation.Nullable;
