@@ -42,7 +42,7 @@ public class TJArmorMetaItem1 extends ArmorMetaItem<ArmorMetaItem<?>.ArmorMetaVa
         if (item == null) return;
         String unlocalizedTooltip = "metaitem." + item.unlocalizedName + ".tooltip";
         if (I18n.hasKey(unlocalizedTooltip)) {
-            lines.addAll(Arrays.asList(I18n.format(unlocalizedTooltip).split("/n")));
+            lines.addAll(Arrays.asList(I18n.format(unlocalizedTooltip).split("\\\\n")));
         }
         final IElectricItem electricItem = itemStack.getCapability(GregtechCapabilities.CAPABILITY_ELECTRIC_ITEM, null);
         if (electricItem != null) {

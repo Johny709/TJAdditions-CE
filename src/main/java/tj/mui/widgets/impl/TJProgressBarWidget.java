@@ -101,7 +101,7 @@ public class TJProgressBarWidget extends Widget implements IIngredientSlot {
             if (this.isFluid && this.params != null && this.params.length > 0) {
                 format = ArrayUtils.addAll(this.params, TJValues.thousandFormat.format(this.progress), TJValues.thousandFormat.format(this.maxProgress), percentage);
             } else format = ArrayUtils.toArray(TJValues.thousandFormat.format(this.progress), TJValues.thousandFormat.format(this.maxProgress), percentage);
-            final List<String> hoverList = Arrays.asList(I18n.format(this.locale, format).split("/n"));
+            final List<String> hoverList = Arrays.asList(I18n.format(this.locale, format).split("\\\\n"));
             this.drawHoveringText(ItemStack.EMPTY, hoverList, 300, mouseX, mouseY);
         }
     }

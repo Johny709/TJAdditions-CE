@@ -167,7 +167,8 @@ public class TJToggleButtonWidget extends ButtonWidget<TJToggleButtonWidget> {
     public TJToggleButtonWidget addHoverTooltip(boolean active, TextFormatting textFormatting, String lang, Object... args) {
         if (isClientSide())
             lang = textFormatting.toString() + I18n.format(lang, args);
-        this.toggleTooltips.get(active ? 1 : 0).put(this.tooltipIndex++, lang);
+        for (String text : lang.split("\\\\n"))
+            this.toggleTooltips.get(active ? 1 : 0).put(this.tooltipIndex++, text);
         return this.thisWidget();
     }
 

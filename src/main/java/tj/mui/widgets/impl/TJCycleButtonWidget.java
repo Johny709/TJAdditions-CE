@@ -131,7 +131,8 @@ public class TJCycleButtonWidget<T extends Enum<T>> extends ButtonWidget<TJCycle
     public TJCycleButtonWidget<T> addHoverTooltip(int index, TextFormatting textFormatting, String lang, Object... args) {
         if (isClientSide())
             lang = textFormatting.toString() + I18n.format(lang, args);
-        this.cycleTooltips.get(index).put(this.tooltipIndex++, lang);
+        for (String text : lang.split("\\\\n"))
+            this.cycleTooltips.get(index).put(this.tooltipIndex++, text);
         return this.thisWidget();
     }
 

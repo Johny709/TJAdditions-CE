@@ -84,7 +84,8 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
     public R addHoverTooltip(TextFormatting textFormatting, String lang, Object... args) {
         if (isClientSide())
             lang = textFormatting.toString() + I18n.format(lang, args);
-        this.tooltips.put(this.tooltipIndex++, lang);
+        for (String text : lang.split("\\\\n"))
+            this.tooltips.put(this.tooltipIndex++, text);
         return this.thisWidget();
     }
 
@@ -148,11 +149,13 @@ public abstract class TJWidget<R extends TJWidget<R>> extends Widget {
             final TextBuilder textBuilder = new TextBuilder();
             this.clientTooltipBuilder.accept(textBuilder);
             for (String tooltip : textBuilder.build())
-                tooltips.put(index.getAndIncrement(1), tooltip);
+                for (String text : tooltip.split("\\\\n"))
+                    tooltips.put(index.getAndIncrement(1), text);
         }
         if (this.fromServerTooltipBuilder != null) {
             for (String tooltip : this.fromServerTooltipBuilder.build())
-                tooltips.put(index.getAndIncrement(1), tooltip);
+                for (String text : tooltip.split("\\\\n"))
+                    tooltips.put(index.getAndIncrement(1), text);
         }
     }
 

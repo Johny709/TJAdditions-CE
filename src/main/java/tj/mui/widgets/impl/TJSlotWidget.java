@@ -46,6 +46,7 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
 
     private final IItemHandler itemHandler;
     private final TJSlotItemHandler slotItemHandler;
+    private final Int2ObjectMap<Int2ObjectMap<String>> activeTooltips = new Int2ObjectOpenHashMap<>();
     private final Int2ObjectMap<Int2ObjectMap<TextureArea>> activeTextures = new Int2ObjectOpenHashMap<>();
     protected SlotLocationInfo slotLocationInfo = new SlotLocationInfo(false, false);
     private Supplier<IItemHandler> itemHandlerSupplier;
@@ -71,6 +72,8 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
         this.itemHandler = itemHandler;
         this.slotIndex = slotIndex;
         this.slotItemHandler = new TJSlotItemHandler(this.itemHandler, slotIndex, x, y);
+        this.activeTooltips.put(0, new Int2ObjectAVLTreeMap<>());
+        this.activeTooltips.put(1, new Int2ObjectAVLTreeMap<>());
         this.activeTextures.put(0, new Int2ObjectAVLTreeMap<>());
         this.activeTextures.put(1, new Int2ObjectAVLTreeMap<>());
     }
@@ -121,6 +124,40 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
         return this.thisWidget();
     }
 
+    /**
+     * Show components when mouse is hovered over this widget.
+     * The order of calling these methods matters and determines the order the tooltips are displayed.
+     * @param active if set to true, then this text will only be displayed if slot is active.
+     *               if set to false, then this text will only be displayed if slot is inactive.
+     */
+    public R addHoverTooltip(boolean active, String lang) {
+        return this.addHoverTooltip(active, lang, new Object[0]);
+    }
+
+    /**
+     * Show components when mouse is hovered over this widget.
+     * The order of calling these methods matters and determines the order the tooltips are displayed.
+     * @param active if set to true, then this text will only be displayed if slot is active.
+     *               if set to false, then this text will only be displayed if slot is inactive.
+     */
+    public R addHoverTooltip(boolean active, String lang, Object... args) {
+        return this.addHoverTooltip(active, TextFormatting.WHITE, lang, args);
+    }
+
+    /**
+     * Show components when mouse is hovered over this widget.
+     * The order of calling these methods matters and determines the order the tooltips are displayed.
+     * @param active if set to true, then this text will only be displayed if slot is active.
+     *               if set to false, then this text will only be displayed if slot is inactive.
+     */
+    public R addHoverTooltip(boolean active, TextFormatting textFormatting, String lang, Object... args) {
+        if (isClientSide())
+            lang = textFormatting.toString() + I18n.format(lang, args);
+        for (String text : lang.split("\\\\n"))
+            this.activeTooltips.get(active ? 1 : 0).put(this.tooltipIndex++, text);
+        return this.thisWidget();
+    }
+
     public R setSlotLocationInfo(boolean isPlayerInventory, boolean isHotbarSlot) {
         this.slotLocationInfo = new SlotLocationInfo(isPlayerInventory, isHotbarSlot);
         return this.thisWidget();
@@ -137,6 +174,7 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
     @SideOnly(Side.CLIENT)
     protected void getTooltips(int mouseX, int mouseY, IntegerReference index, Int2ObjectMap<String> tooltips) {
         super.getTooltips(mouseX, mouseY, index, tooltips);
+        tooltips.putAll(this.activeTooltips.get(this.isActive ? 1 : 0));
         if (!this.itemStack.isEmpty() && this.getItemHandler() != null) {
             final List<String> tooltipsList = new ArrayList<>(getItemToolTip(this.itemStack));
             tooltipsList.add(TextFormatting.GRAY + I18n.format("gregtech.item_list.item_stored", this.itemCount));

@@ -24,32 +24,35 @@ public final class TextUtils {
         addNestedSiblings(components, textComponent);
         StringBuilder colorCode = new StringBuilder();
         int textLengthApplied = 0;
-        for (int i = 0; i < components.size(); i++) {
-            final ITextComponent component = components.get(i);
-            String text = component.getStyle().getFormattingCode() + component.getUnformattedComponentText();
-            int textLeft = fontRendererIn.getStringWidth(text) + textLengthApplied;
-            for (int j = 0; textLeft > 0; j++, textLeft -= maxTextLength) {
-                final int trim = j == 0 ? maxTextLength - textLengthApplied : maxTextLength;
-                final String trimmedText = fontRendererIn.trimStringToWidth(text, trim, false);
-                if (trimmedText.isEmpty()) continue;
-                final int trimmedLength = trimmedText.length();
-                final int fontTrimmedLength = fontRendererIn.getStringWidth(trimmedText);
-                text = text.substring(trimmedLength);
-                if (i == 0 || textLengthApplied + fontTrimmedLength > maxTextLength) {
-                    textLengthApplied = 0;
-                    textComponentList.add(new TextComponentString(colorCode + trimmedText)
-                            .setStyle(component.getStyle()));
-                } else {
-                    textComponentList.get(textComponentList.size() - 1)
+        boolean firstText = true;
+        for (ITextComponent component : components) {
+            for (String text : (component.getStyle().getFormattingCode() + component.getUnformattedComponentText()).split("\\\\n")) {
+                int textLeft = fontRendererIn.getStringWidth(text) + textLengthApplied;
+                for (int i = 0; textLeft > 0; i++, textLeft -= maxTextLength) {
+                    final int trim = i == 0 ? maxTextLength - textLengthApplied : maxTextLength;
+                    final String trimmedText = fontRendererIn.trimStringToWidth(text, trim, false);
+                    if (trimmedText.isEmpty()) continue;
+                    final int trimmedLength = trimmedText.length();
+                    final int fontTrimmedLength = fontRendererIn.getStringWidth(trimmedText);
+                    text = text.substring(trimmedLength);
+                    if (firstText) {
+                        firstText = false;
+                        textComponentList.add(new TextComponentString(colorCode + trimmedText)
+                                .setStyle(component.getStyle()));
+                    } else if (textLengthApplied + fontTrimmedLength > maxTextLength) {
+                        textLengthApplied = 0;
+                        textComponentList.add(new TextComponentString(colorCode + trimmedText)
+                                .setStyle(component.getStyle()));
+                    } else textComponentList.get(textComponentList.size() - 1)
                             .appendSibling(new TextComponentString(colorCode + trimmedText)
                                     .setStyle(component.getStyle()));
-                }
-                textLengthApplied += fontTrimmedLength;
-                colorCode = new StringBuilder();
-                for (int k = 0; k < trimmedLength; k++) {
-                    final char letter = trimmedText.charAt(k);
-                    if (k < trimmedLength - 1 && letter == '§')
-                        colorCode.append(trimmedText, k, k + 2);
+                    textLengthApplied += fontTrimmedLength;
+                    colorCode = new StringBuilder();
+                    for (int j = 0; j < trimmedLength; j++) {
+                        final char letter = trimmedText.charAt(j);
+                        if (j < trimmedLength - 1 && letter == '§')
+                            colorCode.append(trimmedText, j, j + 2);
+                    }
                 }
             }
         }
