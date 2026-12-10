@@ -22,6 +22,7 @@ public class PanelWidgetGroup extends TJWidgetGroup<PanelWidgetGroup> {
     private BooleanConsumer openPanelListener;
     private BooleanConsumer closePanelListener;
     private boolean panelOpen;
+    private boolean initDrag;
     private boolean dragging;
     private int dragX;
     private int dragY;
@@ -68,8 +69,11 @@ public class PanelWidgetGroup extends TJWidgetGroup<PanelWidgetGroup> {
             return false;
         if (this.isMouseOverElement(mouseX, mouseY)) {
             this.dragging = true;
-            this.dragX = mouseX;
-            this.dragY = mouseY;
+            if (!this.initDrag) {
+                this.initDrag = true;
+                this.dragX = mouseX;
+                this.dragY = mouseY;
+            }
         }
         final boolean clicked = super.mouseClicked(mouseX, mouseY, button);
         this.dragging = !clicked;
