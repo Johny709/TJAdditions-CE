@@ -11,6 +11,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import tj.mui.widgets.TJWidgetGroup;
 
+import javax.annotation.Nonnull;
 import java.awt.*;
 import java.util.Collections;
 import java.util.List;
@@ -19,17 +20,22 @@ import java.util.List;
 public class PanelWidgetGroup extends TJWidgetGroup<PanelWidgetGroup> {
 
     private final TextureArea backgroundTexture;
+    private final Position originalPos;
+    @Nonnull
+    private Position relativePosition = new Position(0, 0);
     private BooleanConsumer openPanelListener;
     private BooleanConsumer closePanelListener;
     private boolean panelOpen;
-    private boolean initDrag;
     private boolean dragging;
+    private int lastDiffX;
+    private int lastDiffY;
     private int dragX;
     private int dragY;
 
     public PanelWidgetGroup(int x, int y, int width, int height, TextureArea backgroundTexture) {
         super(new Position(x, y), new Size(width, height));
         this.backgroundTexture = backgroundTexture;
+        this.originalPos = new Position(x, y);
     }
 
     public void setOpenPanelListener(BooleanConsumer openPanelListener) {
@@ -38,6 +44,18 @@ public class PanelWidgetGroup extends TJWidgetGroup<PanelWidgetGroup> {
 
     public void setClosePanelListener(BooleanConsumer closePanelListener) {
         this.closePanelListener = closePanelListener;
+    }
+
+    @Override
+    public void initWidget() {
+        super.initWidget();
+        this.relativePosition = new Position(this.getPosition().x, this.getPosition().y);
+    }
+
+    @Override
+    public void setParentPosition(Position parentPosition) {
+        super.setParentPosition(parentPosition);
+        this.relativePosition = new Position(this.getPosition().x, this.getPosition().y);
     }
 
     @Override
@@ -69,11 +87,8 @@ public class PanelWidgetGroup extends TJWidgetGroup<PanelWidgetGroup> {
             return false;
         if (this.isMouseOverElement(mouseX, mouseY)) {
             this.dragging = true;
-            if (!this.initDrag) {
-                this.initDrag = true;
-                this.dragX = mouseX;
-                this.dragY = mouseY;
-            }
+            this.dragX = mouseX;
+            this.dragY = mouseY;
         }
         final boolean clicked = super.mouseClicked(mouseX, mouseY, button);
         this.dragging = !clicked;
@@ -86,8 +101,8 @@ public class PanelWidgetGroup extends TJWidgetGroup<PanelWidgetGroup> {
         if (!this.panelOpen)
             return false;
         if (this.dragging && timeDragged > 1 && this.isMouseOverElement(mouseX, mouseY)) {
-            final int x = mouseX - this.dragX;
-            final int y = mouseY - this.dragY;
+            final int x = mouseX - this.dragX + this.lastDiffX + this.originalPos.x;
+            final int y = mouseY - this.dragY + this.lastDiffY + this.originalPos.y;
             this.setSelfPosition(new Position(x, y));
             this.writeClientAction(3, buffer -> {
                 buffer.writeInt(x);
@@ -100,6 +115,10 @@ public class PanelWidgetGroup extends TJWidgetGroup<PanelWidgetGroup> {
     @Override
     @SideOnly(Side.CLIENT)
     public boolean mouseReleased(int mouseX, int mouseY, int button) {
+        if (this.dragging) {
+            this.lastDiffX = this.getPosition().x - this.relativePosition.x;
+            this.lastDiffY = this.getPosition().y - this.relativePosition.y;
+        }
         this.dragging = false;
         if (!this.panelOpen)
             return false;
