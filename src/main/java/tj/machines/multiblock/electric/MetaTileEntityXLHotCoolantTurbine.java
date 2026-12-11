@@ -263,7 +263,7 @@ public class MetaTileEntityXLHotCoolantTurbine extends MetaTileEntityHotCoolantT
         tabBuilder.addTab("tj.multiblock.tab.rotor", GAMetaItems.HUGE_TURBINE_ROTOR.getStackForm(), rotorTab ->
                 rotorTab.add(new ScrollingWidgetGroup<>(10, -11, 187, 140)
                         .addSubWidget(new AdvancedDisplayWidget(0, 2, this::addRotorDisplayText, 0xFFFFFF)
-                                .setClickHandler(this::handleRotorDisplayClick)
+                                .addClickHandler(this::handleRotorDisplayClick)
                                 .setMaxWidthLimit(180))
                         .setResetScrollOnSizeChange(true)));
     }
@@ -271,7 +271,7 @@ public class MetaTileEntityXLHotCoolantTurbine extends MetaTileEntityHotCoolantT
     private void mainDisplayTab(List<Widget> widgetGroup) {
         widgetGroup.add(new ScrollingWidgetGroup<>(10, -11, 185, 140)
                 .addSubWidget(new AdvancedDisplayWidget(0, 0, this::addDisplayText, 0xFFFFFF)
-                        .setClickHandler(this::handleDisplayClick)
+                        .addClickHandler(this::handleDisplayClick)
                         .setMaxWidthLimit(180))
                 .setResetScrollOnSizeChange(true));
         widgetGroup.add(new TJToggleButtonWidget(175, 169, 18, 18, TJGuiTextures.TOGGLE_POWER_BUTTON, this::isWorkingEnabled, this::setWorkingEnabled)

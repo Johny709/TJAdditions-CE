@@ -256,7 +256,7 @@ public abstract class OldParallelRecipeMapMultiblockController extends TJMultibl
                     .setTooltipText("machine.universal.toggle.fluid_voiding"));
             workableTab.add(new ScrollingWidgetGroup<>(10, -15, 183, 142)
                     .addSubWidget(new AdvancedDisplayWidget(0, 2, this::addWorkableDisplayText, 0xFFFFFF)
-                            .setClickHandler(this::handleWorkableDisplayClick)
+                            .addClickHandler(this::handleWorkableDisplayClick)
                             .setMaxWidthLimit(180))
                     .setResetScrollOnSizeChange(true));
         });

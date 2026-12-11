@@ -27,7 +27,9 @@ import tj.TJValues;
 import tj.machines.controllers.GUIDisplayBuilder;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
+import tj.mui.widgets.TJWidget;
 import tj.util.consumers.QuadConsumer;
+import tj.util.consumers.TriConsumer;
 import tj.util.text.TextUtils;
 import tj.util.wrappers.GTFluidStackWrapper;
 import tj.util.wrappers.GTItemStackWrapper;
@@ -45,9 +47,10 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * More advanced form of {@link gregtech.api.gui.widgets.AdvancedTextWidget} that can also display items {@link net.minecraft.item.ItemStack} and fluids {@link net.minecraftforge.fluids.FluidStack}
+ * More advanced form of {@link gregtech.api.gui.widgets.AdvancedTextWidget} that can also display items {@link net.minecraft.item.ItemStack}
+ * and fluids {@link net.minecraftforge.fluids.FluidStack}
  */
-public class AdvancedDisplayWidget extends Widget implements IIngredientSlot {
+public class AdvancedDisplayWidget extends TJWidget<AdvancedDisplayWidget> implements IIngredientSlot {
 
     private final List<QuadConsumer<String, String, ClickData, EntityPlayer>> clickHandlers = new ArrayList<>();
     private final Consumer<GUIDisplayBuilder> textSupplier;
@@ -55,7 +58,6 @@ public class AdvancedDisplayWidget extends Widget implements IIngredientSlot {
 
     private List<TextComponentWrapper<?>> displayText = new ArrayList<>();
     private List<TextComponentWrapper<?>> hoverDisplayText;
-    private BiConsumer<String, ClickData> clickHandler;
     private String textId;
     private int maxWidthLimit;
     private int lastHoverX;
@@ -81,14 +83,19 @@ public class AdvancedDisplayWidget extends Widget implements IIngredientSlot {
         return this;
     }
 
-    public AdvancedDisplayWidget addClickHandler(QuadConsumer<String, String, ClickData, EntityPlayer> clickHandler) {
-        this.clickHandlers.add(clickHandler);
-        return this;
+    public AdvancedDisplayWidget addClickHandler(BiConsumer<String, ClickData> clickHandler) {
+        return this.addClickHandler((componentData, textId, clickData, player) ->
+                clickHandler.accept(componentData, clickData));
     }
 
-    public AdvancedDisplayWidget setClickHandler(BiConsumer<String, ClickData> clickHandler) {
-        this.clickHandler = clickHandler;
-        return this;
+    public AdvancedDisplayWidget addClickHandler(TriConsumer<String, String, ClickData> clickHandler) {
+        return this.addClickHandler((componentData, textId, clickData, player) ->
+                clickHandler.accept(componentData, textId, clickData));
+    }
+
+    public AdvancedDisplayWidget addClickHandler(QuadConsumer<String, String, ClickData, EntityPlayer> clickHandler) {
+        this.clickHandlers.add(clickHandler);
+        return this.thisWidget();
     }
 
     public AdvancedDisplayWidget setTextId(String textId) {
@@ -250,8 +257,6 @@ public class AdvancedDisplayWidget extends Widget implements IIngredientSlot {
             final ClickData clickData = ClickData.readFromBuf(buffer);
             final String textId = buffer.readString(Short.MAX_VALUE);
             final String componentData = buffer.readString(128);
-            if (this.clickHandler != null)
-                this.clickHandler.accept(componentData, clickData);
             for (QuadConsumer<String, String, ClickData, EntityPlayer> clickHandler : this.clickHandlers) {
                 clickHandler.accept(componentData, textId, clickData, player);
             }
@@ -523,6 +528,20 @@ public class AdvancedDisplayWidget extends Widget implements IIngredientSlot {
     private ItemStack getItemStackOreDict(List<ItemStack> stacks) {
         final int index = Math.min(stacks.size() - 1, this.tick % (stacks.size() * 20) / 20);
         return stacks.get(index);
+    }
+
+    public static ITextComponent withButton(ITextComponent textComponent, String componentData) {
+        Style style = textComponent.getStyle();
+        style.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "@!" + componentData));
+        style.setColor(TextFormatting.YELLOW);
+        return textComponent;
+    }
+
+    public static ITextComponent withButton(ITextComponent textComponent, String componentData, TextFormatting textFormatting) {
+        Style style = textComponent.getStyle();
+        style.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "@!" + componentData));
+        style.setColor(textFormatting);
+        return textComponent;
     }
 
     /**

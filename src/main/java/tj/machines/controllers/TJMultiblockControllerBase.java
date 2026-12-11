@@ -342,7 +342,7 @@ public abstract class TJMultiblockControllerBase extends MultiblockControllerBas
     protected void mainDisplayTab(List<Widget> widgetGroup) {
         widgetGroup.add(new ScrollingWidgetGroup<>(10, -11, 185, 140)
                 .addSubWidget(new AdvancedDisplayWidget(0, 0, this::addDisplayText, 0xFFFFFF)
-                        .setClickHandler(this::handleDisplayClick)
+                        .addClickHandler(this::handleDisplayClick)
                         .setMaxWidthLimit(180))
                 .setResetScrollOnSizeChange(true));
         widgetGroup.add(new TJToggleButtonWidget(175, 169, 18, 18, TOGGLE_POWER_BUTTON, this::isWorkingEnabled, this::setWorkingEnabled)

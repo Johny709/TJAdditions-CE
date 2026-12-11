@@ -4,12 +4,14 @@ import gregtech.api.capability.IMultipleTankHandler;
 import gregtech.api.capability.impl.FluidTankList;
 import gregtech.api.capability.impl.ItemHandlerList;
 import gregtech.api.unification.material.type.Material;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.IFluidTank;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import tj.capability.impl.handler.BasicEnergyHandler;
 
+import javax.annotation.Nonnull;
 import java.text.DecimalFormat;
 import java.util.Collections;
 
@@ -38,7 +40,13 @@ public final class TJValues {
 
     public static final IMultipleTankHandler DUMMY_FLUID_HANDLER = new FluidTankList(true);
 
-    public static final IItemHandlerModifiable DUMMY_ITEM_HANDLER = new ItemHandlerList(Collections.emptyList());
+    public static final IItemHandlerModifiable DUMMY_ITEM_HANDLER = new ItemHandlerList(Collections.emptyList()) {
+        @Nonnull
+        @Override
+        public ItemStack getStackInSlot(int slot) {
+            return ItemStack.EMPTY;
+        }
+    };
 
     public static final DecimalFormat thousandFormat = new DecimalFormat(",###");
 

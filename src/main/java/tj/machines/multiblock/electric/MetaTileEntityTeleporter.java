@@ -354,7 +354,7 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
                         .appendText("\n")
                         .appendSibling(withButton(new TextComponentString("[TP]"), tp))
                         .appendText(" ")
-                        .appendSibling(TJAdvancedTextWidget.withButton(new TextComponentTranslation("machine.universal.linked.select")
+                        .appendSibling(AdvancedTextWidget.withButton(new TextComponentTranslation("machine.universal.linked.select")
                                 .setStyle(new Style().setColor(key.equals(this.workableHandler.getSelectedPosName()) ? GRAY : YELLOW)), select))
                         .appendText(" ")
                         .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.remove"), remove))

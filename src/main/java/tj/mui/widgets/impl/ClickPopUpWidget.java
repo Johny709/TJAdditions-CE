@@ -50,32 +50,6 @@ public class ClickPopUpWidget extends ButtonPopUpWidget<ClickPopUpWidget> {
     }
 
     /**
-     * return true in the predicate for non-selected widgets to be visible but still can not be interacted. Adds a new popup every time this method is called.
-     * call {@link #addClosingButton(ButtonWidget)} before this to add closing buttons to close this popup.
-     * @param x X offset of widget group.
-     * @param y Y offset of widget group.
-     * @param width width of widget group.
-     * @param height height of widget group.
-     * @param textWidget text widget to activate this popup upon certain click conditions.
-     * @param add set to add this text widget to this widget group
-     * @param widgets widgets to add.
-     */
-    public ClickPopUpWidget addPopup(int x, int y, int width, int height, TJAdvancedTextWidget textWidget, boolean add, Predicate<TJWidgetGroup<?>> widgets) {
-        final TJWidgetGroup<?> widgetGroup = new TJWidgetGroup<>(new Position(x, y), new Size(width, height));
-        final boolean visible = widgets.test(widgetGroup);
-        textWidget.setTextId(String.valueOf(this.selectedIndex))
-                .addClickHandler(this::handleDisplayClick);
-        if (add)
-            widgetGroup.addWidget(textWidget);
-        for (Widget widget : this.pendingWidgets)
-            widgetGroup.addWidget(widget);
-        this.addWidget(widgetGroup);
-        this.pendingWidgets.clear();
-        this.widgetMap.put(this.selectedIndex++, Pair.of(visible, widgetGroup));
-        return this;
-    }
-
-    /**
      * if this predicate returns false, then this will activate the fail popup instead. call this before {@link #addFailPopup(int, int, int, int, Consumer)} method.
      * @param textCondition (componentData, textId, clickData, player) ->
      */

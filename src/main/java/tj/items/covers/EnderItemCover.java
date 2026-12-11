@@ -70,7 +70,7 @@ public class EnderItemCover extends AbstractEnderCover<LargeItemStackHandler> {
         panelWidgetGroup.addWidget(new ButtonWidget<>(57, 75, 18, 18, "", clickData -> panelWidgetGroup.closePanel())
                 .addHoverTooltip("tj.machine.universal.close_panel")
                 .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
-        tab.add(new TJSlotWidget<>(() -> this.handler, 0, 7, 38)
+        tab.add(new TJSlotWidget<>(this::getItemInventory, 0, 7, 38)
                 .addBackgroundTextures(SLOT));
         for (int i = 0; i < this.itemFilter.getSlots(); i++) {
             panelWidgetGroup.addWidget(new TJPhantomItemSlotWidget(18 * (i % 4) + 3, 18 * (i / 4) + 3, 18, 18, i, this.itemFilter,
@@ -151,6 +151,7 @@ public class EnderItemCover extends AbstractEnderCover<LargeItemStackHandler> {
         }
     }
 
+
     @Override
     protected int getPortalColor() {
         return 0xff3e00;
@@ -169,6 +170,10 @@ public class EnderItemCover extends AbstractEnderCover<LargeItemStackHandler> {
     @Override
     protected Object2ObjectMap<String, EnderCoverProfile<LargeItemStackHandler>> getPlayerMap() {
         return EnderWorldData.getINSTANCE().getItemChestPlayerMap();
+    }
+
+    private IItemHandler getItemInventory() {
+        return this.handler != null ? this.handler : TJValues.DUMMY_ITEM_HANDLER;
     }
 
     private void setFilterBlacklist(boolean isFilterBlacklist) {

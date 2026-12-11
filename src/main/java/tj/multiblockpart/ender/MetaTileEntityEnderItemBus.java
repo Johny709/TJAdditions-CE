@@ -16,6 +16,7 @@ import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.event.HoverEvent;
 import net.minecraftforge.fml.common.FMLCommonHandler;
+import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import tj.TJValues;
 import tj.mui.TJTextureArea;
@@ -87,7 +88,7 @@ public class MetaTileEntityEnderItemBus extends AbstractEnderHatch<IItemHandlerM
 
     @Override
     protected void addWidgets(Consumer<Widget> widget) {
-        widget.accept(new TJSlotWidget<>(() -> this.handler, 0, 7, 38)
+        widget.accept(new TJSlotWidget<>(this::getItemHandlerInventory, 0, 7, 38)
                 .addBackgroundTextures(SLOT));
     }
 
@@ -152,6 +153,10 @@ public class MetaTileEntityEnderItemBus extends AbstractEnderHatch<IItemHandlerM
     @Override
     protected Object2ObjectMap<String, EnderCoverProfile<LargeItemStackHandler>> getPlayerMap() {
         return EnderWorldData.getINSTANCE().getItemChestPlayerMap();
+    }
+
+    private IItemHandler getItemHandlerInventory() {
+        return this.handler != null ? this.handler : TJValues.DUMMY_ITEM_HANDLER;
     }
 
     private void setFilterBlacklist(boolean isFilterBlacklist) {

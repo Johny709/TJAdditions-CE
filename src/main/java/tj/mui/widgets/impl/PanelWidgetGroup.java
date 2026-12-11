@@ -38,10 +38,16 @@ public class PanelWidgetGroup extends TJWidgetGroup<PanelWidgetGroup> {
         this.originalPos = new Position(x, y);
     }
 
+    /**
+     * @param openPanelListener runs this listener everytime {@link #openPanel()} is called.
+     */
     public void setOpenPanelListener(BooleanConsumer openPanelListener) {
         this.openPanelListener = openPanelListener;
     }
 
+    /**
+     * @param closePanelListener runs this listener everytime {@link #closePanel()} is called.
+     */
     public void setClosePanelListener(BooleanConsumer closePanelListener) {
         this.closePanelListener = closePanelListener;
     }
@@ -158,7 +164,8 @@ public class PanelWidgetGroup extends TJWidgetGroup<PanelWidgetGroup> {
     }
 
     /**
-     * Opens this panel both on client and server
+     * Opens this panel both on client and server.
+     * Runs {@link #openPanelListener} everytime this is called if it's set.
      */
     public void openPanel() {
         if (this.openPanelListener != null)
@@ -171,7 +178,8 @@ public class PanelWidgetGroup extends TJWidgetGroup<PanelWidgetGroup> {
     }
 
     /**
-     * Closes this panel both on client and server
+     * Closes this panel both on client and server.
+     * Runs {@link #closePanelListener} everytime this is called if it's set.
      */
     public void closePanel() {
         if (this.closePanelListener != null)

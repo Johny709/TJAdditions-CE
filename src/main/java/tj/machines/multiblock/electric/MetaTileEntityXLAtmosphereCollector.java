@@ -147,7 +147,7 @@ public class MetaTileEntityXLAtmosphereCollector extends MetaTileEntityLargeAtmo
         tabBuilder.addTab("tj.multiblock.tab.rotor", GAMetaItems.HUGE_TURBINE_ROTOR.getStackForm(), rotorTab ->
                 rotorTab.add(new ScrollingWidgetGroup<>(10, -11, 185, 140)
                         .addSubWidget(new AdvancedDisplayWidget(0, 2, this::addRotorDisplayText, 0xFFFFFF)
-                                .setClickHandler(this::handleRotorDisplayClick)
+                                .addClickHandler(this::handleRotorDisplayClick)
                                 .setMaxWidthLimit(180))
                         .setResetScrollOnSizeChange(true)));
     }

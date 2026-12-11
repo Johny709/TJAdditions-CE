@@ -84,6 +84,8 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
         this.slotIndex = slotIndex;
         this.slotItemHandler = new TJSlotItemHandler(itemHandlerSupplier, slotIndex, x, y);
         this.itemHandlerSupplier = itemHandlerSupplier;
+        this.activeTooltips.put(0, new Int2ObjectAVLTreeMap<>());
+        this.activeTooltips.put(1, new Int2ObjectAVLTreeMap<>());
         this.activeTextures.put(0, new Int2ObjectAVLTreeMap<>());
         this.activeTextures.put(1, new Int2ObjectAVLTreeMap<>());
     }
@@ -364,7 +366,7 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
                         } else break;
                     } else if (this.slotGroup == null && (this.putItemsPredicate == null || this.putItemsPredicate.test(handStack))) {
                         // if this slot was not added to a slot group then let this slot handle the stack insertion
-                        newStack = TJItemUtils.insertOrSwap(this.itemHandler, this.slotIndex, handStack);
+                        newStack = TJItemUtils.insertOrSwap(this.getItemHandler(), this.slotIndex, handStack);
                     } else break;
                 } else if (button == 1) {
                     if (handStack.isEmpty()) {

@@ -165,7 +165,7 @@ public abstract class ParallelRecipeMapMultiblockController extends TJMultiblock
                     .addHoverTooltip(true, "machine.universal.toggle.fluid_voiding.enabled"));
             workableTab.add(new ScrollingWidgetGroup<>(10, -11, 185, 140)
                     .addSubWidget(new AdvancedDisplayWidget(0, 2, this::addWorkableDisplayText, 0xFFFFFF)
-                            .setClickHandler(this::handleWorkableDisplayClick)
+                            .addClickHandler(this::handleWorkableDisplayClick)
                             .setMaxWidthLimit(180))
                     .setResetScrollOnSizeChange(true));
         });

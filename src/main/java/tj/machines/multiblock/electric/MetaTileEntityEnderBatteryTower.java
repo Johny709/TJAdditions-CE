@@ -77,7 +77,6 @@ import java.util.regex.Pattern;
 import static gregicadditions.capabilities.GregicAdditionsCapabilities.MAINTENANCE_HATCH;
 import static gregtech.api.gui.GuiTextures.*;
 import static gregtech.api.gui.GuiTextures.TOGGLE_BUTTON_BACK;
-import static gregtech.api.gui.widgets.AdvancedTextWidget.withButton;
 import static gregtech.api.gui.widgets.ProgressWidget.MoveType.VERTICAL;
 import static gregtech.api.metatileentity.multiblock.MultiblockAbility.INPUT_ENERGY;
 import static gregtech.api.metatileentity.multiblock.MultiblockAbility.OUTPUT_ENERGY;
@@ -87,6 +86,7 @@ import static net.minecraft.util.text.TextFormatting.YELLOW;
 import static tj.mui.TJGuiTextures.*;
 import static tj.mui.TJGuiTextures.LIST_OVERLAY;
 import static tj.machines.multiblock.electric.MetaTileEntityLargeGreenhouse.glassPredicate;
+import static tj.mui.widgets.impl.AdvancedDisplayWidget.withButton;
 
 public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockController implements IProgressBar, IBatteryHandler,
         IEnderNotifiable<BasicEnergyHandler> {
@@ -177,9 +177,9 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
         final PanelWidgetGroup channelAddPanel = new PanelWidgetGroup(0, 61, 182, 60, BORDERED_BACKGROUND);
         final PanelWidgetGroup failPanel = TJGuiUtils.createFailPanel(player);
         tab.add(new ScrollingWidgetGroup<>(10, 34, 185, 96)
-                .addSubWidget(new TJAdvancedTextWidget(2, 3, this.addChannelDisplayText(searchResults, patternFlags, search),
-                        0xFFFFFF).setMaxWidthLimit(1000)
-                        .setClickHandler((componentData, clickData) -> {
+                .addSubWidget(new AdvancedDisplayWidget(2, 3, this.addChannelDisplayText(searchResults, patternFlags, search),
+                        0xFFFFFF).setMaxWidthLimit(180)
+                        .addClickHandler((componentData, clickData) -> {
                             final String[] components = componentData.split(":");
                             if (components[0].equals("select") && components[1].equals("channel")) {
                                 if (this.getEnderProfile().hasPermission(player.getUniqueID(), EnderCoverProfile.CAN_USE_CHANNEL)) {
@@ -319,9 +319,9 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
         final PanelWidgetGroup playerPermissionPanel = new PanelWidgetGroup(0, 0, 182, 100, BORDERED_BACKGROUND);
         final PanelWidgetGroup failPanel = TJGuiUtils.createFailPanel(player);
         tab.add(new ScrollingWidgetGroup<>(10, 11, 185, 119)
-                .addSubWidget(new TJAdvancedTextWidget(2, 3, this.addFrequencyDisplayText(searchResults, patternFlags, search),
-                        0xFFFFFF).setMaxWidthLimit(1000)
-                        .setClickHandler((componentData, clickData) -> {
+                .addSubWidget(new AdvancedDisplayWidget(2, 3, this.addFrequencyDisplayText(searchResults, patternFlags, search),
+                        0xFFFFFF).setMaxWidthLimit(180)
+                        .addClickHandler((componentData, clickData) -> {
                             final String[] components = componentData.split(":");
                             if (components[0].equals("select") && components[1].equals("frequency")) {
                                 if (this.getEnderProfile().hasPermission(player.getUniqueID(), EnderCoverProfile.CAN_USE_ENTRY)) {
@@ -450,9 +450,9 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
                 .addHoverTooltip("tj.machine.universal.close_panel")
                 .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
         allowedPlayersPanel.addWidget(new ScrollingWidgetGroup<>(3, 25, 178, 80)
-                .addSubWidget(new TJAdvancedTextWidget(2, 3, this.addPlayerDisplayText(searchResults, patternFlags, search),
-                        0xFFFFFF).setMaxWidthLimit(1000)
-                        .setClickHandler((componentData, clickData) -> {
+                .addSubWidget(new AdvancedDisplayWidget(2, 3, this.addPlayerDisplayText(searchResults, patternFlags, search),
+                        0xFFFFFF).setMaxWidthLimit(180)
+                        .addClickHandler((componentData, clickData) -> {
                             final String[] components = componentData.split(":");
                             if (this.getEnderProfile().getOwner() != null && this.getEnderProfile().getOwner().toString().equals(components[1])) {
                                 switch (components[0]) {
@@ -609,75 +609,74 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
         return flag;
     }
 
-    private Consumer<List<ITextComponent>> addChannelDisplayText(int[] searchResults, int[][] patternFlags, String[] search) {
-        return (textList) -> {
+    private Consumer<GUIDisplayBuilder> addChannelDisplayText(int[] searchResults, int[][] patternFlags, String[] search) {
+        return (builder) -> {
             int results = 0;
-            textList.add(new TextComponentTranslation("metaitem.ender_cover.tab_channels", "§e" + searchResults[0],
-                    "§e" + this.getEnderProfile().getChannels().size()));
+            builder.addTranslationLine("metaitem.ender_cover.tab_channels", searchResults[0], this.getEnderProfile().getChannels().size());
             for (Map.Entry<String, BasicEnergyHandler> entry : this.getEnderProfile().getChannels().entrySet()) {
                 final String text = entry.getKey();
                 if (!search[0].isEmpty() && !Pattern.compile(search[0], this.getFlags(patternFlags[0])).matcher(text).find()) continue;
-                final ITextComponent keyEntry = new TextComponentString(": [§a" + (++results) + "§r] " + text + (text.equals(this.channel) ? " §a<<<" : ""))
-                        .appendText("\n")
-                        .appendSibling(TJAdvancedTextWidget.withButton(new TextComponentTranslation("machine.universal.linked.select")
-                                .setStyle(new Style().setColor(text.equals(this.channel) ? GRAY : YELLOW)), "select:channel:" + text))
-                        .appendText(" ")
-                        .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.remove"),
-                                "remove:channel:" + text))
-                        .appendText(" ")
-                        .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.rename"),
-                                "rename:channel:" + text));
-                textList.add(keyEntry);
+                final ITextComponent keyEntry = new TextComponentString(": [§a" + (++results) + "§r] " + text + (text.equals(this.channel) ? " §a<<<" : ""));
                 this.addChannelText(keyEntry, entry.getKey(), entry.getValue());
+                builder.addTextComponent(keyEntry)
+                        .addTextComponent(new TextComponentString(" ")
+                                .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.select"),
+                                        "select:channel:" + text, text.equals(this.channel) ? GRAY : YELLOW))
+                                .appendText(" ")
+                                .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.remove"),
+                                        "remove:channel:" + text))
+                                .appendText(" ")
+                                .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.rename"),
+                                        "rename:channel:" + text)));
             }
             searchResults[0] = results;
         };
     }
 
-    private Consumer<List<ITextComponent>> addFrequencyDisplayText(int[] searchResults, int[][] patternFlags, String[] search) {
-        return (textList) -> {
+    private Consumer<GUIDisplayBuilder> addFrequencyDisplayText(int[] searchResults, int[][] patternFlags, String[] search) {
+        return (builder) -> {
             int results = 0;
-            textList.add(new TextComponentTranslation("metaitem.ender_cover.tab_frequencies", "§e" + searchResults[1],
-                    "§e" + this.getPlayerMap().size()));
+            builder.addTranslationLine("metaitem.ender_cover.tab_frequencies", searchResults[1], this.getPlayerMap().size());
             for (Map.Entry<String, EnderCoverProfile<BasicEnergyHandler>> entry : this.getPlayerMap().entrySet()) {
                 final String text =  entry.getKey() != null ? entry.getKey() : "PUBLIC";
                 if (!search[1].isEmpty() && !Pattern.compile(search[1], this.getFlags(patternFlags[1])).matcher(text).find()) continue;
-                textList.add(new TextComponentString(": [§a" + (++results) + "§r] " + text + (text.equals(this.frequency) ? " §a<<<" : ""))
-                        .appendText("\n")
-                        .appendSibling(TJAdvancedTextWidget.withButton(new TextComponentTranslation("machine.universal.linked.select")
-                                .setStyle(new Style().setColor(text.equals(this.frequency) ? GRAY : YELLOW)), "select:frequency:" + text))
-                        .appendText(" ")
-                        .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.remove"),
-                                "remove:frequency:" + text))
-                        .appendText(" ")
-                        .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.rename"),
-                                "rename:frequency:" + text))
-                        .setStyle(new Style().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-                                new TextComponentTranslation("machine.universal.owner", entry.getValue().getOwner())))));
+                builder.addTextComponent(new TextComponentString(": [§a" + (++results) + "§r] " + text + (text.equals(this.frequency) ? " §a<<<" : ""))
+                                .setStyle(new Style().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                                        new TextComponentTranslation("machine.universal.owner", entry.getValue().getOwner())))))
+                        .addTextComponent(new TextComponentString(" ")
+                                .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.select"),
+                                        "select:frequency:" + text, text.equals(this.frequency) ? GRAY : YELLOW))
+                                .appendText(" ")
+                                .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.remove"),
+                                        "remove:frequency:" + text))
+                                .appendText(" ")
+                                .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.rename"),
+                                        "rename:frequency:" + text)));
             }
             searchResults[1] = results;
         };
     }
 
-    private Consumer<List<ITextComponent>> addPlayerDisplayText(int[] searchResults, int[][] patternFlags, String[] search) {
-        return (textList) -> {
+    private Consumer<GUIDisplayBuilder> addPlayerDisplayText(int[] searchResults, int[][] patternFlags, String[] search) {
+        return (builder) -> {
             int results = 0;
             final List<EntityPlayerMP> playerList = FMLCommonHandler.instance().getMinecraftServerInstance().getPlayerList().getPlayers();
-            textList.add(new TextComponentTranslation("metaitem.ender_cover.tab_players", "§e" + searchResults[2], "§e" + playerList.size()));
+            builder.addTranslationLine("metaitem.ender_cover.tab_players", searchResults[2], playerList.size());
             for (EntityPlayer player : playerList) {
                 final String text = player.getDisplayNameString();
                 if (!search[2].isEmpty() && !Pattern.compile(search[2], this.getFlags(patternFlags[2])).matcher(text).find()) continue;
                 final boolean contains = this.getEnderProfile().getAllowedUsers().containsKey(player.getUniqueID());
-                textList.add(new TextComponentString(": [§a" + (++results) + "§r] " + text)
-                        .setStyle(new Style().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponentString(text)))).appendText("\n")
-                        .appendSibling(TJAdvancedTextWidget.withButton(new TextComponentTranslation("machine.universal.linked.add").
-                                setStyle(new Style().setColor(contains ? GRAY : YELLOW)), "add:" + player.getUniqueID()))
-                        .appendText(" ")
-                        .appendSibling(TJAdvancedTextWidget.withButton(new TextComponentTranslation("machine.universal.linked.remove")
-                                .setStyle(new Style().setColor(contains ? YELLOW : GRAY)), "remove:" + player.getUniqueID()))
-                        .appendText(" ")
-                        .appendSibling(TJAdvancedTextWidget.withButton(new TextComponentTranslation("machine.universal.linked.edit")
-                                .setStyle(new Style().setColor(contains ? GRAY : YELLOW)), "edit:" + player.getUniqueID() + ":" + text)));
+                builder.addTextComponent(new TextComponentString(": [§a" + (++results) + "§r] " + text)
+                                .setStyle(new Style().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponentString(text)))))
+                        .addTextComponent(new TextComponentString(" ")
+                                .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.add"),
+                                        "add:" + player.getUniqueID(), contains ? GRAY : YELLOW))
+                                .appendText(" ")
+                                .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.remove"),
+                                        "remove:" + player.getUniqueID(), contains ? GRAY : YELLOW))
+                                .appendText(" ")
+                                .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.edit"),
+                                        "edit:" + player.getUniqueID() + ":" + text, contains ? GRAY : YELLOW)));
             }
             searchResults[2] = results;
         };
