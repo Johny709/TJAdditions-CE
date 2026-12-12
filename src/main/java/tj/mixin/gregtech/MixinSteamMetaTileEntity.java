@@ -56,9 +56,9 @@ public abstract class MixinSteamMetaTileEntity extends MetaTileEntity {
                 .widget(new TJLabelWidget(7, -18, 166, 20, this.isHighPressure ? TJGuiTextures.MACHINE_LABEL_STEEL : TJGuiTextures.MACHINE_LABEL_BRONZE, () -> Gregicality.MODID + ":" + this.workableHandler.recipeMap.getUnlocalizedName())
                         .setItemLabel(this.getStackForm()).setLocale(this.getMetaFullName()))
                 .widget(new TJProgressBarWidget(7, 5, 18, 74, this::getSteamAmount, this::getSteamCapacity, true, ProgressWidget.MoveType.VERTICAL)
-                        .setLocale("tj.multiblock.bars.fluid", () -> new Object[]{MetaTileEntityCoalBoiler.STEAM.getLocalizedName()})
+                        .setBarLocale("tj.multiblock.bars.fluid", () -> new Object[]{MetaTileEntityCoalBoiler.STEAM.getLocalizedName()})
                         .setFluid(() -> MetaTileEntityCoalBoiler.STEAM)
-                        .setTexture(BRONZE_SLOT_BACKGROUND_TEXTURE))
+                        .addBackgroundTextures(BRONZE_SLOT_BACKGROUND_TEXTURE))
                 .widget(new TJImageWidget(79, 42, 18, 18, this.getFullGuiTexture("not_enough_steam_%s"))
                         .setPredicate(() -> this.workableHandler.isHasNotEnoughEnergy()))
                 .bindPlayerInventory(player.inventory, BRONZE_SLOT_BACKGROUND_TEXTURE));

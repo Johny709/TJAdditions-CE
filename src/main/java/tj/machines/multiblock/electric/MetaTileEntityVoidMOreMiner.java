@@ -213,7 +213,7 @@ public class MetaTileEntityVoidMOreMiner extends TJMultiblockControllerBase impl
     public void getProgressBars(Queue<UnaryOperator<ProgressBar.ProgressBarBuilder>> bars) {
         bars.add(bar -> bar.setProgress(this.workableHandler::heat).setMaxProgress(this.workableHandler::maxHeat)
                 .setLocale("tj.multiblock.bars.heat")
-                .setBarTexture(TJGuiTextures.BAR_RED));
+                .setColor(0xFFFF0000));
         bars.add(bar -> bar.setProgress(this::getDrillingMudAmount).setMaxProgress(this::getDrillingMudCapacity)
                 .setLocale("tj.multiblock.bars.fluid").setParams(() -> new Object[]{DRILLING_MUD.getLocalizedName()})
                 .setFluidStackSupplier(() -> DRILLING_MUD));

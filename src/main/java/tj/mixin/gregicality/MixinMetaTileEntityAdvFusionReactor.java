@@ -32,7 +32,6 @@ import tj.blocks.BlockAdvEnergyPortCasings;
 import tj.machines.controllers.GUIDisplayBuilder;
 import tj.capability.IProgressBar;
 import tj.capability.ProgressBar;
-import tj.mui.TJGuiTextures;
 import tj.mixin.gregtech.MixinRecipeMapMultiblockController;
 
 import java.util.ArrayList;
@@ -155,7 +154,7 @@ public abstract class MixinMetaTileEntityAdvFusionReactor extends MixinRecipeMap
     @Override
     public void getProgressBars(Queue<UnaryOperator<ProgressBar.ProgressBarBuilder>> bars) {
         bars.add(bar -> bar.setProgress(() -> this.heat).setMaxProgress(() -> 1600000000 << this.tier - GAValues.UHV)
-                .setBarTexture(TJGuiTextures.BAR_RED)
-                .setLocale("tj.multiblock.bars.heat"));
+                .setLocale("tj.multiblock.bars.heat")
+                .setColor(0xFFFF0000));
     }
 }

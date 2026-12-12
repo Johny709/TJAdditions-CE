@@ -334,8 +334,8 @@ public class MetaTileEntityMegaBoiler extends TJMultiblockControllerBase impleme
         final Supplier<Object[]> waterParam = () -> new Object[]{WATER != null ? WATER.getLocalizedName() : ""};
         final Supplier<Object[]> lastBurnFluidParam = () -> new Object[]{this.boilerRecipeLogic.getLastBurnFluid() != null ? this.boilerRecipeLogic.getLastBurnFluid().getLocalizedName() : ""};
         bars.add(bar -> bar.setProgress(this.boilerRecipeLogic::heat).setMaxProgress(this.boilerRecipeLogic::maxHeat)
-                .setBarTexture(TJGuiTextures.BAR_RED)
-                .setLocale("tj.multiblock.bars.heat"));
+                .setLocale("tj.multiblock.bars.heat")
+                .setColor(0xFFFF0000));
         bars.add(bar -> bar.setProgress(() -> TJFluidUtils.getFluidAmountFromTanks(WATER, this.importFluidTank))
                 .setMaxProgress(() -> TJFluidUtils.getFluidCapacityFromTanks(WATER, this.importFluidTank))
                 .setLocale("tj.multiblock.bars.fluid")

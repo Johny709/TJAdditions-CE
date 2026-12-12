@@ -16,7 +16,6 @@ import org.spongepowered.asm.mixin.Unique;
 import tj.machines.controllers.GUIDisplayBuilder;
 import tj.capability.IProgressBar;
 import tj.capability.ProgressBar;
-import tj.mui.TJGuiTextures;
 import tj.util.TJFluidUtils;
 
 import java.util.Queue;
@@ -86,7 +85,7 @@ public abstract class MixinMetaTileEntityVoidMiner extends MixinGAMultiblockWith
     public void getProgressBars(Queue<UnaryOperator<ProgressBar.ProgressBarBuilder>> bars) {
         bars.add(bar -> bar.setProgress(this::getTemperature).setMaxProgress(this::getMaxTemperature)
                 .setLocale("tj.multiblock.bars.heat")
-                .setBarTexture(TJGuiTextures.BAR_RED));
+                .setColor(0xFFFF0000));
         bars.add(bar -> bar.setProgress(this::getDrillingMudAmount).setMaxProgress(this::getDrillingMudCapacity)
                 .setLocale("tj.multiblock.bars.fluid").setParams(() -> new Object[]{DRILLING_MUD.getLocalizedName()})
                 .setFluidStackSupplier(() -> DRILLING_MUD));

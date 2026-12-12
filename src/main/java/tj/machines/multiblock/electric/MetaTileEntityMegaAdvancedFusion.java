@@ -49,7 +49,6 @@ import tj.machines.controllers.GUIDisplayBuilder;
 import tj.capability.*;
 import tj.capability.impl.handler.IFusionHandler;
 import tj.capability.impl.workable.MegaRecipeLogic;
-import tj.mui.TJGuiTextures;
 import tj.textures.TJOrientedOverlayRenderer;
 import tj.textures.TJTextures;
 import tj.util.TJFluidUtils;
@@ -374,8 +373,8 @@ public class MetaTileEntityMegaAdvancedFusion extends TJRecipeMapMultiblockContr
     @Override
     public void getProgressBars(Queue<UnaryOperator<ProgressBar.ProgressBarBuilder>> bars) {
         bars.add(bar -> bar.setProgress(this::heat).setMaxProgress(this::maxHeat)
-                .setBarTexture(TJGuiTextures.BAR_RED)
-                .setLocale("tj.multiblock.bars.heat"));
+                .setLocale("tj.multiblock.bars.heat")
+                .setColor(0xFFFF0000));
     }
 
     @Override

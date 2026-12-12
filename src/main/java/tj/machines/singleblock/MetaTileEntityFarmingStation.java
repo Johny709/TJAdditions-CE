@@ -170,9 +170,9 @@ public class MetaTileEntityFarmingStation extends TJTieredWorkableMetaTileEntity
                         .setItemLabel(this.getStackForm()).setLocale(this.getMetaFullName()))
                 .widget(new TJProgressBarWidget(-24, 4, 18, 78, this.energyContainer::getEnergyStored,
                         this.energyContainer::getEnergyCapacity, ProgressWidget.MoveType.VERTICAL)
-                        .setLocale("tj.multiblock.bars.energy", null)
-                        .setBarTexture(TJGuiTextures.BAR_YELLOW)
-                        .setTexture(TJGuiTextures.FLUID_BAR)
+                        .setBarLocale("tj.multiblock.bars.energy", null)
+                        .addBackgroundTextures(TJGuiTextures.FLUID_BAR)
+                        .setColor(0xFFF6FF00)
                         .setInverted(true))
                 .widget(new ProgressWidget(this.workableHandler::getProgressPercent, 77, 39, 21, 20,
                         PROGRESS_BAR_ARROW, ProgressWidget.MoveType.HORIZONTAL))

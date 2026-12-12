@@ -441,7 +441,7 @@ public class MetaTileEntityIndustrialFusionReactor extends TJRecipeMapMultiblock
     public void getProgressBars(Queue<UnaryOperator<ProgressBar.ProgressBarBuilder>> bars) {
         bars.add(bar -> bar.setProgress(this::heat).setMaxProgress(this::maxHeat)
                 .setLocale("tj.multiblock.bars.heat")
-                .setBarTexture(BAR_RED));
+                .setColor(0xFFFF0000));
     }
 
     private void setBatchMode(BatchMode batchMode) {

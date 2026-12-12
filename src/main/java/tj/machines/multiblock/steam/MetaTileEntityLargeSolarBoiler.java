@@ -51,7 +51,6 @@ import tj.capability.IHeatInfo;
 import tj.capability.IProgressBar;
 import tj.capability.ProgressBar;
 import tj.capability.TJCapabilities;
-import tj.mui.TJGuiTextures;
 import tj.multiblockpart.TJMultiblockAbility;
 import tj.util.Color;
 import tj.util.TooltipHelper;
@@ -386,8 +385,8 @@ public class MetaTileEntityLargeSolarBoiler extends TJMultiblockControllerBase i
     @Override
     public void getProgressBars(Queue<UnaryOperator<ProgressBar.ProgressBarBuilder>> bars) {
         bars.add(bar -> bar.setProgress(this::heat).setMaxProgress(this::maxHeat)
-                .setBarTexture(TJGuiTextures.BAR_RED)
-                .setLocale("tj.multiblock.bars.heat"));
+                .setLocale("tj.multiblock.bars.heat")
+                .setColor(0xFFFF0000));
     }
 
     public boolean hasEnoughWater(FluidStack fluid, int amount) {

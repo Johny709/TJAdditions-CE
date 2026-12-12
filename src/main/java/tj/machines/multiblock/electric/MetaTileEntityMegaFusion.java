@@ -53,7 +53,6 @@ import java.util.function.UnaryOperator;
 import static gregicadditions.capabilities.GregicAdditionsCapabilities.MAINTENANCE_HATCH;
 import static gregtech.api.metatileentity.multiblock.MultiblockAbility.*;
 import static gregtech.api.multiblock.BlockPattern.RelativeDirection.*;
-import static tj.mui.TJGuiTextures.BAR_RED;
 
 public class MetaTileEntityMegaFusion extends TJRecipeMapMultiblockController implements IHeatInfo, IProgressBar {
 
@@ -297,7 +296,7 @@ public class MetaTileEntityMegaFusion extends TJRecipeMapMultiblockController im
     public void getProgressBars(Queue<UnaryOperator<ProgressBar.ProgressBarBuilder>> bars) {
         bars.add(bar -> bar.setProgress(this::heat).setMaxProgress(this::maxHeat)
                 .setLocale("tj.multiblock.bars.heat")
-                .setBarTexture(BAR_RED));
+                .setColor(0xFFFF0000));
     }
 
     @Override

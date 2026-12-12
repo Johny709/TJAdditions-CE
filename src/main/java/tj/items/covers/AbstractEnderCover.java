@@ -442,7 +442,7 @@ public abstract class AbstractEnderCover<V> extends CoverBehavior implements Cov
                         })));
         allowedPlayersPanel.addWidget(new AdvancedTextWidget(10, 4, textList ->
                 textList.add(new TextComponentTranslation("metaitem.ender_cover.allowed_players", this.frequency)), 0x404040));
-        allowedPlayersPanel.addWidget(new NewTextFieldWidget<>(30, 110, 106, 18, true)
+        allowedPlayersPanel.addWidget(new NewTextFieldWidget<>(30, 106, 106, 18, true)
                 .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
                 .setTextResponder((result, id) -> search[2] = result)
                 .setBackgroundText("machine.universal.search")

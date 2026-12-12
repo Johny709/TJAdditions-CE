@@ -244,9 +244,11 @@ public class MetaTileEntityXLHotCoolantTurbine extends MetaTileEntityHotCoolantT
                 final ProgressBar bar = bars.poll().apply(new ProgressBar.ProgressBarBuilder()).build();
                 final int height = 188 / column.length;
                 builder.widget(new TJProgressBarWidget(7 + (j * height), 132 + (i * 10), height, 10, bar.getProgress(), bar.getMaxProgress(), bar.isFluid())
-                        .setTexture(TJGuiTextures.FLUID_BAR).setBarTexture(bar.getBarTexture())
-                        .setLocale(bar.getLocale(), bar.getParams())
-                        .setFluid(bar.getFluidStackSupplier()));
+                        .addBackgroundTextures(TJGuiTextures.FLUID_BAR)
+                        .setBarTexture(bar.getBarTexture())
+                        .setBarLocale(bar.getLocale(), bar.getParams())
+                        .setFluid(bar.getFluidStackSupplier())
+                        .setColor(bar.getColor()));
             }
         }
     }
