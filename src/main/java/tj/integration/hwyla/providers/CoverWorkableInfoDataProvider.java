@@ -14,9 +14,9 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.common.capabilities.Capability;
-import tj.util.Color;
 
 import javax.annotation.Nonnull;
+import java.awt.*;
 import java.util.List;
 
 public class CoverWorkableInfoDataProvider extends CoverCapabilityInfoDataProvider<IWorkable> {
@@ -50,7 +50,7 @@ public class CoverWorkableInfoDataProvider extends CoverCapabilityInfoDataProvid
         final boolean isActive = compound.getBoolean("active");
 
         tooltip.add(SpecialChars.getRenderString("tj.progressinfo", I18n.format("gregtech.top.progress"),
-                String.valueOf(progress), String.valueOf(maxProgress), "s", "s", Color.GREEN.toString(), ",##0.00"));
+                String.valueOf(progress), String.valueOf(maxProgress), "s", "s", String.valueOf(new Color(0xFF00FF00, true).getRGB()), ",##0.00"));
         if (!isWorking) {
             tooltip.add(I18n.format("gregtech.multiblock.work_paused"));
         } else if (isActive) {

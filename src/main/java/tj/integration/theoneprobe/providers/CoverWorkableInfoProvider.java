@@ -9,7 +9,8 @@ import net.minecraft.util.EnumFacing;
 import net.minecraftforge.common.capabilities.Capability;
 import tj.integration.theoneprobe.impl.ElementProgressBar;
 import tj.integration.theoneprobe.impl.ElementTJText;
-import tj.util.Color;
+
+import java.awt.*;
 
 public class CoverWorkableInfoProvider extends CoverCapabilityInfo<IWorkable> {
 
@@ -25,7 +26,7 @@ public class CoverWorkableInfoProvider extends CoverCapabilityInfo<IWorkable> {
 
         final IProbeInfo progressInfo = probeInfo.vertical(probeInfo.defaultLayoutStyle().alignment(ElementAlignment.ALIGN_TOPLEFT));
         progressInfo.element(new ElementProgressBar("{*gregtech.top.progress*}", String.valueOf(progress), String.valueOf(maxProgress),
-                "s", "s", Color.GREEN.toString(), ",##0.00"));
+                "s", "s", String.valueOf(new Color(0xFF00FF00, true).getRGB()), ",##0.00"));
         if (!workable.isWorkingEnabled())
             progressInfo.element(new ElementTJText("{*gregtech.multiblock.work_paused*}"));
         else if (workable.isActive()) {

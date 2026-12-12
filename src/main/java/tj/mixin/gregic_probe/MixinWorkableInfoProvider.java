@@ -11,8 +11,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import tj.TJConfig;
 import tj.integration.theoneprobe.impl.ElementProgressBar;
-import tj.util.Color;
 import vfyjxf.gregicprobe.integration.gregtech.WorkableInforProvider;
+
+import java.awt.*;
 
 
 @Mixin(value = WorkableInforProvider.class, remap = false)
@@ -27,7 +28,7 @@ public abstract class MixinWorkableInfoProvider {
         if (capability.isActive()) {
             IProbeInfo progressInfo = probeInfo.horizontal(probeInfo.defaultLayoutStyle().alignment(ElementAlignment.ALIGN_TOPLEFT));
             progressInfo.element(new ElementProgressBar("{*gregtech.top.progress*}", String.valueOf(progress), String.valueOf(maxProgress),
-                    "s", "s", Color.GREEN.toString(), ",##0.00"));
+                    "s", "s", String.valueOf(new Color(0xFF00FF00, true).getRGB()), ",##0.00"));
         }
         ci.cancel();
     }

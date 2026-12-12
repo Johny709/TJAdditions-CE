@@ -8,6 +8,7 @@ import gregtech.api.util.TextFormattingUtil;
 import gregtech.api.util.function.BooleanConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureMap;
@@ -649,41 +650,45 @@ public final class TJGuiUtils {
                                String maxProgressStr,
                                String progressSuffixStr,
                                String maxProgressSuffixStr,
-                               String color,
+                               int color,
                                String decimalFormat,
                                int nameColor) {
-        final int offsetX = Minecraft.getMinecraft().fontRenderer.getStringWidth(name + " ");
+        final FontRenderer fontRenderer = Minecraft.getMinecraft().fontRenderer;
+        final int offsetX = fontRenderer.getStringWidth(name + " ");
         final double progress = Double.parseDouble(progressStr);
         final double maxProgress = Double.parseDouble(maxProgressStr);
         final DecimalFormat progressFormat = new DecimalFormat(decimalFormat);
         final String percentage = String.format("%s%%", TJValues.thousandFormat.format(progress / maxProgress * 100));
-        final int progressWidth = Minecraft.getMinecraft().fontRenderer.getStringWidth(progressFormat.format(progress));
-        final int slashWidth = Minecraft.getMinecraft().fontRenderer.getStringWidth(" / ");
-        final int maxProgressWidth = Minecraft.getMinecraft().fontRenderer.getStringWidth(progressFormat.format(maxProgress));
-        final int colonWidth = Minecraft.getMinecraft().fontRenderer.getStringWidth(" : ");
-        final int percentageWidth = Minecraft.getMinecraft().fontRenderer.getStringWidth(percentage);
-        final int progressSuffixWidth = Minecraft.getMinecraft().fontRenderer.getStringWidth(progressSuffixStr);
-        final int maxProgressSuffixWidth = Minecraft.getMinecraft().fontRenderer.getStringWidth(maxProgressSuffixStr);
+        final int progressWidth = fontRenderer.getStringWidth(progressFormat.format(progress));
+        final int slashWidth = fontRenderer.getStringWidth(" / ");
+        final int maxProgressWidth = fontRenderer.getStringWidth(progressFormat.format(maxProgress));
+        final int colonWidth = fontRenderer.getStringWidth(" : ");
+        final int percentageWidth = fontRenderer.getStringWidth(percentage);
+        final int progressSuffixWidth = fontRenderer.getStringWidth(progressSuffixStr);
+        final int maxProgressSuffixWidth = fontRenderer.getStringWidth(maxProgressSuffixStr);
         final int totalLength = Math.max(50,
                 progressWidth + progressSuffixWidth + slashWidth + maxProgressWidth + maxProgressSuffixWidth + colonWidth + percentageWidth + 6);
         final int barWidth = maxProgress == 0 ? 0 : (int) (totalLength * (progress / maxProgress));
 
         GlStateManager.disableBlend();
         GlStateManager.color(1.0F, 1.0F, 1.0F);
-        GuiTextures.DISPLAY.draw(x + offsetX, y, totalLength, 12);
-        TJGuiTextures.getBarByColor(color).draw(x + offsetX + 1, y + 1, barWidth - 1, 10);
+        TJGuiTextures.BASIC_BAR.draw(x + offsetX, y, totalLength, 12);
+        Gui.drawRect(x + offsetX + 1,
+                y + 1,
+                Math.max(x + offsetX + 1, x + offsetX + barWidth - 1),
+                y + 11, color);
         GlStateManager.enableBlend();
-        Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(name, x, y + 2, nameColor);
-        Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(progressFormat.format(progress), x + offsetX + 3, y + 2, 0xFFFFFF);
-        Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(progressSuffixStr, x + offsetX + 3 + progressWidth, y + 2, 0xFFFFFF);
-        Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(" / ", x + offsetX + 3 + progressWidth + progressSuffixWidth, y + 2, 0xFFFFFF);
-        Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(progressFormat.format(maxProgress),
+        fontRenderer.drawStringWithShadow(name, x, y + 2, nameColor);
+        fontRenderer.drawStringWithShadow(progressFormat.format(progress), x + offsetX + 3, y + 2, 0xFFFFFF);
+        fontRenderer.drawStringWithShadow(progressSuffixStr, x + offsetX + 3 + progressWidth, y + 2, 0xFFFFFF);
+        fontRenderer.drawStringWithShadow(" / ", x + offsetX + 3 + progressWidth + progressSuffixWidth, y + 2, 0xFFFFFF);
+        fontRenderer.drawStringWithShadow(progressFormat.format(maxProgress),
                 x + offsetX + 3 + progressWidth + progressSuffixWidth + slashWidth, y + 2, 0xFFFFFF);
-        Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(maxProgressSuffixStr,
+        fontRenderer.drawStringWithShadow(maxProgressSuffixStr,
                 x + offsetX + 3 + progressWidth + progressSuffixWidth + slashWidth + maxProgressWidth, y + 2, 0xFFFFFF);
-        Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(" : ",
+        fontRenderer.drawStringWithShadow(" : ",
                 x + offsetX + 3 + progressWidth + progressSuffixWidth + slashWidth + maxProgressWidth + maxProgressSuffixWidth, y + 2, 0xFFFFFF);
-        Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(percentage,
+        fontRenderer.drawStringWithShadow(percentage,
                 x + offsetX + 3 + progressWidth + progressSuffixWidth + slashWidth + maxProgressWidth + maxProgressSuffixWidth + colonWidth,
                 y + 2, 0xFFFFFF);
     }

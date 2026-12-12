@@ -13,10 +13,10 @@ import net.minecraftforge.common.capabilities.Capability;
 import tj.TJValues;
 import tj.capability.IParallelController;
 import tj.capability.TJCapabilities;
-import tj.util.Color;
 import tj.util.TJUtility;
 
 import javax.annotation.Nonnull;
+import java.awt.*;
 import java.util.List;
 
 public class ParallelControllerInfoDataProvider extends CapabilityInfoDataProvider<IParallelController> {
@@ -63,7 +63,8 @@ public class ParallelControllerInfoDataProvider extends CapabilityInfoDataProvid
                     I18n.format("recipemap." + compound.getString("recipeMap") + ".name")));
         if (energyCapacity > 0) {
             tooltip.add(SpecialChars.getRenderString("tj.progressinfo", I18n.format("tj.top.parallel_controller.energy_stored"),
-                    String.valueOf(energyStored), String.valueOf(energyCapacity), " EU", " EU", Color.YELLOW.toString(), ",###"));
+                    String.valueOf(energyStored), String.valueOf(energyCapacity), " EU", " EU",
+                    String.valueOf(new Color(0xFFF6FF00, true).getRGB()), ",###"));
         }
         return tooltip;
     }

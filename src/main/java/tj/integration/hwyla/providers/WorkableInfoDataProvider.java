@@ -17,10 +17,10 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.fluids.FluidStack;
 import tj.TJValues;
 import tj.mixin.gregtech.IMixinAbstractRecipeLogic;
-import tj.util.Color;
 import tj.util.TJUtility;
 
 import javax.annotation.Nonnull;
+import java.awt.*;
 import java.util.List;
 
 public class WorkableInfoDataProvider extends CapabilityInfoDataProvider<IWorkable> {
@@ -53,7 +53,8 @@ public class WorkableInfoDataProvider extends CapabilityInfoDataProvider<IWorkab
         final boolean active = compound.getBoolean("active");
         if (active)
             tooltip.add(SpecialChars.getRenderString("tj.progressinfo", I18n.format("gregtech.top.progress"),
-                    String.valueOf(progress), String.valueOf(maxProgress), "s", "s", Color.GREEN.toString(), ",##0.00"));
+                    String.valueOf(progress), String.valueOf(maxProgress), "s", "s", String.valueOf(new Color(0xFF00FF00, true).getRGB()),
+                    ",##0.00"));
         if (workable instanceof AbstractRecipeLogic) {
             final NBTTagCompound recipeCompound = accessor.getNBTData().getCompoundTag("tj.recipeinfo");
             final int recipeEUt = compound.getInteger("eut");

@@ -18,6 +18,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidTankProperties;
 
 import javax.annotation.Nonnull;
+import java.awt.*;
 import java.util.List;
 
 public class FluidHandlerInfoDataProvider extends CapabilityInfoDataProvider<IFluidHandler> {
@@ -52,7 +53,7 @@ public class FluidHandlerInfoDataProvider extends CapabilityInfoDataProvider<IFl
             final int capacity = compound.getInteger("capacity");
             final int amount = Math.min(capacity, fluidStack != null ? fluidStack.amount : 0);
             tooltip.add(SpecialChars.getRenderString("tj.progressinfo", name, String.valueOf(amount), String.valueOf(capacity),
-                    " L", " L", "§b", ",###"));
+                    " L", " L", String.valueOf(new Color(0xFF5555FF, true).getRGB()), ",###"));
         }
         return tooltip;
     }

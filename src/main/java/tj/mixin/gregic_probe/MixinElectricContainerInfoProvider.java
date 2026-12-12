@@ -11,8 +11,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import tj.TJConfig;
 import tj.integration.theoneprobe.impl.ElementProgressBar;
-import tj.util.Color;
 import vfyjxf.gregicprobe.integration.gregtech.EnergyInfoProvider;
+
+import java.awt.*;
 
 
 @Mixin(value = EnergyInfoProvider.class, remap = false)
@@ -27,7 +28,7 @@ public abstract class MixinElectricContainerInfoProvider {
         if (energyCapacity > 0) {
             final IProbeInfo horizontalPane = probeInfo.horizontal(probeInfo.defaultLayoutStyle().alignment(ElementAlignment.ALIGN_CENTER));
             horizontalPane.element(new ElementProgressBar("{*gregtech.top.energy_stored*}", String.valueOf(energyStored),
-                    String.valueOf(energyCapacity), " EU", " EU", Color.YELLOW.toString(), ",###"));
+                    String.valueOf(energyCapacity), " EU", " EU", String.valueOf(new Color(0xFFF6FF00, true).getRGB()), ",###"));
         }
         ci.cancel();
     }

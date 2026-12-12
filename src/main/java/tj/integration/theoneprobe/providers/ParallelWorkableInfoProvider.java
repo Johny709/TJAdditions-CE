@@ -13,8 +13,9 @@ import tj.capability.IMultipleWorkable;
 import tj.capability.TJCapabilities;
 import tj.integration.theoneprobe.impl.ElementProgressBar;
 import tj.integration.theoneprobe.impl.ElementTJText;
-import tj.util.Color;
 import tj.util.TJUtility;
+
+import java.awt.*;
 
 
 public class ParallelWorkableInfoProvider extends CapabilityInfoProvider<IMultipleWorkable> {
@@ -52,7 +53,7 @@ public class ParallelWorkableInfoProvider extends CapabilityInfoProvider<IMultip
 
             final IProbeInfo progressInfo = probeInfo.horizontal(probeInfo.defaultLayoutStyle().alignment(ElementAlignment.ALIGN_TOPLEFT));
             progressInfo.element(new ElementProgressBar("{*gregtech.top.progress*}", String.valueOf(progress), String.valueOf(maxProgress),
-                    "s", "s", Color.GREEN.toString(), ",##0.00"));
+                    "s", "s", String.valueOf(new Color(0xFF00FF00, true).getRGB()), ",##0.00"));
             final IProbeInfo EUtInfo = probeInfo.horizontal(probeInfo.defaultLayoutStyle().alignment(ElementAlignment.ALIGN_TOPLEFT));
             EUtInfo.element(new ElementTJText(String.format("{*tj.multiblock.eu[*%s;%s*]*}", TJValues.thousandFormat.format(EUt),
                     tier > 14 ? "§c§lM§e§lA§a§lX§b§l+§d§l" + (tier - 14) : TJValues.VCC[tier] + GAValues.VN[tier])));

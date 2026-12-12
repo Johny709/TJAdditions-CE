@@ -42,6 +42,7 @@ import tj.mui.widgets.impl.TJImageWidget;
 import tj.mui.widgets.impl.TJLabelWidget;
 import tj.util.TJItemUtils;
 
+import java.awt.*;
 import java.util.List;
 
 import static gregtech.api.gui.widgets.tab.VerticalTabListRenderer.HorizontalLocation.LEFT;

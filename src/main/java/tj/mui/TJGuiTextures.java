@@ -19,6 +19,7 @@ public final class TJGuiTextures {
     public static final TextureArea SLOT_DOWN = TJTextureArea.adaptableImage("textures/gui/widget/slot_down", 18, 18, 1, 1);
 
     public static final TextureArea TOOLTIP_BOX = TJTextureArea.adaptableImage("textures/gui/base/tooltip_box", 18, 18, 2, 2);
+    public static final TextureArea BASIC_BAR = TJTextureArea.adaptableImage("textures/gui/bar/basic_bar", 10, 10, 1, 1);
     public static final TextureArea FLUID_BAR = TJTextureArea.adaptableImage("textures/gui/bar/fluid_bar", 10, 10, 1, 1);
     public static final TextureArea SELECTION_BOX = TJTextureArea.adaptableImage("textures/gui/base/select_box", 18, 18, 1, 1);
     public static final TextureArea SELECTION_BOX_2 = TJTextureArea.adaptableImage("textures/gui/base/select_box2", 18, 18, 1, 1);
@@ -29,12 +30,6 @@ public final class TJGuiTextures {
     public static final TextureArea AUTOSCROLL_DOWN = TJTextureArea.fullImage("textures/gui/base/auto_scroll_down");
     public static final TextureArea AUTOSCROLL_LEFT = TJTextureArea.fullImage("textures/gui/base/auto_scroll_left");
     public static final TextureArea AUTOSCROLL_RIGHT = TJTextureArea.fullImage("textures/gui/base/auto_scroll_right");
-
-    public static final TextureArea BAR_BLUE = TJTextureArea.fullImage("textures/gui/bar/bar_blue.");
-    public static final TextureArea BAR_RED = TJTextureArea.fullImage("textures/gui/bar/bar_red");
-    public static final TextureArea BAR_YELLOW = TJTextureArea.fullImage("textures/gui/bar/bar_yellow");
-    public static final TextureArea BAR_GREEN = TJTextureArea.fullImage("textures/gui/bar/bar_green");
-    public static final TextureArea BAR_ORANGE = TJTextureArea.fullImage("textures/gui/bar/bar_orange");
 
     public static final TextureArea OUTPUT_BUTTON = TJTextureArea.fullImage("textures/gui/widget/button_output");
     public static final TextureArea TOGGLE_POWER_BUTTON = TJTextureArea.fullImage("textures/gui/widget/power_button_toggle");
@@ -105,14 +100,4 @@ public final class TJGuiTextures {
     public static final TextureArea PATTERN_OVERLAY = TJTextureArea.fullImage("textures/gui/widget/me.pattern_overlay");
 
     private TJGuiTextures() {}
-
-    public static TextureArea getBarByColor(String color) {
-        switch (color) {
-            case "§b": return TJGuiTextures.BAR_BLUE;
-            case "§e": return TJGuiTextures.BAR_YELLOW;
-            case "§a": return TJGuiTextures.BAR_GREEN;
-            case "§6": return TJGuiTextures.BAR_ORANGE;
-            default: return TJGuiTextures.BAR_RED;
-        }
-    }
 }

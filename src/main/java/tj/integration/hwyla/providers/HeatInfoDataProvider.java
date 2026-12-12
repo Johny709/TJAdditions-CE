@@ -11,9 +11,9 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.capabilities.Capability;
 import tj.capability.IHeatInfo;
 import tj.capability.TJCapabilities;
-import tj.util.Color;
 
 import javax.annotation.Nonnull;
+import java.awt.*;
 import java.util.List;
 
 public class HeatInfoDataProvider extends CapabilityInfoDataProvider<IHeatInfo> {
@@ -44,7 +44,7 @@ public class HeatInfoDataProvider extends CapabilityInfoDataProvider<IHeatInfo> 
         final long maxHeat = compound.getLong("maxHeat");
         final long heat = Math.min(maxHeat, compound.getLong("heat"));
         tooltip.add(SpecialChars.getRenderString("tj.progressinfo", I18n.format("tj.top.progress.heat"),
-                String.valueOf(heat), String.valueOf(maxHeat), "°C", "°C", Color.RED.toString(), ",###"));
+                String.valueOf(heat), String.valueOf(maxHeat), "°C", "°C", String.valueOf(new Color(0xFFFF0000, true).getRGB()), ",###"));
         return tooltip;
     }
 

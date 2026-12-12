@@ -13,8 +13,9 @@ import tj.capability.IParallelController;
 import tj.capability.TJCapabilities;
 import tj.integration.theoneprobe.impl.ElementProgressBar;
 import tj.integration.theoneprobe.impl.ElementTJText;
-import tj.util.Color;
 import tj.util.TJUtility;
+
+import java.awt.*;
 
 public class ParallelControllerInfoProvider extends CapabilityInfoProvider<IParallelController> {
 
@@ -46,7 +47,7 @@ public class ParallelControllerInfoProvider extends CapabilityInfoProvider<IPara
         if (energyCapacity > 0) {
             final IProbeInfo energyStoredInfo = probeInfo.horizontal(probeInfo.defaultLayoutStyle().alignment(ElementAlignment.ALIGN_TOPLEFT));
             energyStoredInfo.element(new ElementProgressBar("{*tj.top.parallel_controller.energy_stored*}", String.valueOf(energyStored),
-                    String.valueOf(energyCapacity), " EU", " EU", Color.YELLOW.toString(), ",###"));
+                    String.valueOf(energyCapacity), " EU", " EU", String.valueOf(new Color(0xFFF6FF00, true).getRGB()), ",###"));
         }
     }
 

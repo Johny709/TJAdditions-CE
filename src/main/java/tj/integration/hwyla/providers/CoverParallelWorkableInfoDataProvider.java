@@ -15,9 +15,9 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.capabilities.Capability;
 import tj.capability.IMultipleWorkable;
 import tj.capability.TJCapabilities;
-import tj.util.Color;
 
 import javax.annotation.Nonnull;
+import java.awt.*;
 import java.util.List;
 
 public class CoverParallelWorkableInfoDataProvider extends CoverCapabilityInfoDataProvider<IMultipleWorkable> {
@@ -60,7 +60,8 @@ public class CoverParallelWorkableInfoDataProvider extends CoverCapabilityInfoDa
                             active ? "gregtech.multiblock.running" :
                                     "gregtech.multiblock.idling")));
             tooltip.add(SpecialChars.getRenderString("tj.progressinfo", I18n.format("gregtech.top.progress"),
-                    String.valueOf(progress), String.valueOf(maxProgress), "s", "s", Color.GREEN.toString(), ",##0.00"));
+                    String.valueOf(progress), String.valueOf(maxProgress), "s", "s", String.valueOf(new Color(0xFF00FF00, true).getRGB()),
+                    ",##0.00"));
         }
         return tooltip;
     }

@@ -16,8 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 import tj.TJConfig;
 import tj.TJValues;
 import tj.integration.theoneprobe.impl.ElementProgressBar;
-import tj.util.Color;
 
+import java.awt.*;
 import java.util.Collection;
 import java.util.Iterator;
 
@@ -35,7 +35,8 @@ public abstract class MixinFuelableInfoProvider {
         if (fuelInfo instanceof ItemFuelInfo) {
             horizontalPane.text(TextStyleClass.INFO + "{*gregtech.top.fuel_name*} §b").itemLabel(((ItemFuelInfo) fuelInfo).getItemStack());
         } else horizontalPane.text(TextStyleClass.INFO + "{*gregtech.top.fuel_name*} §7(§b{*" + fuelName + "*}§7)");
-        probeInfo.element(new ElementProgressBar("", String.valueOf(fuelRemaining), String.valueOf(fuelCapacity), "", "", Color.GOLD.toString(), ",###"));
+        probeInfo.element(new ElementProgressBar("", String.valueOf(fuelRemaining), String.valueOf(fuelCapacity), "", "",
+                String.valueOf(new Color(0xFFFFAA00, true).getRGB()), ",###"));
         if (fuelRemaining < fuelMinConsumed)
             horizontalPane.text(" §r{*gregtech.top.fuel_min_consume*}§b " + TJValues.thousandTwoPlaceFormat.format(fuelMinConsumed));
         else horizontalPane.text(" §r{*gregtech.top.fuel_burn*}§b " + TJValues.thousandTwoPlaceFormat.format(burnTimePrecise) + " §r{*gregtech.top.fuel_time*}");

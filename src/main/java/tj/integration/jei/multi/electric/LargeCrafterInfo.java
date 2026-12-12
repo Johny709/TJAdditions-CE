@@ -13,7 +13,6 @@ import gregtech.common.blocks.MetaBlocks;
 import gregtech.common.channels.ChannelRegistry;
 import gregtech.common.metatileentities.MetaTileEntities;
 import gregtech.integration.jei.multiblock.MultiblockShapeInfo;
-import gregtech.integration.jei.multiblock.channel.PlaceholderType;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.text.Style;
@@ -27,9 +26,7 @@ import tj.machines.TJMetaTileEntities;
 import tj.util.Color;
 import tj.util.TooltipHelper;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 
 import static gregtech.api.multiblock.BlockPattern.RelativeDirection.*;
 import static gregtech.api.unification.material.Materials.Osmiridium;
