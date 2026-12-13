@@ -8,6 +8,7 @@ import gregtech.api.gui.igredient.IIngredientSlot;
 import gregtech.api.gui.resources.TextureArea;
 import gregtech.api.util.*;
 import gregtech.common.ConfigHolder;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.GlStateManager;
@@ -25,6 +26,7 @@ import tj.TJ;
 import tj.mui.TJGuiUtils;
 import tj.mui.widgets.TJWidget;
 import tj.util.TJItemUtils;
+import tj.util.references.IntegerReference;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -35,9 +37,7 @@ public class AEFluidTankWidget extends TJWidget<AEFluidTankWidget> implements II
 
     private final AEFluidInventory fluidTank;
     private final int slotIndex;
-
     private IntConsumer onContentsChanged;
-    private TextureArea[] backgroundTextures;
     private IAEFluidStack iaeFluidStack;
     private int capacity;
     private int amount;
@@ -48,11 +48,6 @@ public class AEFluidTankWidget extends TJWidget<AEFluidTankWidget> implements II
         this.slotIndex = slotIndex;
     }
 
-    public AEFluidTankWidget setBackgroundTextures(TextureArea... backgroundTextures) {
-        this.backgroundTextures = backgroundTextures;
-        return this;
-    }
-
     public AEFluidTankWidget onContentsChanged(IntConsumer onContentsChanged) {
         this.onContentsChanged = onContentsChanged;
         return this;
@@ -60,47 +55,33 @@ public class AEFluidTankWidget extends TJWidget<AEFluidTankWidget> implements II
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void drawInForeground(int mouseX, int mouseY) {
-        if (!this.isActive || !this.isMouseOverElement(mouseX, mouseY)) return;
-        final List<String> tooltips = new ArrayList<>();
+    protected void getTooltips(int mouseX, int mouseY, IntegerReference index, Int2ObjectMap<String> tooltips) {
+        super.getTooltips(mouseX, mouseY, index, tooltips);
         if (this.amount > 0 && this.iaeFluidStack != null) {
-            tooltips.add(this.iaeFluidStack.getFluidStack().getLocalizedName());
+            tooltips.put(index.getAndIncrement(1), this.iaeFluidStack.getFluidStack().getLocalizedName());
             // Add chemical formula tooltip
             final String formula = FluidTooltipUtil.getFluidTooltip(this.iaeFluidStack.getFluidStack());
-            tooltips.add(formula == null || formula.isEmpty() ? "" : "§7" + formula);
+            tooltips.put(index.getAndIncrement(1), formula == null || formula.isEmpty() ? "" : "§7" + formula);
         }
-        tooltips.add(I18n.format("gregtech.fluid.amount", this.amount, this.capacity));
-        tooltips.add(""); //add empty line to separate things
-        tooltips.add(I18n.format(ConfigHolder.newTankFilling ? "gregtech.fluid.click_to_fill.new" : "gregtech.fluid.click_to_fill"));
-        tooltips.add(I18n.format(ConfigHolder.newTankFilling ? "gregtech.fluid.click_to_fill.shift.new" : "gregtech.fluid.click_to_fill.shift"));
-        tooltips.add(""); //add empty line to separate things
-        tooltips.add(I18n.format(ConfigHolder.newTankFilling ? "gregtech.fluid.click_to_empty.new" : "gregtech.fluid.click_to_empty"));
-        tooltips.add(I18n.format(ConfigHolder.newTankFilling ? "gregtech.fluid.click_to_empty.shift.new" : "gregtech.fluid.click_to_empty.shift"));
-        this.drawHoveringText(ItemStack.EMPTY, tooltips, 300, mouseX, mouseY);
+        tooltips.put(index.getAndIncrement(1), I18n.format("gregtech.fluid.amount", this.amount, this.capacity));
+        tooltips.put(index.getAndIncrement(1), ""); //add empty line to separate things
+        tooltips.put(index.getAndIncrement(1), I18n.format(ConfigHolder.newTankFilling ? "gregtech.fluid.click_to_fill.new" : "gregtech.fluid.click_to_fill"));
+        tooltips.put(index.getAndIncrement(1), I18n.format(ConfigHolder.newTankFilling ? "gregtech.fluid.click_to_fill.shift.new" : "gregtech.fluid.click_to_fill.shift"));
+        tooltips.put(index.getAndIncrement(1), ""); //add empty line to separate things
+        tooltips.put(index.getAndIncrement(1), I18n.format(ConfigHolder.newTankFilling ? "gregtech.fluid.click_to_empty.new" : "gregtech.fluid.click_to_empty"));
+        tooltips.put(index.getAndIncrement(1), I18n.format(ConfigHolder.newTankFilling ? "gregtech.fluid.click_to_empty.shift.new" : "gregtech.fluid.click_to_empty.shift"));
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public void drawInBackground(int mouseX, int mouseY, IRenderContext context) {
+        super.drawInBackground(mouseX, mouseY, context);
         final Size size = this.getSize();
         final Position pos = this.getPosition();
-        if (this.backgroundTextures != null) for (TextureArea textureArea : this.backgroundTextures) {
-            textureArea.draw(pos.getX(), pos.getY(), size.getWidth(), size.getHeight());
-        }
-        if (this.amount > 0 && this.iaeFluidStack != null) {
-            final FontRenderer fontRenderer = Minecraft.getMinecraft().fontRenderer;
-            GlStateManager.disableBlend();
-            TJGuiUtils.drawFluidForGui(this.iaeFluidStack.getFluidStack(), this.amount, this.capacity, pos.getX() + 1, pos.getY() + 1, size.getWidth() - 1, size.getHeight() - 2);
-            GlStateManager.pushMatrix();
-            GlStateManager.scale(0.5, 0.5, 1);
-            final String s = TextFormattingUtil.formatLongToCompactString(this.amount, 4) + "L";
-            fontRenderer.drawStringWithShadow(s, (pos.getX() + 6) * 2 - fontRenderer.getStringWidth(s) + 21, (pos.getY() + size.getHeight() - 6) * 2, 0xFFFFFF);
-            GlStateManager.popMatrix();
-            GlStateManager.enableBlend();
-            GlStateManager.color(1.0f, 1.0f, 1.0f);
-        }
+        if (this.amount > 0 && this.iaeFluidStack != null)
+            TJGuiUtils.drawFluidStack(pos.x, pos.y, this.iaeFluidStack.getFluidStack(), this.amount);
         if (this.isMouseOverElement(mouseX, mouseY))
-            drawSelectionOverlay(pos.getX() + 1, pos.getY() + 1, size.getWidth() - 2, size.getHeight() - 2);
+            drawSelectionOverlay(pos.x + 1, pos.y + 1, size.width - 2, size.height - 2);
     }
 
     @Override

@@ -298,7 +298,7 @@ public class BlockSuperDualInterface extends BlockInterface {
             tab.add(new AEFluidTankWidget((AEFluidInventory) duality.getTanks(), i, 7 + (18 * (i % 9)), 52 + (72 * (i / 9)), 18, 54)
                     .onContentsChanged(slot-> ((IDualitySuperFluidInterface) duality).onFluidInventoryHasChanged(duality.getTanks(), slot,
                             null, null, null))
-                    .setBackgroundTextures(GuiTextures.SLOT));
+                    .addForegroundTextures(GuiTextures.SLOT));
         }
         tab.add(new LabelWidget(7, 181, "gui.appliedenergistics2.StoredFluids"));
         tab.add(new LabelWidget(7, 23, "gui.appliedenergistics2.Config"));

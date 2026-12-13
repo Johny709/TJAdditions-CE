@@ -43,6 +43,7 @@ import tj.mui.widgets.TJModularUI;
 import tj.mui.widgets.impl.*;
 import tj.util.TJItemUtils;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import java.awt.*;
@@ -579,7 +580,7 @@ public final class TJGuiUtils {
     }
 
     @SideOnly(Side.CLIENT)
-    public static void drawItemStack(int x, int y, ItemStack itemStack, long amount, @Nullable String altTxt) {
+    public static void drawItemStack(int x, int y, @Nonnull ItemStack itemStack, long amount, @Nullable String altTxt) {
         final Minecraft mc = Minecraft.getMinecraft();
         final RenderItem itemRender = mc.getRenderItem();
         final int prevAmount = itemStack.getCount();
@@ -609,10 +610,11 @@ public final class TJGuiUtils {
     }
 
     @SideOnly(Side.CLIENT)
-    public static void drawFluidStack(int x, int y, FluidStack fluidStack, long amount) {
+    public static void drawFluidStack(int x, int y, @Nullable FluidStack fluidStack, long amount) {
         final FontRenderer fontRenderer = Minecraft.getMinecraft().fontRenderer;
         GlStateManager.pushMatrix();
-        TJGuiUtils.drawFluidForGui(fluidStack, amount, amount, x + 1, y + 1, 18 - 1, 18 - 2);
+        if (fluidStack != null)
+            TJGuiUtils.drawFluidForGui(fluidStack, amount, amount, x + 1, y + 1, 18 - 1, 18 - 2);
         GlStateManager.scale(0.6, 0.6, 1.2);
         final String s = TextFormattingUtil.formatLongToCompactString(amount, 4) + "L";
         fontRenderer.drawStringWithShadow(s, (x + 6) / 0.6f - fontRenderer.getStringWidth(s) + 21, (y + 12) / 0.6f, 0xFFFFFF);

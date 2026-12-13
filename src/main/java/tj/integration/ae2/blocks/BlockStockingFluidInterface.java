@@ -107,7 +107,7 @@ public class BlockStockingFluidInterface extends BlockFluidInterface {
             ui.widget(new AEFluidTankWidget((AEFluidInventory) duality.getTanks(), i, 7 + (18 * (i % 9)), 52 + (36 * (i / 9)), 18, 18)
                     .onContentsChanged(slot -> ((IDualitySuperFluidInterface) duality).onFluidInventoryHasChanged(duality.getTanks(), slot,
                             null, null, null))
-                    .setBackgroundTextures(GuiTextures.SLOT));
+                    .addBackgroundTextures(GuiTextures.SLOT));
         }
         final PanelWidgetGroup panelWidgetGroup = TJGuiUtils.createPriorityPanel(superFluidInterface);
         final PanelWidgetGroup panelWidgetGroup1 = TJGuiUtils.createTickPanel(superFluidInterface);

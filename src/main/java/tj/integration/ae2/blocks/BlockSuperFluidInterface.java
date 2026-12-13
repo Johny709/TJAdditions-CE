@@ -100,7 +100,7 @@ public class BlockSuperFluidInterface extends BlockFluidInterface {
             ui.widget(new AEFluidTankWidget((AEFluidInventory) duality.getTanks(), i, 7 + (18 * (i % 9)), 52 + (72 * (i / 9)), 18, 54)
                     .onContentsChanged(slot -> ((IDualitySuperFluidInterface) duality).onFluidInventoryHasChanged(duality.getTanks(), slot,
                             null, null, null))
-                    .setBackgroundTextures(GuiTextures.SLOT));
+                    .addBackgroundTextures(GuiTextures.SLOT));
         }
         for (int i = 0; i < upgradeHandler.getSlots(); i++) {
             ui.widget(new TJSlotWidget<>(upgradeHandler, i, 186, 7 + (18 * i))

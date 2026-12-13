@@ -128,13 +128,12 @@ public class BlockDualInterfaceV2 extends BlockInterface {
                 .setItemStackPredicate((slot, itemStack) ->
                         itemStack.isItemEqual(Api.INSTANCE.definitions().materials().cardCapacity().maybeStack(1).orElse(ItemStack.EMPTY)));
         multiUpgradeSlots.setOnContentsChangedPost((slot, itemStack) -> TJGuiUtils.writePatternMultiToolToNBT(multiUpgradeSlots, upgradeTag));
-        final ButtonPopUpWidget<?> buttonPopUpWidget = new ButtonPopUpWidget<>();
         final WidgetTabBuilder tabBuilder = new WidgetTabBuilder()
                 .setTabListRenderer(() -> new VerticalTabListRenderer(TOP, LEFT))
                 .addTab("tile.me.super_interface.name", TJBlocks.SUPER_INTERFACE.maybeStack(1).orElse(ItemStack.EMPTY),
                         widgets -> createInterfaceTab(widgets, superDualInterface, multiPatternSlots))
                 .addTab("tile.me.super_fluid_interface.name", TJBlocks.SUPER_FLUID_INTERFACE.maybeStack(1).orElse(ItemStack.EMPTY),
-                        widgets -> createFluidInterfaceTab(widgets, superDualInterface, buttonPopUpWidget));
+                        widgets -> createFluidInterfaceTab(widgets, superDualInterface));
         final TJModularUI ui = TJModularUI.builder(holder, player)
                 .image(179, 0, 32, 194, GuiTextures.BORDERED_BACKGROUND);
         TJGuiUtils.createPatternMultiToolGUI(ui, patternMultiTool, multiUpgradeSlots, duality.getPatterns(), multiPatternSlots, invTag);
@@ -282,7 +281,7 @@ public class BlockDualInterfaceV2 extends BlockInterface {
         tab.add(TJGuiUtils.createItemConfigPanel(superDualInterface, selectionWidgetGroup));
     }
 
-    private static void createFluidInterfaceTab(List<Widget> tab, ISuperDualInterface superDualInterface, ButtonPopUpWidget<?> buttonPopUpWidget) {
+    private static void createFluidInterfaceTab(List<Widget> tab, ISuperDualInterface superDualInterface) {
         final DualitySuperFluidInterface duality = (DualitySuperFluidInterface) superDualInterface.getDualityFluidInterface();
         final IItemHandler upgradeHandler = duality.getInventoryByName("upgrades");
         for (int i = 0; i < duality.getConfig().getSlots(); i++) {
@@ -300,8 +299,7 @@ public class BlockDualInterfaceV2 extends BlockInterface {
             tab.add(new AEFluidTankWidget((AEFluidInventory) duality.getTanks(), i, 7 + (18 * (i % 9)), 52 + (72 * (i / 9)), 18, 54)
                     .onContentsChanged(slot ->
                             ((IDualitySuperFluidInterface) duality).onFluidInventoryHasChanged(duality.getTanks(), slot, null, null, null))
-                    .setActiveSupplier(() -> buttonPopUpWidget.getIndex() == 0)
-                    .setBackgroundTextures(GuiTextures.SLOT));
+                    .addBackgroundTextures(GuiTextures.SLOT));
         }
         tab.add(new LabelWidget(7, 181, "gui.appliedenergistics2.StoredFluids"));
         tab.add(new LabelWidget(7, 23, "gui.appliedenergistics2.Config"));
