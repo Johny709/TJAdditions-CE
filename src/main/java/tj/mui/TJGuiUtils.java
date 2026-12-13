@@ -53,10 +53,10 @@ import java.util.IdentityHashMap;
 import java.util.Optional;
 import java.util.function.LongUnaryOperator;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import static gregtech.api.gui.GuiTextures.BORDERED_BACKGROUND;
-import static gregtech.api.gui.GuiTextures.TOGGLE_BUTTON_BACK;
+import static gregtech.api.gui.GuiTextures.*;
 import static gregtech.api.gui.resources.RenderUtil.setGlColorFromInt;
 
 
@@ -542,6 +542,60 @@ public final class TJGuiUtils {
         failPanel.addWidget(new AdvancedTextWidget(30, 4, textList ->
                 textList.add(new TextComponentTranslation("metaitem.ender_cover.operation_false")), 0x404040));
         return failPanel;
+    }
+
+    public static void addSearchTextWidgets(PanelWidgetGroup widgetGroup, int[] patternFlags) {
+        widgetGroup.addWidget(new TJImageWidget(3, 71, 54, 18, DISPLAY));
+        widgetGroup.addWidget(new AdvancedTextWidget(5, 76, textList ->
+                textList.add(new TextComponentTranslation("string.regex.flag", TJValues.getFlags(patternFlags))), 0x404040));
+        widgetGroup.addWidget(new ButtonWidget<>(44, 4, 12, 12, "", clickData -> widgetGroup.closePanel())
+                .addHoverTooltip("tj.machine.universal.close_panel")
+                .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
+        widgetGroup.addWidget(new TJToggleButtonWidget(3, 20, 18, 18)
+                .setToggleButtonResponder((pressed, s) -> patternFlags[0] = pressed ? Pattern.UNIX_LINES : 0)
+                .addHoverTooltip("string.regex.pattern.unix_lines")
+                .setButtonSupplier(() -> patternFlags[0] != 0)
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.unix_lines.flag")));
+        widgetGroup.addWidget(new TJToggleButtonWidget(21, 20, 18, 18)
+                .setToggleButtonResponder((pressed, s) -> patternFlags[1] = pressed ? Pattern.CASE_INSENSITIVE : 0)
+                .addHoverTooltip("string.regex.pattern.case_insensitive")
+                .setButtonSupplier(() -> patternFlags[1] != 0)
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.case_insensitive.flag")));
+        widgetGroup.addWidget(new TJToggleButtonWidget(39, 20, 18, 18)
+                .setToggleButtonResponder((pressed, s) -> patternFlags[2] = pressed ? Pattern.COMMENTS : 0)
+                .addHoverTooltip("string.regex.pattern.comments")
+                .setButtonSupplier(() -> patternFlags[2] != 0)
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.comments.flag")));
+        widgetGroup.addWidget(new TJToggleButtonWidget(3, 35, 18, 18)
+                .setToggleButtonResponder((pressed, s) -> patternFlags[3] = pressed ? Pattern.MULTILINE : 0)
+                .addHoverTooltip("string.regex.pattern.multiline")
+                .setButtonSupplier(() -> patternFlags[3] != 0)
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.multiline.flag")));
+        widgetGroup.addWidget(new TJToggleButtonWidget(21, 35, 18, 18)
+                .setToggleButtonResponder((pressed, s) -> patternFlags[4] = pressed ? Pattern.LITERAL : 0)
+                .addHoverTooltip("string.regex.pattern.literal")
+                .setButtonSupplier(() -> patternFlags[4] != 0)
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.literal.flag")));
+        widgetGroup.addWidget(new TJToggleButtonWidget(39, 35, 18, 18)
+                .setToggleButtonResponder((pressed, s) -> patternFlags[5] = pressed ? Pattern.DOTALL : 0)
+                .addHoverTooltip("string.regex.pattern.dotall")
+                .setButtonSupplier(() -> patternFlags[5] != 0)
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.dotall.flag")));
+        widgetGroup.addWidget(new TJToggleButtonWidget(3, 53, 18, 18)
+                .setToggleButtonResponder((pressed, s) -> patternFlags[6] = pressed ? Pattern.UNICODE_CASE : 0)
+                .addHoverTooltip("string.regex.pattern.unicode_case")
+                .setButtonSupplier(() -> patternFlags[6] != 0)
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.unicode_case.flag")));
+        widgetGroup.addWidget(new TJToggleButtonWidget(21, 53, 18, 18)
+                .setToggleButtonResponder((pressed, s) -> patternFlags[7] = pressed ? Pattern.CANON_EQ : 0)
+                .addHoverTooltip("string.regex.pattern.canon_eq")
+                .setButtonSupplier(() -> patternFlags[7] != 0)
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.canon_eq.flag")));
+        widgetGroup.addWidget(new TJToggleButtonWidget(39, 53, 18, 18)
+                .setToggleButtonResponder((pressed, s) -> patternFlags[8] = pressed ? Pattern.UNICODE_CHARACTER_CLASS : 0)
+                .addHoverTooltip("string.regex.pattern.unicode_character_class")
+                .setButtonSupplier(() -> patternFlags[8] != 0)
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.unicode_character_class.flag")));
     }
 
     @SideOnly(Side.CLIENT)

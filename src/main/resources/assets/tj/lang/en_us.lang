@@ -894,7 +894,7 @@ tj.multiblock.large_world_accelerator.mode.GT=GT Tile Entity Mode
 tj.multiblock.world_accelerator.mode.entity.description=Can be linked to §6Accelerator Anchor Points§r§7 which accelerates certain entities on random tick such as plant growth around them. Consumes §e1A§r§7 for every linked §6Accelerator Anchor Point§r§7. Gains an additional link per tier.
 tj.multiblock.world_accelerator.mode.tile.description=Accelerates §6Tile Entities§r§7 such as machines. This mode doesn't work on §6GT machines§r§7. Consumes §e1A§r§7 for every linked §6Tile Entity§r§7. Gains an additional link per tier.
 tj.multiblock.large_world_accelerator.mode.GT.description=Accelerates GT machines. This modes unlocks at §9UEV§r§7 tier. Consumes §e64A§r§7 and §d1000L/t§r§7 of §dUUMatter§r§7, Increases by 4x per tier after §9UEV§r§7. Only has 1 link
-tj.multiblock.large_world_accelerator.linked=Linked Tile Entities
+tj.multiblock.large_world_accelerator.linked=§lLinked Tile Entities: §r§7(§e%s§7/§e%s§7)
 tj.multiblock.large_world_accelerator.tier=Tier is not sufficient to run this mode. Need At least: §e%s§r
 tj.multiblock.large_architect_workbench.recipes.disabled=§cRecipes Are Disabled. Enable in Config
 

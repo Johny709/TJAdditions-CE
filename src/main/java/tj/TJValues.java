@@ -51,6 +51,12 @@ public final class TJValues {
 
     public static final DecimalFormat thousandTwoPlaceFormat = new DecimalFormat(",##0.00");
 
+    public static final Pattern PATTERN_ANY = Pattern.compile(".*");
+
+    public static final Pattern PATTERN_POSITIVE_NUMBER = Pattern.compile("\\d+");
+
+    public static final Pattern PATTERN_ANY_NUMBER = Pattern.compile("-?\\d+");
+
     private TJValues() {}
 
     /**
@@ -58,7 +64,7 @@ public final class TJValues {
      * @return if the string matches the validator
      */
     public static boolean validatorAny(String string) {
-        return Pattern.compile(".*").matcher(string).matches();
+        return PATTERN_ANY.matcher(string).matches();
     }
 
     /**
@@ -66,7 +72,7 @@ public final class TJValues {
      * @return if the string matches the validator
      */
     public static boolean validatorPositiveNumber(String string) {
-        return Pattern.compile("\\d+").matcher(string).matches();
+        return PATTERN_POSITIVE_NUMBER.matcher(string).matches();
     }
 
     /**
@@ -74,6 +80,14 @@ public final class TJValues {
      * @return if the string matches the validator
      */
     public static boolean validatorAnyNumber(String string) {
-        return Pattern.compile("-?\\d+").matcher(string).matches();
+        return PATTERN_ANY_NUMBER.matcher(string).matches();
+    }
+
+    public static int getFlags(int[] flags) {
+        int flag = 0;
+        for (int i : flags) {
+            flag |= i;
+        }
+        return flag;
     }
 }

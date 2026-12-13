@@ -253,7 +253,7 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
         }).addHoverTooltip("machine.universal.toggle.add.channel")
                 .addToggleTextures(TOGGLE_DISPLAY, TJTextureArea.text("O")));
         this.addWidgets(tab::add);
-        this.addSearchTextWidgets(channelSearchPanel, patternFlags, 0);
+        TJGuiUtils.addSearchTextWidgets(channelSearchPanel, patternFlags[0]);
         this.createChannelRenamePanel(channelRenamePanel, textFieldRename);
         this.createChannelAddPanel(channelAddPanel, textFieldAdd);
         tab.add(channelSearchPanel);
@@ -319,8 +319,8 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
         final PanelWidgetGroup playerPermissionPanel = new PanelWidgetGroup(0, 0, 182, 100, BORDERED_BACKGROUND);
         final PanelWidgetGroup failPanel = TJGuiUtils.createFailPanel(player);
         tab.add(new ScrollingWidgetGroup<>(10, 11, 185, 119)
-                .addSubWidget(new AdvancedDisplayWidget(2, 3, this.addFrequencyDisplayText(searchResults, patternFlags, search),
-                        0xFFFFFF).setMaxWidthLimit(180)
+                .addSubWidget(new AdvancedDisplayWidget(2, 3, this.addFrequencyDisplayText(searchResults, patternFlags, search), 0xFFFFFF)
+                        .setMaxWidthLimit(180)
                         .addClickHandler((componentData, clickData) -> {
                             final String[] components = componentData.split(":");
                             if (components[0].equals("select") && components[1].equals("frequency")) {
@@ -389,10 +389,10 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
         }).addHoverTooltip("machine.universal.search.settings")
                 .addToggleTextures(TOGGLE_BUTTON_BACK, // infinity bimetal gear
                         TJTextureArea.item(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11))));
-        this.addSearchTextWidgets(frequencySearchPanel, patternFlags, 1);
+        TJGuiUtils.addSearchTextWidgets(frequencySearchPanel, patternFlags[1]);
         this.createFrequencyRenamePanel(frequencyRenamePanel, textFieldRename);
         this.createFrequencyAddPanel(frequencyAddPanel, textFieldAdd);
-        this.addSearchTextWidgets(playerSearchPanel, patternFlags, 2);
+        TJGuiUtils.addSearchTextWidgets(playerSearchPanel, patternFlags[2]);
         this.createAllowedPlayersPanel(allowedPlayersPanel, playerPermissionPanel, playerSearchPanel, failPanel,
                 player, searchResults, patternFlags, search, playerUUID);
         this.createPlayerPermissionPanel(playerPermissionPanel, playerUUID);
@@ -547,75 +547,13 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
                 .setUpdateOnTyping(true));
     }
 
-    private void addSearchTextWidgets(PanelWidgetGroup widgetGroup, int[][] patternFlags, int i) {
-        widgetGroup.addWidget(new TJImageWidget(3, 71, 54, 18, DISPLAY));
-        widgetGroup.addWidget(new AdvancedTextWidget(5, 76, textList ->
-                textList.add(new TextComponentTranslation("string.regex.flag", this.getFlags(patternFlags[i]))), 0x404040));
-        widgetGroup.addWidget(new ButtonWidget<>(44, 4, 12, 12, "", clickData -> widgetGroup.closePanel())
-                .addHoverTooltip("tj.machine.universal.close_panel")
-                .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
-        widgetGroup.addWidget(new TJToggleButtonWidget(3, 20, 18, 18)
-                .setToggleButtonResponder((pressed, s) -> patternFlags[i][0] = pressed ? Pattern.UNIX_LINES : 0)
-                .addHoverTooltip("string.regex.pattern.unix_lines")
-                .setButtonSupplier(() -> patternFlags[i][0] != 0)
-                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.unix_lines.flag")));
-        widgetGroup.addWidget(new TJToggleButtonWidget(21, 20, 18, 18)
-                .setToggleButtonResponder((pressed, s) -> patternFlags[i][1] = pressed ? Pattern.CASE_INSENSITIVE : 0)
-                .addHoverTooltip("string.regex.pattern.case_insensitive")
-                .setButtonSupplier(() -> patternFlags[i][1] != 0)
-                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.case_insensitive.flag")));
-        widgetGroup.addWidget(new TJToggleButtonWidget(39, 20, 18, 18)
-                .setToggleButtonResponder((pressed, s) -> patternFlags[i][2] = pressed ? Pattern.COMMENTS : 0)
-                .addHoverTooltip("string.regex.pattern.comments")
-                .setButtonSupplier(() -> patternFlags[i][2] != 0)
-                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.comments.flag")));
-        widgetGroup.addWidget(new TJToggleButtonWidget(3, 35, 18, 18)
-                .setToggleButtonResponder((pressed, s) -> patternFlags[i][3] = pressed ? Pattern.MULTILINE : 0)
-                .addHoverTooltip("string.regex.pattern.multiline")
-                .setButtonSupplier(() -> patternFlags[i][3] != 0)
-                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.multiline.flag")));
-        widgetGroup.addWidget(new TJToggleButtonWidget(21, 35, 18, 18)
-                .setToggleButtonResponder((pressed, s) -> patternFlags[i][4] = pressed ? Pattern.LITERAL : 0)
-                .addHoverTooltip("string.regex.pattern.literal")
-                .setButtonSupplier(() -> patternFlags[i][4] != 0)
-                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.literal.flag")));
-        widgetGroup.addWidget(new TJToggleButtonWidget(39, 35, 18, 18)
-                .setToggleButtonResponder((pressed, s) -> patternFlags[i][5] = pressed ? Pattern.DOTALL : 0)
-                .addHoverTooltip("string.regex.pattern.dotall")
-                .setButtonSupplier(() -> patternFlags[i][5] != 0)
-                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.dotall.flag")));
-        widgetGroup.addWidget(new TJToggleButtonWidget(3, 53, 18, 18)
-                .setToggleButtonResponder((pressed, s) -> patternFlags[i][6] = pressed ? Pattern.UNICODE_CASE : 0)
-                .addHoverTooltip("string.regex.pattern.unicode_case")
-                .setButtonSupplier(() -> patternFlags[i][6] != 0)
-                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.unicode_case.flag")));
-        widgetGroup.addWidget(new TJToggleButtonWidget(21, 53, 18, 18)
-                .setToggleButtonResponder((pressed, s) -> patternFlags[i][7] = pressed ? Pattern.CANON_EQ : 0)
-                .addHoverTooltip("string.regex.pattern.canon_eq")
-                .setButtonSupplier(() -> patternFlags[i][7] != 0)
-                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.canon_eq.flag")));
-        widgetGroup.addWidget(new TJToggleButtonWidget(39, 53, 18, 18)
-                .setToggleButtonResponder((pressed, s) -> patternFlags[i][8] = pressed ? Pattern.UNICODE_CHARACTER_CLASS : 0)
-                .addHoverTooltip("string.regex.pattern.unicode_character_class")
-                .setButtonSupplier(() -> patternFlags[i][8] != 0)
-                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.unicode_character_class.flag")));
-    }
-
-    private int getFlags(int[] flags) {
-        int flag = 0;
-        for (int i : flags) {
-            flag |= i;
-        }
-        return flag;
-    }
-
     private Consumer<GUIDisplayBuilder> addChannelDisplayText(int[] searchResults, int[][] patternFlags, String[] search) {
         return (builder) -> {
             int results = 0;
             builder.addTranslationLine("metaitem.ender_cover.tab_channels", searchResults[0], this.getEnderProfile().getChannels().size());
             for (Map.Entry<String, BasicEnergyHandler> entry : this.getEnderProfile().getChannels().entrySet()) {
                 final String text = entry.getKey();
-                if (!search[0].isEmpty() && !Pattern.compile(search[0], this.getFlags(patternFlags[0])).matcher(text).find()) continue;
+                if (!search[0].isEmpty() && !Pattern.compile(search[0], TJValues.getFlags(patternFlags[0])).matcher(text).find()) continue;
                 final ITextComponent keyEntry = new TextComponentString(": [§a" + (++results) + "§r] " + text + (text.equals(this.channel) ? " §a<<<" : ""));
                 this.addChannelText(keyEntry, entry.getKey(), entry.getValue());
                 builder.addTextComponent(keyEntry)
@@ -639,7 +577,7 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
             builder.addTranslationLine("metaitem.ender_cover.tab_frequencies", searchResults[1], this.getPlayerMap().size());
             for (Map.Entry<String, EnderCoverProfile<BasicEnergyHandler>> entry : this.getPlayerMap().entrySet()) {
                 final String text =  entry.getKey() != null ? entry.getKey() : "PUBLIC";
-                if (!search[1].isEmpty() && !Pattern.compile(search[1], this.getFlags(patternFlags[1])).matcher(text).find()) continue;
+                if (!search[1].isEmpty() && !Pattern.compile(search[1], TJValues.getFlags(patternFlags[1])).matcher(text).find()) continue;
                 builder.addTextComponent(new TextComponentString(": [§a" + (++results) + "§r] " + text + (text.equals(this.frequency) ? " §a<<<" : ""))
                                 .setStyle(new Style().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
                                         new TextComponentTranslation("machine.universal.owner", entry.getValue().getOwner())))))
@@ -664,7 +602,7 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
             builder.addTranslationLine("metaitem.ender_cover.tab_players", searchResults[2], playerList.size());
             for (EntityPlayer player : playerList) {
                 final String text = player.getDisplayNameString();
-                if (!search[2].isEmpty() && !Pattern.compile(search[2], this.getFlags(patternFlags[2])).matcher(text).find()) continue;
+                if (!search[2].isEmpty() && !Pattern.compile(search[2], TJValues.getFlags(patternFlags[2])).matcher(text).find()) continue;
                 final boolean contains = this.getEnderProfile().getAllowedUsers().containsKey(player.getUniqueID());
                 builder.addTextComponent(new TextComponentString(": [§a" + (++results) + "§r] " + text)
                                 .setStyle(new Style().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponentString(text)))))

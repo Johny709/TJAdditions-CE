@@ -26,6 +26,7 @@ import tj.capability.AbstractWorkableHandler;
 import tj.machines.AcceleratorBlacklist;
 import tj.machines.singleblock.MetaTileEntityAcceleratorAnchorPoint;
 
+import javax.annotation.Nonnull;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.stream.IntStream;
@@ -37,12 +38,15 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
 
     private final BlockPos.MutableBlockPos cell = new BlockPos.MutableBlockPos();
     private AcceleratorMode acceleratorMode = AcceleratorMode.RANDOM_TICK;
+    private long energyPerTickCached;
     private int gtAcceleratorTier;
     private int energyMultiplier = 1;
     private int fluidConsumption;
     private int area;
-    private String[] entityLinkName;
-    private BlockPos[] entityLinkBlockPos;
+    @Nonnull
+    private String[] entityLinkName = new String[0];
+    @Nonnull
+    private BlockPos[] entityLinkBlockPos = new BlockPos[0];
     private NBTTagCompound linkData;
 
     public AcceleratorWorkableHandler(MetaTileEntity metaTileEntity) {
@@ -56,12 +60,9 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
         super.initialize(busCount);
         this.area = (this.handler.getTier() * 2) + 1;
         this.gtAcceleratorTier = this.handler.getTier() - GAValues.UHV;
-        if (this.acceleratorMode == AcceleratorMode.GT_TILE_ENTITY) {
-            this.entityLinkName = this.entityLinkName != null ? this.entityLinkName : new String[1];
-            this.entityLinkBlockPos = this.entityLinkBlockPos != null ? this.entityLinkBlockPos : new BlockPos[1];
-        } else {
-            this.entityLinkName = this.entityLinkName != null ? Arrays.copyOf(this.entityLinkName, this.handler.getTier()) : new String[this.handler.getTier()];
-            this.entityLinkBlockPos = this.entityLinkBlockPos != null ? Arrays.copyOf(this.entityLinkBlockPos, this.handler.getTier()) : new BlockPos[this.handler.getTier()];
+        if (this.acceleratorMode != AcceleratorMode.GT_TILE_ENTITY) {
+            this.entityLinkName = Arrays.copyOf(this.entityLinkName, this.handler.getTier());
+            this.entityLinkBlockPos = Arrays.copyOf(this.entityLinkBlockPos, this.handler.getTier());
         }
         this.fluidConsumption = (int) Math.pow(4, this.gtAcceleratorTier - 1) * 1000;
         this.setLinkedEntitiesPos(this.metaTileEntity);
@@ -76,6 +77,7 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
 
     @Override
     protected boolean startRecipe() {
+        this.energyPerTick = this.energyPerTickCached;
         return true;
     }
 
@@ -132,13 +134,13 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
                     for (int x = 0; x < this.area; x++) {
                         for (int y = 0; y < this.area; y++) {
                             IBlockState targetBlock = world.getBlockState(this.cell.setPos(this.cell.getX() + x, this.cell.getY() + y, this.cell.getZ()));
-                            IntStream.range(0, (int) Math.pow(2, this.handler.getTier())).forEach(value -> {
+                            for (int j = 0; j < (int) Math.pow(2, this.handler.getTier()); j++) {
                                 if (world.rand.nextInt(100) == 0) {
                                     if (targetBlock.getBlock().getTickRandomly()) {
-                                        targetBlock.getBlock().randomTick(world, cell, targetBlock, world.rand);
+                                        targetBlock.getBlock().randomTick(world, this.cell, targetBlock, world.rand);
                                     }
                                 }
-                            });
+                            }
                         }
                     }
                 }
@@ -234,7 +236,7 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
     }
 
     public void renameLink(String name, String id) {
-        int index = id.lastIndexOf(";");
+        int index = id.lastIndexOf(":");
         index = Integer.parseInt(id.substring(index + 1));
         this.entityLinkName[index] = name;
         this.metaTileEntity.markDirty();
@@ -242,7 +244,7 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
 
     public void updateEnergyPerTick() {
         long count = Arrays.stream(this.entityLinkBlockPos).filter(Objects::nonNull).count();
-        this.energyPerTick = (long) ((Math.pow(4, this.handler.getTier()) * 8) * this.energyMultiplier) * count;
+        this.energyPerTickCached = (long) ((Math.pow(4, this.handler.getTier()) * 8) * this.energyMultiplier) * count;
         this.metaTileEntity.markDirty();
     }
 
