@@ -83,14 +83,14 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
 
     @Override
     protected boolean completeRecipe() {
-        WorldServer world = (WorldServer) this.metaTileEntity.getWorld();
+        final WorldServer world = (WorldServer) this.metaTileEntity.getWorld();
         switch (this.acceleratorMode) {
             case TILE_ENTITY:
                 for (BlockPos pos : this.entityLinkBlockPos) {
                     if (pos == null) {
                         continue;
                     }
-                    TileEntity targetTE = world.getTileEntity(pos);
+                    final TileEntity targetTE = world.getTileEntity(pos);
                     if (targetTE == null || targetTE instanceof TileEntityMaterialPipeBase || targetTE instanceof MetaTileEntityHolder) {
                         continue;
                     }
@@ -109,14 +109,17 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
                     break;
                 }
 
-                FluidStack uuMatter = UUMatter.getFluid(this.fluidConsumption);
+                final FluidStack uuMatter = UUMatter.getFluid(this.fluidConsumption);
                 if (uuMatter.isFluidStackIdentical(this.handler.getImportFluidTank().drain(uuMatter, false))) {
                     this.handler.getImportFluidTank().drain(uuMatter, true);
                     MetaTileEntity targetGTTE = BlockMachine.getMetaTileEntity(world, this.entityLinkBlockPos[0]);
                     if (targetGTTE == null || targetGTTE instanceof AcceleratorBlacklist) {
                         break;
                     }
-                    IntStream.range(0, (int) Math.pow(4, this.gtAcceleratorTier)).forEach(value -> targetGTTE.update());
+                    final int size = (int) Math.pow(4, this.gtAcceleratorTier);
+                    for (int i = 0; i < size; i++) {
+                        targetGTTE.update();
+                    }
                 }
                 break;
 
@@ -134,7 +137,8 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
                     for (int x = 0; x < this.area; x++) {
                         for (int y = 0; y < this.area; y++) {
                             IBlockState targetBlock = world.getBlockState(this.cell.setPos(this.cell.getX() + x, this.cell.getY() + y, this.cell.getZ()));
-                            for (int j = 0; j < (int) Math.pow(2, this.handler.getTier()); j++) {
+                            final int size = (int) Math.pow(2, this.handler.getTier());
+                            for (int j = 0; j < size; j++) {
                                 if (world.rand.nextInt(100) == 0) {
                                     if (targetBlock.getBlock().getTickRandomly()) {
                                         targetBlock.getBlock().randomTick(world, this.cell, targetBlock, world.rand);
@@ -195,11 +199,11 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
 
     @Override
     public NBTTagCompound serializeNBT() {
-        NBTTagCompound compound = super.serializeNBT();
-        NBTTagList linkList = new NBTTagList();
+        final NBTTagCompound compound = super.serializeNBT();
+        final NBTTagList linkList = new NBTTagList();
         for (int i = 0; i < this.entityLinkBlockPos.length; i++) {
             if (this.entityLinkBlockPos[i] != null) {
-                NBTTagCompound tag = new NBTTagCompound();
+                final NBTTagCompound tag = new NBTTagCompound();
                 tag.setInteger("index", i);
                 tag.setDouble("x", this.entityLinkBlockPos[i].getX());
                 tag.setDouble("y", this.entityLinkBlockPos[i].getY());
@@ -224,9 +228,9 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
         this.acceleratorMode = AcceleratorMode.values()[compound.getInteger("acceleratorMode")];
         this.entityLinkName = new String[compound.getInteger("blockPosSize")];
         this.entityLinkBlockPos = new BlockPos[compound.getInteger("blockPosSize")];
-        NBTTagList linkList = compound.getTagList("links", Constants.NBT.TAG_COMPOUND);
+        final NBTTagList linkList = compound.getTagList("links", Constants.NBT.TAG_COMPOUND);
         for (NBTBase nbtBase : linkList) {
-            NBTTagCompound tag = (NBTTagCompound) nbtBase;
+            final NBTTagCompound tag = (NBTTagCompound) nbtBase;
             int i = tag.getInteger("index");
             this.entityLinkBlockPos[i] = new BlockPos(tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"));
             this.entityLinkName[i] = tag.getString("name");
@@ -243,7 +247,7 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
     }
 
     public void updateEnergyPerTick() {
-        long count = Arrays.stream(this.entityLinkBlockPos).filter(Objects::nonNull).count();
+        final long count = Arrays.stream(this.entityLinkBlockPos).filter(Objects::nonNull).count();
         this.energyPerTickCached = (long) ((Math.pow(4, this.handler.getTier()) * 8) * this.energyMultiplier) * count;
         this.metaTileEntity.markDirty();
     }

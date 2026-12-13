@@ -137,13 +137,12 @@ public class MetaTileEntityLargeWorldAccelerator extends TJMultiblockControllerB
     protected void addDisplayText(GUIDisplayBuilder builder) {
         super.addDisplayText(builder);
         if (!this.isStructureFormed()) return;
-        boolean randomTick = this.workableHandler.getAcceleratorMode() == AcceleratorWorkableHandler.AcceleratorMode.RANDOM_TICK;
-        boolean tileEntity = this.workableHandler.getAcceleratorMode() == AcceleratorWorkableHandler.AcceleratorMode.TILE_ENTITY;
+        final boolean randomTick = this.workableHandler.getAcceleratorMode() == AcceleratorWorkableHandler.AcceleratorMode.RANDOM_TICK;
+        final boolean tileEntity = this.workableHandler.getAcceleratorMode() == AcceleratorWorkableHandler.AcceleratorMode.TILE_ENTITY;
         builder.addVoltageInLine(this.inputEnergyContainer)
                 .addVoltageTierLine(this.tier)
                 .addEnergyInputLine(this.inputEnergyContainer, this.workableHandler.getEnergyPerTick(), this.workableHandler.getMaxProgress())
-                .addFluidInputLine(this.importFluidTank, UUMATTER,
-                        (long) this.workableHandler.getFluidConsumption() * this.workableHandler.getMaxProgress())
+                .addFluidInputLine(this.importFluidTank, UUMATTER, this.workableHandler.getFluidConsumption(), this.workableHandler.getMaxProgress())
                 .customLine(text -> text.addTextComponent(randomTick ?
                         new TextComponentTranslation("gregtech.machine.world_accelerator.mode.entity") :
                         tileEntity ? new TextComponentTranslation("gregtech.machine.world_accelerator.mode.tile") :
@@ -160,9 +159,9 @@ public class MetaTileEntityLargeWorldAccelerator extends TJMultiblockControllerB
     @Override
     protected void addTabs(WidgetTabBuilder tabBuilder, EntityPlayer player) {
         super.addTabs(tabBuilder, player);
-        int[] searchResults = new int[1];
-        int[] patternFlags = new int[9];
-        String[] search = {""};
+        final int[] searchResults = new int[1];
+        final int[] patternFlags = new int[9];
+        final String[] search = {""};
         tabBuilder.addTab("tj.multiblock.tab.linked_entities_display", TJMetaItems.LINKING_DEVICE.getStackForm(), tab -> {
             final NewTextFieldWidget<?> textFieldWidgetRename = new NewTextFieldWidget<>(12, 20, 159, 13)
                     .setValidator(TJValues::validatorAny)
@@ -285,7 +284,7 @@ public class MetaTileEntityLargeWorldAccelerator extends TJMultiblockControllerB
 
     private BiConsumer<String, Widget.ClickData> handleLinkedDisplayClick(PanelWidgetGroup entityRenamePanel, NewTextFieldWidget<?> textFieldWidget) {
         return (componentData, clickData) -> {
-            String[] component = componentData.split(":");
+            final String[] component = componentData.split(":");
             switch (component[0]) {
                 case "leftPage":
                     if (this.pageIndex > 0)
@@ -314,8 +313,8 @@ public class MetaTileEntityLargeWorldAccelerator extends TJMultiblockControllerB
     @Override
     protected void formStructure(PatternMatchContext context) {
         super.formStructure(context);
-        FieldGenCasing.CasingType fieldGen = context.getOrDefault("FieldGen", FieldGenCasing.CasingType.FIELD_GENERATOR_LV);
-        EmitterCasing.CasingType emitter = context.getOrDefault("Emitter", EmitterCasing.CasingType.EMITTER_LV);
+        final FieldGenCasing.CasingType fieldGen = context.getOrDefault("FieldGen", FieldGenCasing.CasingType.FIELD_GENERATOR_LV);
+        final EmitterCasing.CasingType emitter = context.getOrDefault("Emitter", EmitterCasing.CasingType.EMITTER_LV);
         this.tier = Math.min(fieldGen.getTier(), emitter.getTier());
         this.workableHandler.initialize(1);
     }
