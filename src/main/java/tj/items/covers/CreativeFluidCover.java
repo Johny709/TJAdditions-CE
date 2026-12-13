@@ -26,6 +26,7 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
+import tj.TJValues;
 import tj.integration.ae2.IFluidConfigSetter;
 import tj.integration.ae2.ITickSetter;
 import tj.mui.TJGuiTextures;
@@ -36,7 +37,6 @@ import tj.mui.widgets.impl.*;
 import tj.textures.TJTextures;
 import tj.util.TJItemUtils;
 
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -93,7 +93,7 @@ public class CreativeFluidCover extends CoverBehavior implements CoverWithUI, IT
                         .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"))
                 .widget(new NewTextFieldWidget<>(7, 82, 162, 18, true, () -> String.valueOf(this.ticks), (text, id) ->
                         this.setTickTime(Long.parseLong(text)))
-                        .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
+                        .setValidator(TJValues::validatorPositiveNumber)
                         .addHoverTooltip("machine.universal.ticks.operation")
                         .setUpdateOnTyping(true)
                         .setMaxStringLength(11))

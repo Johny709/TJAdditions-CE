@@ -18,6 +18,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
 import net.minecraft.world.World;
+import tj.TJValues;
 import tj.integration.ae2.ITickSetter;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
@@ -30,7 +31,6 @@ import tj.util.TJItemUtils;
 import tj.util.map.Strategies;
 
 import java.util.List;
-import java.util.regex.Pattern;
 
 public class VoidItemCoverBehaviour implements IItemBehaviour, ItemUIFactory {
 
@@ -83,7 +83,7 @@ public class VoidItemCoverBehaviour implements IItemBehaviour, ItemUIFactory {
                         .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"))
                 .widget(new NewTextFieldWidget<>(7, 82, 162, 18, true, () -> String.valueOf(tickSetter.getTickTime()),
                         (text, id) -> tickSetter.setTickTime(Long.parseLong(text)))
-                        .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
+                        .setValidator(TJValues::validatorPositiveNumber)
                         .addHoverTooltip("machine.universal.ticks.operation")
                         .setUpdateOnTyping(true)
                         .setMaxStringLength(11))

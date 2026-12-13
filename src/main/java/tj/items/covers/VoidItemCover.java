@@ -25,6 +25,7 @@ import net.minecraft.util.*;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
+import tj.TJValues;
 import tj.integration.ae2.ITickSetter;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
@@ -36,7 +37,6 @@ import tj.textures.TJTextures;
 import tj.util.TJItemUtils;
 import tj.util.map.Strategies;
 
-import java.util.regex.Pattern;
 
 public class VoidItemCover extends CoverBehavior implements CoverWithUI, ITickable, IWorkable, ITickSetter {
 
@@ -105,7 +105,7 @@ public class VoidItemCover extends CoverBehavior implements CoverWithUI, ITickab
                         .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"))
                 .widget(new NewTextFieldWidget<>(7, 82, 162, 18, true, () -> String.valueOf(this.tickTime),
                         (text, id) -> this.setTickTime(Long.parseLong(text)))
-                        .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
+                        .setValidator(TJValues::validatorPositiveNumber)
                         .addHoverTooltip("machine.universal.ticks.operation")
                         .setUpdateOnTyping(true)
                         .setMaxStringLength(11))

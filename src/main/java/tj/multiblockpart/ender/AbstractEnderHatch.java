@@ -128,14 +128,14 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
 
     private void createChannelTab(List<Widget> tab, EntityPlayer player, int[] searchResults, int[][] patternFlags, String[] search) {
         final NewTextFieldWidget<?> textFieldRename = new NewTextFieldWidget<>(12, 15, 159, 18, true)
-                .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
+                .setValidator(TJValues::validatorAny)
                 .setBackgroundText("machine.universal.toggle.rename.channel")
                 .addHoverTooltip("machine.universal.toggle.rename.channel")
                 .setTextResponder(this.getEnderProfile()::editChannel)
                 .setMaxStringLength(256);
         final NewTextFieldWidget<?> textFieldAdd = new NewTextFieldWidget<>(12, 15, 159, 18, true)
                 .setTextResponder((key, id) -> this.getEnderProfile().addChannel(key, id, this))
-                .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
+                .setValidator(TJValues::validatorAny)
                 .setBackgroundText("machine.universal.toggle.add.channel")
                 .addHoverTooltip("machine.universal.toggle.add.channel")
                 .setTextId(player.getUniqueID().toString())
@@ -168,7 +168,7 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
                         })));
         tab.add(new NewTextFieldWidget<>(30, 38, 116, 18, true)
                 .setTextResponder((key, id) -> this.getEnderProfile().setChannel(key, id, this))
-                .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
+                .setValidator(TJValues::validatorAny)
                 .setBackgroundText("machine.universal.toggle.current.channel")
                 .addHoverTooltip("machine.universal.toggle.current.channel")
                 .setTextId(player.getUniqueID().toString())
@@ -176,7 +176,7 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
                 .setMaxStringLength(256)
                 .setUpdateOnTyping(true));
         tab.add(new NewTextFieldWidget<>(30, 15, 116, 18, true)
-                .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
+                .setValidator(TJValues::validatorPositiveNumber)
                 .setBackgroundText("metaitem.ender_cover.transfer")
                 .setTextResponder(this::setTransferRate)
                 .setTextSupplier(this::getTransferRate)
@@ -184,17 +184,17 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
                 .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("metaitem.ender_cover.transfer",
                         this.getTransferRate()))));
         tab.add(new NewTextFieldWidget<>(30, 143, 116, 18, true)
-                .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
+                .setValidator(TJValues::validatorAny)
                 .setTextResponder((result, id) -> search[0] = result)
                 .setBackgroundText("machine.universal.search")
                 .setTextSupplier(() -> search[0])
                 .setMaxStringLength(256)
                 .setUpdateOnTyping(true));
-        tab.add(new TJToggleButtonWidget(151, 15, 18, 18, TJValues::isFalse, this::onIncrement)
+        tab.add(new TJToggleButtonWidget(151, 15, 18, 18, () -> false, this::onIncrement)
                 .addHoverTooltip("machine.universal.toggle.increment.disabled")
                 .setButtonId(player.getUniqueID().toString())
                 .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.text("+")));
-        tab.add(new TJToggleButtonWidget(7, 15, 18, 18, TJValues::isFalse, this::onDecrement)
+        tab.add(new TJToggleButtonWidget(7, 15, 18, 18, () -> false, this::onDecrement)
                 .addHoverTooltip("machine.universal.toggle.decrement.disabled")
                 .setButtonId(player.getUniqueID().toString())
                 .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.text("-")));
@@ -273,13 +273,13 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
                                     ObjectReference<UUID> playerUUID) {
         final NewTextFieldWidget<?> textFieldRename = new NewTextFieldWidget<>(12, 15, 159, 18, true)
                 .setTextResponder((key, id) -> this.getEnderProfile().renameFrequency(key, id, this))
-                .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
+                .setValidator(TJValues::validatorAny)
                 .setBackgroundText("machine.universal.toggle.rename.frequency")
                 .addHoverTooltip("machine.universal.toggle.rename.frequency")
                 .setMaxStringLength(256);
         final NewTextFieldWidget<?> textFieldAdd = new NewTextFieldWidget<>(12, 15, 159, 18, true)
                 .setTextResponder((key, id) -> this.getEnderProfile().addFrequency(key, id, this))
-                .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
+                .setValidator(TJValues::validatorAny)
                 .setBackgroundText("machine.universal.toggle.add.frequency")
                 .addHoverTooltip("machine.universal.toggle.add.frequency")
                 .setTextId(player.getUniqueID().toString())
@@ -315,7 +315,7 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
                         })));
         tab.add(new NewTextFieldWidget<>(30, 15, 116, 18, true)
                 .setTextResponder((key, id) -> this.getEnderProfile().setFrequency(key, id, this))
-                .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
+                .setValidator(TJValues::validatorAny)
                 .setBackgroundText("machine.universal.toggle.current.frequency")
                 .addHoverTooltip("machine.universal.toggle.current.frequency")
                 .setTextId(player.getUniqueID().toString())
@@ -328,7 +328,7 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
                 .setToggleButtonResponder(this.getEnderProfile()::setPublic)
                 .addToggleTextures(UNLOCK_LOCK));
         tab.add(new NewTextFieldWidget<>(30, 143, 116, 18, true)
-                .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
+                .setValidator(TJValues::validatorAny)
                 .setTextResponder((result, id) -> search[1] = result)
                 .setBackgroundText("machine.universal.search")
                 .setTextSupplier(() -> search[1])
@@ -445,7 +445,7 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
         allowedPlayersPanel.addWidget(new AdvancedTextWidget(10, 4, textList ->
                 textList.add(new TextComponentTranslation("metaitem.ender_cover.allowed_players", this.frequency)), 0x404040));
         allowedPlayersPanel.addWidget(new NewTextFieldWidget<>(30, 106, 112, 18, true)
-                .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
+                .setValidator(TJValues::validatorAny)
                 .setTextResponder((result, id) -> search[2] = result)
                 .setBackgroundText("machine.universal.search")
                 .setTextSupplier(() -> search[2])
@@ -515,7 +515,7 @@ public abstract class AbstractEnderHatch<E, V> extends GAMetaTileEntityMultibloc
         playerPermissionPanel.addWidget(new NewTextFieldWidget<>(5, 79, 174, 18, true,
                 () -> String.valueOf(this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.MAX_THROUGHPUT)),
                 (text, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.MAX_THROUGHPUT, Long.parseLong(text)))
-                .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                .setValidator(TJValues::validatorPositiveNumber)
                 .addHoverTooltip("metaitem.ender_cover.permission.6"));
     }
 

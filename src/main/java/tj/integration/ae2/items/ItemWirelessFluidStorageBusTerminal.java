@@ -45,7 +45,6 @@ import tj.util.references.ObjectReference;
 import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.function.LongUnaryOperator;
-import java.util.regex.Pattern;
 
 import static gregtech.api.gui.widgets.tab.VerticalTabListRenderer.HorizontalLocation.LEFT;
 import static gregtech.api.gui.widgets.tab.VerticalTabListRenderer.VerticalStartCorner.TOP;
@@ -130,7 +129,7 @@ public class ItemWirelessFluidStorageBusTerminal extends ToolWirelessTerminal im
         final AEGhostFluidListWidget<PartFluidStorageBus> ghostFluidListWidget = new AEGhostFluidListWidget<>(7, 22, 162, 190, gridNode, PartFluidStorageBus.class);
         tab.add(new TJImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
         tab.add(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchName::getValue, (s, id) -> searchName.setValue(s))
-                .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
+                .setValidator(TJValues::validatorAny)
                 .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                 .setUpdateOnTyping(true));
         tab.add(ghostFluidListWidget.setPredicate(storageBus -> searchName.getValue().isEmpty() || TJFluidUtils.isFluidPresent(storageBus.getConfig(), searchName.getValue()))
@@ -151,7 +150,7 @@ public class ItemWirelessFluidStorageBusTerminal extends ToolWirelessTerminal im
                         final FluidStack newStack = fluidStack.copy();
                         newStack.amount = (int) Math.max(0, Math.min(Integer.MAX_VALUE, Long.parseLong(text)));
                         ghostFluidListWidget.setFluidAt(ghostFluidListWidget.getSelectedIndex(), newStack);
-                    }).setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                    }).setValidator(TJValues::validatorPositiveNumber)
                             .setUpdateOnTyping(true));
                     widgetGroup.addWidget(new ButtonWidget<>(-159, 127, 25, 20, "+1", data -> superFluidInterfaceTerminal.setFluidStackSize(ghostFluidListWidget, amount -> amount + 1)));
                     widgetGroup.addWidget(new ButtonWidget<>(-129, 127, 30, 20, "+10", data -> superFluidInterfaceTerminal.setFluidStackSize(ghostFluidListWidget, amount -> amount + 10)));
@@ -168,7 +167,7 @@ public class ItemWirelessFluidStorageBusTerminal extends ToolWirelessTerminal im
     private static void createStorageTab(List<Widget> tab, IGridNode gridNode) {
         final ObjectReference<String> searchName = new ObjectReference<>("");
         tab.add(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchName::getValue, (s, id) -> searchName.setValue(s))
-                .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
+                .setValidator(TJValues::validatorAny)
                 .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                 .setUpdateOnTyping(true));
         tab.add(new TJImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));

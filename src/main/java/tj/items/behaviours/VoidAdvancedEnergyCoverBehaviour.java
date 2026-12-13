@@ -13,6 +13,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
 import net.minecraft.world.World;
+import tj.TJValues;
 import tj.integration.ae2.ITickSetter;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
@@ -27,7 +28,6 @@ import tj.util.references.LongReference;
 
 import java.util.List;
 import java.util.function.BiConsumer;
-import java.util.regex.Pattern;
 
 
 public class VoidAdvancedEnergyCoverBehaviour extends VoidEnergyCoverBehaviour implements ItemUIFactory {
@@ -67,7 +67,7 @@ public class VoidAdvancedEnergyCoverBehaviour extends VoidEnergyCoverBehaviour i
                 .widget(new ButtonWidget<>(7, 30, 18, 18, "/2", b -> setThroughput.accept(String.valueOf((double) throughput.getValue() / 2), "")))
                 .widget(new ButtonWidget<>(151, 30, 18, 18, "*2", b -> setThroughput.accept(String.valueOf((double) throughput.getValue() * 2), "")))
                 .widget(new NewTextFieldWidget<>(26, 30, 124, 18, true, throughput::toString, setThroughput)
-                        .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                        .setValidator(TJValues::validatorPositiveNumber)
                         .setUpdateOnTyping(true))
                 .widget(new TJCycleButtonWidget<>(26, 50, 124, 18, VoidMode.class,
                         () -> VoidMode.values()[compound.getInteger("voidMode")],  value ->
@@ -81,7 +81,7 @@ public class VoidAdvancedEnergyCoverBehaviour extends VoidEnergyCoverBehaviour i
                         .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"))
                 .widget(new NewTextFieldWidget<>(7, 82, 162, 18, true, () -> String.valueOf(tickSetter.getTickTime()),
                         (text, id) -> tickSetter.setTickTime(Long.parseLong(text)))
-                        .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
+                        .setValidator(TJValues::validatorPositiveNumber)
                         .addHoverTooltip("machine.universal.ticks.operation")
                         .setUpdateOnTyping(true)
                         .setMaxStringLength(11))

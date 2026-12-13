@@ -11,6 +11,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import tj.TJValues;
 import tj.integration.ae2.IItemConfigSetter;
 import tj.integration.ae2.ITickSetter;
 import tj.mui.TJGuiTextures;
@@ -24,7 +25,6 @@ import tj.items.handlers.LargeItemStackHandler;
 import tj.util.TJItemUtils;
 import tj.util.map.Strategies;
 
-import java.util.regex.Pattern;
 
 public class VoidAdvancedItemCoverBehaviour extends VoidItemCoverBehaviour {
 
@@ -92,7 +92,7 @@ public class VoidAdvancedItemCoverBehaviour extends VoidItemCoverBehaviour {
                         .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"))
                 .widget(new NewTextFieldWidget<>(7, 103, 162, 18, true, () -> String.valueOf(tickSetter.getTickTime()),
                         (text, id) -> tickSetter.setTickTime(Long.parseLong(text)))
-                        .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
+                        .setValidator(TJValues::validatorPositiveNumber)
                         .addHoverTooltip("machine.universal.ticks.operation")
                         .setUpdateOnTyping(true)
                         .setMaxStringLength(11))

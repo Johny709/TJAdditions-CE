@@ -23,6 +23,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fml.relauncher.Side;
+import tj.TJValues;
 import tj.mui.widgets.WidgetTabBuilder;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
@@ -156,7 +157,7 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
         final ButtonWidget<?> clickButtonDivide = new ButtonWidget<>(84, 18, 38, 18, "/2", data -> setItemCount.accept(String.valueOf(Long.parseLong(getItemCount.apply(itemSelectionWidgetGroup.getIndex())) / 2), String.valueOf(itemSelectionWidgetGroup.getIndex())));
         final ButtonWidget<?> clickButtonMultiply = new ButtonWidget<>(122, 18, 38, 18, "*2", data -> setItemCount.accept(String.valueOf(Long.parseLong(getItemCount.apply(itemSelectionWidgetGroup.getIndex())) * 2), String.valueOf(itemSelectionWidgetGroup.getIndex())));
         final NewTextFieldWidget<?> itemCountTextField = new NewTextFieldWidget<>(84, 0, 76, 18, true, null, setItemCount)
-                .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                .setValidator(TJValues::validatorPositiveNumber)
                 .setUpdateOnTyping(true);
         itemCountTextField.setTextSupplier(() -> getItemCount.apply((int) itemCountTextField.getTextIdLong()))
                 .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("tj.machine.universal.item_amount",
@@ -178,7 +179,7 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
         }
         final WidgetGroup itemSupplyWidgetGroup = new WidgetGroup();
         itemSupplyWidgetGroup.addWidget(new NewTextFieldWidget<>(92, 95, 76, 18, true, () -> String.valueOf(itemSupplyThroughput.getValue()), setItemSupplyThroughput)
-                .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                .setValidator(TJValues::validatorPositiveNumber)
                 .setUpdateOnTyping(true)
                 .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("tj.machine.universal.item_amount",
                         String.valueOf(itemSupplyThroughput.getValue())))));
@@ -212,7 +213,7 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
         final ButtonWidget<?> clickButtonDivide1 = new ButtonWidget<>(84, 18, 38, 18, "/2", data -> setFluidCount.accept(String.valueOf(Long.parseLong(getFluidCount.apply(fluidSelectionWidgetGroup.getIndex())) / 2), String.valueOf(fluidSelectionWidgetGroup.getIndex())));
         final ButtonWidget<?> clickButtonMultiply1 = new ButtonWidget<>(122, 18, 38, 18, "*2", data -> setFluidCount.accept(String.valueOf(Long.parseLong(getFluidCount.apply(fluidSelectionWidgetGroup.getIndex())) * 2), String.valueOf(fluidSelectionWidgetGroup.getIndex())));
         final NewTextFieldWidget<?> fluidCountTextField = new NewTextFieldWidget<>(84, 0, 76, 18, true, null, setFluidCount)
-                .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                .setValidator(TJValues::validatorPositiveNumber)
                 .setUpdateOnTyping(true);
         fluidCountTextField.setTextSupplier(() -> getFluidCount.apply((int) fluidCountTextField.getTextIdLong()))
                 .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("tj.machine.universal.fluid_amount",
@@ -244,7 +245,7 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
                         compound.setInteger("fluidSupplyThroughput", fluidSupplyThroughput.getValue());
                     };
                     widgetGroup.addWidget(new NewTextFieldWidget<>(92, 115, 76, 18, true, () -> String.valueOf(fluidSupplyThroughput.getValue()), setFluidSupplyThroughput)
-                            .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                            .setValidator(TJValues::validatorPositiveNumber)
                             .setUpdateOnTyping(true)
                             .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("tj.machine.universal.fluid_amount",
                                     String.valueOf(fluidSupplyThroughput.getValue())))));
@@ -273,7 +274,7 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
                     tab.add(new ButtonWidget<>(50, 20, 38, 20,"/2", data -> this.setItemTransferRate(itemTransferRate, compound, itemTransferRate.getValue() / 2D)));
                     tab.add(new ButtonWidget<>(88, 20, 38, 20, "*2", data -> this.setItemTransferRate(itemTransferRate, compound, itemTransferRate.getValue() * 2)));
                     tab.add(new NewTextFieldWidget<>(7, 40, 162, 18, true, () -> String.valueOf(itemTransferRate.getValue()), setItemTransferRate2)
-                            .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                            .setValidator(TJValues::validatorPositiveNumber)
                             .setUpdateOnTyping(true)
                             .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("tj.machine.universal.item_throughput", String.valueOf(itemTransferRate.getValue())))));
                     tab.add(new TJCycleButtonWidget<>(7, 65, 76, 20, CoverConveyor.ConveyorMode.class, conveyorMode::getValue, conveyorMode1 -> {
@@ -298,7 +299,7 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
                         compound.setInteger("itemTicks", itemTicks.getValue());
                     };
                     tab.add(new NewTextFieldWidget<>(92, 133, 76, 18, true, () -> String.valueOf(itemTicks.getValue()), setItemTicks)
-                            .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                            .setValidator(TJValues::validatorPositiveNumber)
                             .addHoverTooltip("machine.universal.ticks.operation")
                             .setUpdateOnTyping(true));
                     tab.add(new ButtonWidget<>(92, 151, 38, 18, "/2", data -> setItemTicks.accept(String.valueOf((long) itemTicks.getValue() / 2), "")));
@@ -320,7 +321,7 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
                     tab.add(new ButtonWidget<>(7, 40, 81, 20, "/2", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() / 2D)));
                     tab.add(new ButtonWidget<>(88, 40, 81, 20, "*2", data -> this.setFluidTransferRate(fluidTransferRate, compound, fluidTransferRate.getValue() * 2)));
                     tab.add(new NewTextFieldWidget<>(7, 60, 162, 18, true, () -> String.valueOf(fluidTransferRate.getValue()), setFluidTransferRate2)
-                            .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                            .setValidator(TJValues::validatorPositiveNumber)
                             .setUpdateOnTyping(true)
                             .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("tj.machine.universal.fluid_throughput", String.valueOf(fluidTransferRate.getValue())))));
                     tab.add(new TJCycleButtonWidget<>(7, 85, 76, 18, CoverPump.PumpMode.class, pumpMode::getValue, pumpMode1 -> {
@@ -345,7 +346,7 @@ public class ControllableDualCoverBehaviour extends DualCoverBehaviour {
                         compound.setInteger("fluidTicks", fluidTicks.getValue());
                     };
                     tab.add(new NewTextFieldWidget<>(92, 151, 76, 18, true, () -> String.valueOf(fluidTicks.getValue()), setFluidTicks)
-                            .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                            .setValidator(TJValues::validatorPositiveNumber)
                             .addHoverTooltip("machine.universal.ticks.operation")
                             .setUpdateOnTyping(true));
                     tab.add(new ButtonWidget<>(92, 169, 38, 18, "/2", data -> setFluidTicks.accept(String.valueOf((long) fluidTicks.getValue() / 2), "")));

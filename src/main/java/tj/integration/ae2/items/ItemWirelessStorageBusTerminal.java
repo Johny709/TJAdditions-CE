@@ -46,7 +46,6 @@ import tj.util.references.ObjectReference;
 import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.function.LongUnaryOperator;
-import java.util.regex.Pattern;
 
 import static gregtech.api.gui.widgets.tab.VerticalTabListRenderer.HorizontalLocation.LEFT;
 import static gregtech.api.gui.widgets.tab.VerticalTabListRenderer.VerticalStartCorner.TOP;
@@ -130,7 +129,7 @@ public class ItemWirelessStorageBusTerminal extends ToolWirelessTerminal impleme
         final AEGhostItemListWidget<PartStorageBus> aeItemListConfig = new AEGhostItemListWidget<>(7, 22, 162, 190, gridNode, PartStorageBus.class);
         tab.add(new TJImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
         tab.add(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchName::getValue, (s, id) -> searchName.setValue(s))
-                .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
+                .setValidator(TJValues::validatorAny)
                 .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                 .setUpdateOnTyping(true));
         tab.add(aeItemListConfig.setPredicate(storageBus -> searchName.getValue().isEmpty() || TJItemUtils.isItemPresent(storageBus.getInventoryByName("config"), searchName.getValue()))
@@ -152,7 +151,7 @@ public class ItemWirelessStorageBusTerminal extends ToolWirelessTerminal impleme
                         final ItemStack newStack = itemStack.copy();
                         newStack.setCount((int) Math.max(1, Math.min(Integer.MAX_VALUE, Long.parseLong(text))));
                         aeItemListConfig.setItemAt(aeItemListConfig.getSelectedIndex(), newStack);
-                    }).setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                    }).setValidator(TJValues::validatorPositiveNumber)
                             .setUpdateOnTyping(true));
                     widgetGroup.addWidget(new ButtonWidget<>(-159, 127, 25, 20, "+1", data -> superInterfaceTerminal.setItemStackSize(aeItemListConfig, amount -> amount + 1)));
                     widgetGroup.addWidget(new ButtonWidget<>(-129, 127, 30, 20, "+10", data -> superInterfaceTerminal.setItemStackSize(aeItemListConfig, amount -> amount + 10)));
@@ -169,7 +168,7 @@ public class ItemWirelessStorageBusTerminal extends ToolWirelessTerminal impleme
     private static void createStorageTab(List<Widget> tab, IGridNode gridNode) {
         final ObjectReference<String> searchName = new ObjectReference<>("");
         tab.add(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchName::getValue, (s, id) -> searchName.setValue(s))
-                .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
+                .setValidator(TJValues::validatorAny)
                 .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                 .setUpdateOnTyping(true));
         tab.add(new TJImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));

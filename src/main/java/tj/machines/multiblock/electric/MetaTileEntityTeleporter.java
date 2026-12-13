@@ -225,7 +225,7 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
         super.mainDisplayTab(widgetGroup);
         widgetGroup.add(new TJImageWidget(28, 114, 141, 18, DISPLAY));
         widgetGroup.add(new NewTextFieldWidget<>(33, 119, 136, 18, () -> String.valueOf(this.workableHandler.getMaxProgress()), (maxProgress, id) -> this.workableHandler.setMaxProgress(maxProgress.isEmpty() ? 1 : Integer.parseInt(maxProgress)))
-                .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
+                .setValidator(TJValues::validatorPositiveNumber)
                 .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("machine.universal.tick.speed",
                         this.workableHandler.getMaxProgress()))));
         widgetGroup.add(new ButtonWidget<>(7, 114, 18, 18, "+", (click) -> this.workableHandler.setMaxProgress(MathHelper.clamp(this.workableHandler.getMaxProgress() * 2, 1, Integer.MAX_VALUE))));
@@ -236,7 +236,7 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
 
     private void addScrollWidgets(List<Widget> tab, Consumer<GUIDisplayBuilder> displayText2, int[] patternFlags, String[] search) {
         NewTextFieldWidget<?> textFieldWidgetRename = new NewTextFieldWidget<>(12, 20, 159, 13)
-                .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
+                .setValidator(TJValues::validatorAny)
                 .setBackgroundText("machine.universal.toggle.rename.entry")
                 .addHoverTooltip("machine.universal.toggle.rename.entry")
                 .setTextResponder(this.workableHandler::renameLink)
@@ -251,7 +251,7 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
                             .setResetScrollOnSizeChange(true));
                     widgetGroup.addWidget(new TJImageWidget(7, this.getOffsetY(114), 162, 18, DISPLAY));
                     widgetGroup.addWidget(new NewTextFieldWidget<>(12, this.getOffsetY(119), 157, 18)
-                            .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
+                            .setValidator(TJValues::validatorAny)
                             .setBackgroundText("machine.universal.search")
                             .setTextResponder((s, id) -> search[0] = s)
                             .setTextSupplier(() -> search[0])

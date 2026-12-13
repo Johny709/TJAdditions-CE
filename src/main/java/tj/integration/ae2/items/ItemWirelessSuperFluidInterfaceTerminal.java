@@ -28,6 +28,7 @@ import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.FluidStack;
+import tj.TJValues;
 import tj.mui.widgets.WidgetTabBuilder;
 import tj.integration.ae2.ISuperFluidInterfaceTerminal;
 import tj.integration.ae2.part.*;
@@ -45,7 +46,6 @@ import tj.util.references.ObjectReference;
 import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.function.LongUnaryOperator;
-import java.util.regex.Pattern;
 
 import static gregtech.api.gui.widgets.tab.VerticalTabListRenderer.HorizontalLocation.LEFT;
 import static gregtech.api.gui.widgets.tab.VerticalTabListRenderer.VerticalStartCorner.TOP;
@@ -129,7 +129,7 @@ public class ItemWirelessSuperFluidInterfaceTerminal extends ToolWirelessTermina
                 PartFluidInterface.class, PartDualInterface.class, PartSuperFluidInterface.class, PartSuperDualInterface.class, PartStockingFluidInterface.class, PartStockingDualInterface.class, PartSuperUltimateInterface.class);
         tab.add(new TJImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
         tab.add(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchName::getValue, (s, id) -> searchName.setValue(s))
-                .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
+                .setValidator(TJValues::validatorAny)
                 .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                 .setUpdateOnTyping(true));
         tab.add(ghostFluidListWidget.setPredicate(iFluidInterfaceHost -> searchName.getValue().isEmpty() || TJFluidUtils.isFluidPresent(iFluidInterfaceHost.getDualityFluidInterface().getConfig(), searchName.getValue()))
@@ -150,7 +150,7 @@ public class ItemWirelessSuperFluidInterfaceTerminal extends ToolWirelessTermina
                         final FluidStack newStack = fluidStack.copy();
                         newStack.amount = (int) Math.max(0, Math.min(Integer.MAX_VALUE, Long.parseLong(text)));
                         ghostFluidListWidget.setFluidAt(ghostFluidListWidget.getSelectedIndex(), newStack);
-                    }).setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                    }).setValidator(TJValues::validatorPositiveNumber)
                             .setUpdateOnTyping(true));
                     widgetGroup.addWidget(new ButtonWidget<>(-159, 127, 25, 20, "+1", data -> superFluidInterfaceTerminal.setFluidStackSize(ghostFluidListWidget, amount -> amount + 1)));
                     widgetGroup.addWidget(new ButtonWidget<>(-129, 127, 30, 20, "+10", data -> superFluidInterfaceTerminal.setFluidStackSize(ghostFluidListWidget, amount -> amount + 10)));
@@ -168,7 +168,7 @@ public class ItemWirelessSuperFluidInterfaceTerminal extends ToolWirelessTermina
         final ObjectReference<String> searchName = new ObjectReference<>("");
         tab.add(new TJImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT));
         tab.add(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchName::getValue, (s, id) -> searchName.setValue(s))
-                .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
+                .setValidator(TJValues::validatorAny)
                 .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                 .setUpdateOnTyping(true));
         tab.add(new AEFluidListWidget<IFluidInterfaceHost>(7, 22, 162, 190, gridNode, TileFluidInterface.class, TileDualInterface.class, TileSuperFluidInterface.class, TileSuperDualInterface.class, TileStockingFluidInterface.class, TileStockingDualInterface.class, TileSuperUltimateInterface.class,

@@ -22,6 +22,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.*;
 import net.minecraftforge.common.capabilities.Capability;
+import tj.TJValues;
 import tj.integration.ae2.ITickSetter;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
@@ -36,8 +37,6 @@ import tj.items.TJMetaItems;
 import tj.mui.widgets.impl.TJToggleButtonWidget;
 import tj.textures.TJTextures;
 import tj.util.TJItemUtils;
-
-import java.util.regex.Pattern;
 
 
 public class CreativeEnergyCover extends CoverBehavior implements ITickable, CoverWithUI, IWorkable, ITickSetter {
@@ -103,7 +102,7 @@ public class CreativeEnergyCover extends CoverBehavior implements ITickable, Cov
                         .addPopup(widgetGroup -> {
                             widgetGroup.addWidget(new NewTextFieldWidget<>(26, 27, 124, 18, true,
                                     () -> String.valueOf(this.energyRate), this::setEnergyRate)
-                                    .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
+                                    .setValidator(TJValues::validatorPositiveNumber)
                                     .setBackgroundText("metaitem.creative_energy_cover.set.energy_rate")
                                     .addHoverTooltip("metaitem.creative_energy_cover.set.energy_rate")
                                     .setUpdateOnTyping(true));
@@ -120,13 +119,13 @@ public class CreativeEnergyCover extends CoverBehavior implements ITickable, Cov
                         .addPopup(widgetGroup -> {
                             widgetGroup.addWidget(new NewTextFieldWidget<>(26, 27, 124, 18, true,
                                     () -> String.valueOf(this.voltage), this::setVoltage)
-                                    .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
+                                    .setValidator(TJValues::validatorPositiveNumber)
                                     .setBackgroundText("metaitem.creative_energy_cover.set.voltage")
                                     .addHoverTooltip("metaitem.creative_energy_cover.set.voltage")
                                     .setUpdateOnTyping(true));
                             widgetGroup.addWidget(new NewTextFieldWidget<>(26, 45, 124, 18, true,
                                     () -> String.valueOf(this.amps), this::setAmps)
-                                    .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
+                                    .setValidator(TJValues::validatorPositiveNumber)
                                     .setBackgroundText("metaitem.creative_energy_cover.set.amps")
                                     .addHoverTooltip("metaitem.creative_energy_cover.set.amps")
                                     .setUpdateOnTyping(true));
@@ -148,7 +147,7 @@ public class CreativeEnergyCover extends CoverBehavior implements ITickable, Cov
                         .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"))
                 .widget(new NewTextFieldWidget<>(7, 82, 162, 18, true, () -> String.valueOf(this.ticks), (text, id) ->
                         this.setTickTime(Long.parseLong(text)))
-                        .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
+                        .setValidator(TJValues::validatorPositiveNumber)
                         .addHoverTooltip("machine.universal.ticks.operation")
                         .setUpdateOnTyping(true)
                         .setMaxStringLength(11))

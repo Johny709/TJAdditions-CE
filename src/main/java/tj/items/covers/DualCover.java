@@ -39,6 +39,7 @@ import net.minecraftforge.fluids.capability.IFluidTankProperties;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
+import tj.TJValues;
 import tj.mui.widgets.WidgetTabBuilder;
 import tj.capability.IMultipleWorkable;
 import tj.capability.TJCapabilities;
@@ -234,7 +235,7 @@ public class DualCover extends CoverBehavior implements CoverWithUI, ITickable, 
         widgetGroup.add(new ButtonWidget<>(50, 20, 38, 20,"/2", data -> this.setItemTransferRate(this.itemTransferRate / 2D)));
         widgetGroup.add(new ButtonWidget<>(88, 20, 38, 20, "*2", data -> this.setItemTransferRate(this.itemTransferRate * 2)));
         widgetGroup.add(new NewTextFieldWidget<>(7, 40, 162, 18, true, () -> String.valueOf(this.itemTransferRate), this::setItemTransferRate)
-                .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                .setValidator(TJValues::validatorPositiveNumber)
                 .setUpdateOnTyping(true)
                 .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("tj.machine.universal.item_throughput",
                         String.valueOf(this.itemTransferRate)))));
@@ -247,7 +248,7 @@ public class DualCover extends CoverBehavior implements CoverWithUI, ITickable, 
                 .addHoverTooltip(false, "cover.filter.blacklist.disabled")
                 .addHoverTooltip(true, "cover.filter.blacklist.enabled"));
         widgetGroup.add(new NewTextFieldWidget<>(92, 133, 76, 18, true, () -> String.valueOf(this.itemTicks), this::setItemTicks)
-                .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                .setValidator(TJValues::validatorPositiveNumber)
                 .addHoverTooltip("machine.universal.ticks.operation")
                 .setUpdateOnTyping(true));
         widgetGroup.add(new ButtonWidget<>(92, 151, 38, 18, "/2", data -> this.setItemTicks(String.valueOf((long) this.itemTicks / 2), "")));
@@ -288,7 +289,7 @@ public class DualCover extends CoverBehavior implements CoverWithUI, ITickable, 
         widgetGroup.add(new ButtonWidget<>(7, 40, 81, 20, "/2", data -> this.setFluidTransferRate(this.fluidTransferRate / 2D)));
         widgetGroup.add(new ButtonWidget<>(88, 40, 81, 20, "*2", data -> this.setFluidTransferRate(this.fluidTransferRate * 2)));
         widgetGroup.add(new NewTextFieldWidget<>(7, 60, 162, 18, true, () -> String.valueOf(this.fluidTransferRate), this::setFluidTransferRate)
-                .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                .setValidator(TJValues::validatorPositiveNumber)
                 .setUpdateOnTyping(true)
                 .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("tj.machine.universal.fluid_throughput",
                         String.valueOf(this.fluidTransferRate)))));
@@ -301,7 +302,7 @@ public class DualCover extends CoverBehavior implements CoverWithUI, ITickable, 
                 .addHoverTooltip(false, "cover.filter.blacklist.disabled")
                 .addHoverTooltip(true, "cover.filter.blacklist.enabled"));
         widgetGroup.add(new NewTextFieldWidget<>(92, 151, 76, 18, true, () -> String.valueOf(this.fluidTicks), this::setFluidTicks)
-                .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                .setValidator(TJValues::validatorPositiveNumber)
                 .addHoverTooltip("machine.universal.ticks.operation")
                 .setUpdateOnTyping(true));
         widgetGroup.add(new ButtonWidget<>(92, 169, 38, 18, "/2", data -> this.setFluidTicks(String.valueOf((long) this.fluidTicks / 2), "")));

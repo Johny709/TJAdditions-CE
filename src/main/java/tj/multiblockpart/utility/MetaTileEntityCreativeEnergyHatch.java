@@ -34,7 +34,7 @@ import tj.textures.TJTextures;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.regex.Pattern;
+
 
 public class MetaTileEntityCreativeEnergyHatch extends GAMetaTileEntityMultiblockPart implements IMultiblockAbilityPart<IEnergyContainer> {
 
@@ -90,7 +90,7 @@ public class MetaTileEntityCreativeEnergyHatch extends GAMetaTileEntityMultibloc
                         .addBackgroundTextures(TJGuiTextures.FLUID_BAR)
                         .setColor(0xFFF6FF00))
                 .widget(new NewTextFieldWidget<>(26, 27, 124, 18, true, () -> String.valueOf(this.energyStored), this::setEnergyStored)
-                        .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
+                        .setValidator(TJValues::validatorPositiveNumber)
                         .setBackgroundText("metaitem.creative_energy_cover.set.energy_rate")
                         .addHoverTooltip("metaitem.creative_energy_cover.set.energy_rate")
                         .setUpdateOnTyping(true)
@@ -98,7 +98,7 @@ public class MetaTileEntityCreativeEnergyHatch extends GAMetaTileEntityMultibloc
                 .widget(new ButtonWidget<>(7, 27, 18, 18, "/2", data -> this.setEnergyStored(String.valueOf((double) this.energyStored / 2), "")))
                 .widget(new ButtonWidget<>(151, 27, 18, 18, "*2", data -> this.setEnergyStored(String.valueOf((double) this.energyStored * 2), "")))
                 .widget(new NewTextFieldWidget<>(26, 47, 124, 18, true, () -> String.valueOf(this.inputVoltage), this::setInputVoltage)
-                        .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
+                        .setValidator(TJValues::validatorPositiveNumber)
                         .setBackgroundText("metaitem.creative_energy_cover.set.voltage")
                         .addHoverTooltip("metaitem.creative_energy_cover.set.voltage")
                         .setUpdateOnTyping(true)
@@ -106,7 +106,7 @@ public class MetaTileEntityCreativeEnergyHatch extends GAMetaTileEntityMultibloc
                 .widget(new ButtonWidget<>(7, 47, 18, 18, "/2", data -> this.setInputVoltage(String.valueOf(this.inputVoltage / 2), "")))
                 .widget(new ButtonWidget<>(151, 47, 18, 18, "*2", data -> this.setInputVoltage(String.valueOf(this.inputVoltage * 2), "")))
                 .widget(new NewTextFieldWidget<>(26, 67,124, 18, true, () -> String.valueOf(this.inputAmps), this::setInputAmps)
-                        .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
+                        .setValidator(TJValues::validatorPositiveNumber)
                         .setBackgroundText("metaitem.creative_energy_cover.set.amps")
                         .addHoverTooltip("metaitem.creative_energy_cover.set.amps")
                         .setUpdateOnTyping(true)

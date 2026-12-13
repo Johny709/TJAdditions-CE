@@ -53,7 +53,6 @@ import java.util.IdentityHashMap;
 import java.util.Optional;
 import java.util.function.LongUnaryOperator;
 import java.util.function.Predicate;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static gregtech.api.gui.GuiTextures.BORDERED_BACKGROUND;
@@ -357,7 +356,7 @@ public final class TJGuiUtils {
     public static PanelWidgetGroup createPriorityPanel(IPrioritySetter config) {
         final NewTextFieldWidget<?> priorityTextField = new NewTextFieldWidget<>(27, 46, 141, 18,
                 true, null, (text, id) -> config.setPriority(Long.parseLong(text)))
-                .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
+                .setValidator(TJValues::validatorAnyNumber)
                 .setUpdateOnTyping(true)
                 .setMaxStringLength(11);
         priorityTextField.setTextSupplier(() -> String.valueOf(config.getPriority()));
@@ -393,7 +392,7 @@ public final class TJGuiUtils {
     public static PanelWidgetGroup createTickPanel(ITickSetter config) {
         final NewTextFieldWidget<?> priorityTextField = new NewTextFieldWidget<>(27, 46, 141, 18,
                 true, null, (text, id) -> config.setTickTime(Long.parseLong(text)))
-                .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
+                .setValidator(TJValues::validatorPositiveNumber)
                 .setUpdateOnTyping(true)
                 .setMaxStringLength(11);
         priorityTextField.setTextSupplier(() -> String.valueOf(config.getTickTime()));
@@ -429,7 +428,7 @@ public final class TJGuiUtils {
     public static PanelWidgetGroup createItemConfigPanel(IItemConfigSetter config, SelectionWidgetGroup selectionWidgetGroup) {
         final NewTextFieldWidget<?> itemCountTextField = new NewTextFieldWidget<>(27, 46, 141, 18,
                 true, null, (text, id) -> config.setItemCount(Long.parseLong(text), Integer.parseInt(id)))
-                .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
+                .setValidator(TJValues::validatorPositiveNumber)
                 .setUpdateOnTyping(true)
                 .setMaxStringLength(11);
         itemCountTextField.setTextSupplier(() -> String.valueOf(config.getItemCount((int) itemCountTextField.getTextIdLong())));
@@ -482,7 +481,7 @@ public final class TJGuiUtils {
     public static PanelWidgetGroup createFluidConfigPanel(IFluidConfigSetter config, SelectionWidgetGroup selectionWidgetGroup) {
         final NewTextFieldWidget<?> itemCountTextField = new NewTextFieldWidget<>(27, 46, 141, 18,
                 true, null, (text, id) -> config.setFluidCount(Long.parseLong(text), Integer.parseInt(id)))
-                .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
+                .setValidator(TJValues::validatorPositiveNumber)
                 .setUpdateOnTyping(true)
                 .setMaxStringLength(11);
         itemCountTextField.setTextSupplier(() -> String.valueOf(config.getFluidCount((int) itemCountTextField.getTextIdLong())));

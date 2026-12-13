@@ -14,13 +14,12 @@ import tj.capability.impl.handler.BasicEnergyHandler;
 import javax.annotation.Nonnull;
 import java.text.DecimalFormat;
 import java.util.Collections;
+import java.util.regex.Pattern;
 
 import static gregicadditions.GAMaterials.*;
 import static gregtech.api.unification.material.MarkerMaterials.Tier.*;
 
 public final class TJValues {
-
-    private TJValues() {}
 
     public static final int[] VC = {0x6b5f55, 0x9b9b9b, 0xf78b2c, 0xffb900, 0x656565, 0xffffff, 0xffb0b0, 0xffe9e9, 0xc6ffad, 0xffc4f8, 0x2776ff, 0xf0ff00, 0x9500cd, 0xff6565, 0xfff7f7};
     public static final String[] VCC = {"§c", "§7", "§6", "§e", "§8", "§a", "§d", "§b", "§2", "§9", "§5", "§1§l", "§c§l§n", "§4§l§n", "§f§l§n"};
@@ -52,7 +51,29 @@ public final class TJValues {
 
     public static final DecimalFormat thousandTwoPlaceFormat = new DecimalFormat(",##0.00");
 
-    public static boolean isFalse() {
-        return false;
+    private TJValues() {}
+
+    /**
+     * @param string any
+     * @return if the string matches the validator
+     */
+    public static boolean validatorAny(String string) {
+        return Pattern.compile(".*").matcher(string).matches();
+    }
+
+    /**
+     * @param string must be a positive number
+     * @return if the string matches the validator
+     */
+    public static boolean validatorPositiveNumber(String string) {
+        return Pattern.compile("\\d+").matcher(string).matches();
+    }
+
+    /**
+     * @param string can be any number. positive or negative.
+     * @return if the string matches the validator
+     */
+    public static boolean validatorAnyNumber(String string) {
+        return Pattern.compile("-?\\d+").matcher(string).matches();
     }
 }

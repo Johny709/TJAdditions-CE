@@ -21,6 +21,7 @@ import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.templates.FluidHandlerItemStack;
 import tj.TJ;
+import tj.TJValues;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
 import tj.mui.TJTextureArea;
@@ -31,7 +32,6 @@ import tj.mui.widgets.impl.TJToggleButtonWidget;
 import tj.items.TJMetaItems;
 
 import java.util.List;
-import java.util.regex.Pattern;
 
 import static tj.mui.TJGuiTextures.*;
 
@@ -60,7 +60,7 @@ public class GaugeDropperBehavior implements IItemBehaviour, ItemUIFactory, IIte
                 .widget(new TJLabelWidget(7, -18, 162, 18, TJGuiTextures.MACHINE_LABEL_2)
                         .setItemLabel(TJMetaItems.GAUGE_DROPPER.getStackForm()).setLocale("metaitem.gauge_dropper.name"))
                 .widget(new NewTextFieldWidget<>(27, 30, 119, 18, true, () -> String.valueOf(compound.getInteger("capacity")), (text, id) -> compound.setInteger("capacity", (int) Math.min(Integer.MAX_VALUE, Long.parseLong(text))))
-                        .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
+                        .setValidator(TJValues::validatorPositiveNumber)
                         .setUpdateOnTyping(true)
                         .setMaxStringLength(10))
                 .widget(new ButtonWidget<>(7, 30, 18, 18, "*2", plus -> compound.setInteger("capacity", Math.max(1, Math.min(1000, compound.getInteger("capacity") * 2)))))

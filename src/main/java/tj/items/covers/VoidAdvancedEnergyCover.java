@@ -16,6 +16,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumFacing;
 import net.minecraftforge.common.capabilities.Capability;
+import tj.TJValues;
 import tj.integration.ae2.ITickSetter;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
@@ -25,8 +26,6 @@ import tj.mui.widgets.TJModularUI;
 import tj.mui.widgets.impl.*;
 import tj.textures.TJTextures;
 import tj.util.TJItemUtils;
-
-import java.util.regex.Pattern;
 
 
 public class VoidAdvancedEnergyCover extends VoidEnergyCover implements IWorkable, ITickSetter {
@@ -78,7 +77,7 @@ public class VoidAdvancedEnergyCover extends VoidEnergyCover implements IWorkabl
                 .widget(new ButtonWidget<>(7, 30, 18, 18, "/2", b -> this.setThroughput(String.valueOf((double) this.throughput / 2), "")))
                 .widget(new ButtonWidget<>(151, 30, 18, 18, "*2", b -> this.setThroughput(String.valueOf((double) this.throughput * 2), "")))
                 .widget(new NewTextFieldWidget<>(26, 30, 124, 18, true, () -> String.valueOf(this.throughput), this::setThroughput)
-                        .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                        .setValidator(TJValues::validatorPositiveNumber)
                         .setUpdateOnTyping(true))
                 .widget(new TJCycleButtonWidget<>(26, 50, 124, 18, VoidMode.class, () -> this.voidMode, this::setVoidMode))
                 .widget(new TJToggleButtonWidget(174, 105, 18, 18, TJGuiTextures.TOGGLE_RESET_BUTTON, () -> false, this::onReset)
@@ -88,7 +87,7 @@ public class VoidAdvancedEnergyCover extends VoidEnergyCover implements IWorkabl
                         .addHoverTooltip(true, "macine.universal.toggle.run.mode.enabled"))
                 .widget(new NewTextFieldWidget<>(7, 82, 162, 18, true, () -> String.valueOf(this.ticks),
                         (text, id) -> this.setTickTime(Long.parseLong(text)))
-                        .setValidator(str -> Pattern.compile("\\*?[0-9_]*\\*?").matcher(str).matches())
+                        .setValidator(TJValues::validatorPositiveNumber)
                         .addHoverTooltip("machine.universal.ticks.operation")
                         .setUpdateOnTyping(true)
                         .setMaxStringLength(11))

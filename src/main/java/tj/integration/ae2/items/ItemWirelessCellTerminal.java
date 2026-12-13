@@ -26,6 +26,7 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
+import tj.TJValues;
 import tj.items.item.TJItems;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
@@ -37,7 +38,6 @@ import tj.util.TJItemUtils;
 import tj.util.references.ObjectReference;
 
 import javax.annotation.Nonnull;
-import java.util.regex.Pattern;
 
 public class ItemWirelessCellTerminal extends ToolWirelessTerminal implements ItemUIFactory {
 
@@ -89,7 +89,7 @@ public class ItemWirelessCellTerminal extends ToolWirelessTerminal implements It
                         .setItemLabel(TJItems.PART_CELL_TERMINAL.maybeStack(1).orElse(ItemStack.EMPTY))
                         .setLocale("item.me.part.cell_terminal.name"))
                 .widget(new NewTextFieldWidget<>(7, 6, 90, 12, true, searchName::getValue, (s, id) -> searchName.setValue(s))
-                        .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
+                        .setValidator(TJValues::validatorAny)
                         .addHoverTooltip("gui.tooltips.appliedenergistics2.SearchFieldInputs")
                         .setUpdateOnTyping(true))
                 .widget(new TJImageWidget(6, 21, 164, 192, TJGuiTextures.BLANK_SLOT))

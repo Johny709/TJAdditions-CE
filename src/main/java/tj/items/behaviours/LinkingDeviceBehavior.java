@@ -32,7 +32,6 @@ import tj.items.LinkingMode;
 import tj.mui.widgets.impl.TJToggleButtonWidget;
 
 import java.util.List;
-import java.util.regex.Pattern;
 
 import static gregtech.api.gui.GuiTextures.BORDERED_BACKGROUND;
 import static gregtech.api.gui.GuiTextures.TOGGLE_BUTTON_BACK;
@@ -241,35 +240,35 @@ public class LinkingDeviceBehavior implements IItemBehaviour, ItemUIFactory {
         NBTTagCompound promptNBT = stack.getOrCreateSubCompound("Prompt.XYZ");
         return ModularUI.builder(BORDERED_BACKGROUND, 176, 138)
                 .widget(new NewTextFieldWidget<>(4, 14, 166, 18, true)
-                        .setValidator(str -> Pattern.compile(".*").matcher(str).matches())
+                        .setValidator(TJValues::validatorAny)
                         .setTextResponder((s, id) -> promptNBT.setString("name", s))
                         .setTextSupplier(() -> promptNBT.getString("name"))
                         .addHoverTooltip("metaitem.linking.device.set.name")
                         .setMaxStringLength(256)
                         .setUpdateOnTyping(true))
                 .widget(new NewTextFieldWidget<>(4, 34, 166, 18, true)
-                        .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                        .setValidator(TJValues::validatorAnyNumber)
                         .setTextResponder((s, id) -> promptNBT.setInteger("world", Integer.parseInt(s)))
                         .setTextSupplier(() -> String.valueOf(promptNBT.getInteger("world")))
                         .addHoverTooltip("metaitem.linking.device.set.world")
                         .setUpdateOnTyping(true)
                         .setMaxStringLength(9))
                 .widget(new NewTextFieldWidget<>(4, 54, 166, 18, true)
-                        .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                        .setValidator(TJValues::validatorAnyNumber)
                         .setTextResponder((s, id) -> promptNBT.setInteger("x", Integer.parseInt(s)))
                         .setTextSupplier(() -> String.valueOf(promptNBT.getInteger("x")))
                         .addHoverTooltip("metaitem.linking.device.set.x")
                         .setUpdateOnTyping(true)
                         .setMaxStringLength(9))
                 .widget(new NewTextFieldWidget<>(4, 74, 166, 18, true)
-                        .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                        .setValidator(TJValues::validatorAnyNumber)
                         .setTextResponder((s, id) -> promptNBT.setInteger("y", Integer.parseInt(s)))
                         .setTextSupplier(() -> String.valueOf(promptNBT.getInteger("y")))
                         .addHoverTooltip("metaitem.linking.device.set.y")
                         .setUpdateOnTyping(true)
                         .setMaxStringLength(9))
                 .widget(new NewTextFieldWidget<>(4, 94, 166, 18, true)
-                        .setValidator(str -> Pattern.compile("-*?[0-9_]*\\*?").matcher(str).matches())
+                        .setValidator(TJValues::validatorAnyNumber)
                         .setTextResponder((s, id) -> promptNBT.setInteger("z", Integer.parseInt(s)))
                         .setTextSupplier(() -> String.valueOf(promptNBT.getInteger("z")))
                         .addHoverTooltip("metaitem.linking.device.set.z")
