@@ -241,15 +241,18 @@ public class MetaTileEntityLargeBatteryCharger extends TJMultiblockControllerBas
         return (builder) -> {
             builder.addTranslationLine("tj.machine.universal.linked.players", searchResults[0], this.workableHandler.getEntityLinkName().length);
             int results = 0;
+            final boolean emptySearch = search[0].isEmpty();
+            final Pattern pattern = emptySearch ? null : Pattern.compile(search[0], TJValues.getFlags(flags));
             for (int i = 0; i < this.workableHandler.getEntityLinkName().length; i++) {
                 if (this.workableHandler.getEntityLinkName()[i] == null || this.workableHandler.getLinkedPlayers()[i] == null) {
+                    if (!emptySearch) continue;
                     builder.addTextComponent(new TextComponentString(": [§a" + ++results + "§r] ")
                             .appendSibling(new TextComponentTranslation("metaitem.fluid_cell.empty")
                                     .setStyle(new Style().setColor(TextFormatting.GRAY))));
                     continue;
                 }
                 final String name = this.workableHandler.getEntityLinkName()[i];
-                if (!search[0].isEmpty() && !Pattern.compile(search[0], TJValues.getFlags(flags)).matcher(name).find()) continue;
+                if (!emptySearch && !pattern.matcher(name).find()) continue;
 
                 final EntityPlayer player = this.workableHandler.getLinkedPlayers()[i];
                 final String dimensionName = player.world.provider.getDimensionType().getName();

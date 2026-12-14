@@ -284,6 +284,7 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
                 (s, id) -> search[0] = s)
                 .setValidator(TJValues::validatorAny)
                 .setBackgroundText("machine.universal.search")
+                .addHoverTooltip("machine.universal.search")
                 .setMaxStringLength(256)
                 .setUpdateOnTyping(true));
         TJGuiUtils.addSearchTextWidgets(entitySearchPanel, patternFlags);
@@ -312,10 +313,12 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
         return (builder) -> {
             builder.addTranslationLine("tj.multiblock.teleporter.pos", searchResults[0], this.workableHandler.getPosMap().size());
             int results = 0;
+            final boolean emptySearch = search[0].isEmpty();
+            final Pattern pattern = emptySearch ? null : Pattern.compile(search[0], TJValues.getFlags(flags));
             for (Map.Entry<String, Pair<Integer, BlockPos>> posEntry : this.workableHandler.getPosMap().entrySet()) {
                 final String key = posEntry.getKey();
 
-                if (!search[0].isEmpty() && !Pattern.compile(search[0], TJValues.getFlags(flags)).matcher(key).find()) continue;
+                if (!emptySearch && !pattern.matcher(key).find()) continue;
 
                 final World world = DimensionManager.getWorld(posEntry.getValue().getLeft());
                 final String worldName = world != null ? world.provider.getDimensionType().getName() : "Null";

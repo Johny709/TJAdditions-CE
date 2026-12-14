@@ -217,6 +217,7 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
                 .setValidator(TJValues::validatorAny)
                 .setTextResponder((result, id) -> search[0] = result)
                 .setBackgroundText("machine.universal.search")
+                .addHoverTooltip("machine.universal.search")
                 .setTextSupplier(() -> search[0])
                 .setMaxStringLength(256)
                 .setUpdateOnTyping(true));
@@ -356,6 +357,7 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
                 .setValidator(TJValues::validatorAny)
                 .setTextResponder((result, id) -> search[1] = result)
                 .setBackgroundText("machine.universal.search")
+                .addHoverTooltip("machine.universal.search")
                 .setTextSupplier(() -> search[1])
                 .setMaxStringLength(256)
                 .setUpdateOnTyping(true));
@@ -475,6 +477,7 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
                 .setValidator(TJValues::validatorAny)
                 .setTextResponder((result, id) -> search[2] = result)
                 .setBackgroundText("machine.universal.search")
+                .addHoverTooltip("machine.universal.search")
                 .setTextSupplier(() -> search[2])
                 .setMaxStringLength(256)
                 .setUpdateOnTyping(true));
@@ -551,9 +554,11 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
         return (builder) -> {
             int results = 0;
             builder.addTranslationLine("metaitem.ender_cover.tab_channels", searchResults[0], this.getEnderProfile().getChannels().size());
+            final boolean emptySearch = search[0].isEmpty();
+            final Pattern pattern = emptySearch ? null : Pattern.compile(search[0], TJValues.getFlags(patternFlags[0]));
             for (Map.Entry<String, BasicEnergyHandler> entry : this.getEnderProfile().getChannels().entrySet()) {
                 final String text = entry.getKey();
-                if (!search[0].isEmpty() && !Pattern.compile(search[0], TJValues.getFlags(patternFlags[0])).matcher(text).find()) continue;
+                if (!emptySearch && !pattern.matcher(text).find()) continue;
                 final ITextComponent keyEntry = new TextComponentString(": [§a" + (++results) + "§r] " + text + (text.equals(this.channel) ? " §a<<<" : ""));
                 this.addChannelText(keyEntry, entry.getKey(), entry.getValue());
                 builder.addTextComponent(keyEntry)
@@ -575,9 +580,11 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
         return (builder) -> {
             int results = 0;
             builder.addTranslationLine("metaitem.ender_cover.tab_frequencies", searchResults[1], this.getPlayerMap().size());
+            final boolean emptySearch = search[1].isEmpty();
+            final Pattern pattern = emptySearch ? null : Pattern.compile(search[1], TJValues.getFlags(patternFlags[1]));
             for (Map.Entry<String, EnderCoverProfile<BasicEnergyHandler>> entry : this.getPlayerMap().entrySet()) {
                 final String text =  entry.getKey() != null ? entry.getKey() : "PUBLIC";
-                if (!search[1].isEmpty() && !Pattern.compile(search[1], TJValues.getFlags(patternFlags[1])).matcher(text).find()) continue;
+                if (!emptySearch && !pattern.matcher(text).find()) continue;
                 builder.addTextComponent(new TextComponentString(": [§a" + (++results) + "§r] " + text + (text.equals(this.frequency) ? " §a<<<" : ""))
                                 .setStyle(new Style().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
                                         new TextComponentTranslation("machine.universal.owner", entry.getValue().getOwner())))))
@@ -600,9 +607,11 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
             int results = 0;
             final List<EntityPlayerMP> playerList = FMLCommonHandler.instance().getMinecraftServerInstance().getPlayerList().getPlayers();
             builder.addTranslationLine("metaitem.ender_cover.tab_players", searchResults[2], playerList.size());
+            final boolean emptySearch = search[2].isEmpty();
+            final Pattern pattern = emptySearch ? null : Pattern.compile(search[2], TJValues.getFlags(patternFlags[2]));
             for (EntityPlayer player : playerList) {
                 final String text = player.getDisplayNameString();
-                if (!search[2].isEmpty() && !Pattern.compile(search[2], TJValues.getFlags(patternFlags[2])).matcher(text).find()) continue;
+                if (!emptySearch && !pattern.matcher(text).find()) continue;
                 final boolean contains = this.getEnderProfile().getAllowedUsers().containsKey(player.getUniqueID());
                 builder.addTextComponent(new TextComponentString(": [§a" + (++results) + "§r] " + text)
                                 .setStyle(new Style().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponentString(text)))))

@@ -176,6 +176,7 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
                     (s, id) -> search[0] = s)
                     .setValidator(TJValues::validatorAny)
                     .setBackgroundText("machine.universal.search")
+                    .addHoverTooltip("machine.universal.search")
                     .setMaxStringLength(256)
                     .setUpdateOnTyping(true));
             TJGuiUtils.addSearchTextWidgets(entitySearchPanel, patternFlags);
@@ -234,15 +235,18 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
         return (builder) -> {
             builder.addTranslationLine("tj.multiblock.large_world_accelerator.linked", searchResults[0], this.workableHandler.getEntityLinkName().length);
             int results = 0;
+            final boolean emptySearch = search[0].isEmpty();
+            final Pattern pattern = emptySearch ? null : Pattern.compile(search[0], TJValues.getFlags(flags));
             for (int i = 0; i < this.workableHandler.getEntityLinkName().length; i++) {
                 if (this.workableHandler.getEntityLinkName()[i] == null || this.workableHandler.getEntityLinkBlockPos()[i] == null) {
+                    if (!emptySearch) continue;
                     builder.addTextComponent(new TextComponentString(": [§a" + ++results + "§r] ")
                             .appendSibling(new TextComponentTranslation("metaitem.fluid_cell.empty")
                                     .setStyle(new Style().setColor(TextFormatting.GRAY))));
                     continue;
                 }
                 final String name = this.workableHandler.getEntityLinkName()[i];
-                if (!search[0].isEmpty() && !Pattern.compile(search[0], TJValues.getFlags(flags)).matcher(name).find()) continue;
+                if (!emptySearch && !pattern.matcher(name).find()) continue;
 
                 final BlockPos pos = this.workableHandler.getEntityLinkBlockPos()[i];
                 final WorldServer world = DimensionManager.getWorld(this.workableHandler.getEntityLinkWorld()[i]);
