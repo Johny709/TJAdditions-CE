@@ -734,6 +734,8 @@ tj.multiblock.teleporter.fail=Teleport Failed
 
 tj.multiblock.large_enchanter.level.max=Max Enchantment Level: §b%s
 
+tj.multiblock.large_battery_charger.warning=WARNING: Don't charge items with multiple stacks!
+
 tj.multiblock.mega_fusion.description=A Fusion Reactor capable of doing recipes in parallel. The parallels are determined by §benergyStored / recipeEnergyToStart
 tj.multiblock.mega_fusion.coil_duration=Coil Duration Discount: §b%s§7 Per Tier Difference
 tj.multiblock.mega_fusion.coolant_increase=Vacuum Coolant Increase: §b%s§7 Per Tier Difference
@@ -1248,7 +1250,7 @@ machine.universal.linked.remove=[Remove]
 machine.universal.linked.select=[Select]
 machine.universal.linked.rename=[Rename]
 machine.universal.linked.edit=[Edit]
-machine.universal.linked.players=Linked Players
+tj.machine.universal.linked.players=§lLinked Players: §r§7(§e%s§7/§e%s§7)
 machine.universal.energy.stored=Energy Stored: §e%s/%s §7EU
 machine.universal.energy.stored.tooltip.1=§7Energy Stored: §e%s §7EU
 machine.universal.energy.stored.tooltip.2=§7Energy Capacity: §e%s §7EU

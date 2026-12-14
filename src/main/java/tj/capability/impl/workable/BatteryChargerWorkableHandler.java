@@ -16,6 +16,7 @@ import tj.capability.IMachineHandler;
 import tj.util.TJItemUtils;
 import tj.util.PlayerWorldIDData;
 
+import javax.annotation.Nonnull;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.UUID;
@@ -29,11 +30,15 @@ public class BatteryChargerWorkableHandler extends AbstractWorkableHandler<IMach
 
     private boolean transferToOutput;
     private TransferMode transferMode = INPUT;
-    private EntityPlayer[] linkedPlayers;
-    private UUID[] linkedPlayersID;
-    private String[] entityLinkName;
-    private long totalEnergyPerTick;
-    private int[] entityLinkWorld;
+    @Nonnull
+    private EntityPlayer[] linkedPlayers = new EntityPlayer[0];
+    @Nonnull
+    private UUID[] linkedPlayersID = new UUID[0];
+    @Nonnull
+    private String[] entityLinkName = new String[0];
+    @Nonnull
+    private int[] entityLinkWorld = new int[0];
+    private long energyPerTickCached;
     private int fluidConsumption;
     private NBTTagCompound linkData;
 
@@ -45,82 +50,78 @@ public class BatteryChargerWorkableHandler extends AbstractWorkableHandler<IMach
     @Override
     public void initialize(int busCount) {
         super.initialize(busCount);
-        this.linkedPlayers = this.linkedPlayers != null ? Arrays.copyOf(this.linkedPlayers, this.handler.getTier()) : new EntityPlayer[this.handler.getTier()];
-        this.linkedPlayersID = this.linkedPlayersID != null ? Arrays.copyOf(this.linkedPlayersID, this.handler.getTier()) : new UUID[this.handler.getTier()];
-        this.entityLinkName = this.entityLinkName != null ? Arrays.copyOf(this.entityLinkName, this.handler.getTier()) : new String[this.handler.getTier()];
-        this.entityLinkWorld = this.entityLinkWorld != null ? Arrays.copyOf(this.entityLinkWorld, this.handler.getTier()) : new int[this.handler.getTier()];
+        this.linkedPlayers = Arrays.copyOf(this.linkedPlayers, this.handler.getTier());
+        this.linkedPlayersID = Arrays.copyOf(this.linkedPlayersID, this.handler.getTier());
+        this.entityLinkName = Arrays.copyOf(this.entityLinkName, this.handler.getTier());
+        this.entityLinkWorld = Arrays.copyOf(this.entityLinkWorld, this.handler.getTier());
         this.energyPerTick = (long) (Math.pow(4, this.handler.getTier()) * 8);
         this.updateTotalEnergyPerTick();
     }
 
     @Override
     protected boolean startRecipe() {
-        if (this.metaTileEntity.getOffsetTimer() % 200 == 0)
-            this.playerLinkUpdate();
+        this.energyPerTick = this.energyPerTickCached;
         return true;
     }
 
     @Override
     protected void progressRecipe(int progress) {
         this.progress++;
+        if (this.metaTileEntity.getOffsetTimer() % 200 == 0)
+            this.playerLinkUpdate();
     }
 
     @Override
     protected boolean completeRecipe() {
         for (int i = 0; i < this.linkedPlayers.length; i++) {
-            EntityPlayer linkedPlayer = this.linkedPlayers[i];
-            if (linkedPlayer == null)
-                continue;
+            final EntityPlayer linkedPlayer = this.linkedPlayers[i];
+            if (linkedPlayer == null) continue;
 
             if (this.metaTileEntity.getWorld().provider.getDimension() != linkedPlayer.world.provider.getDimension()) {
-                FluidStack fluidStack = Nitrogen.getPlasma(this.fluidConsumption);
+                final FluidStack fluidStack = Nitrogen.getPlasma(this.fluidConsumption);
                 if (fluidStack.isFluidStackIdentical(this.handler.getImportFluidTank().drain(fluidStack, false)))
                     this.handler.getImportFluidTank().drain(fluidStack, true);
                 else continue;
             }
 
             for (int j = 0; j < linkedPlayer.inventory.armorInventory.size(); j++) {
-                ItemStack stack = linkedPlayer.inventory.armorInventory.get(j);
-                if (stack.isEmpty())
-                    continue;
-                IEnergyStorage RFContainer = stack.getCapability(ENERGY, null);
+                final ItemStack stack = linkedPlayer.inventory.armorInventory.get(j);
+                if (stack.isEmpty()) continue;
+                final IEnergyStorage RFContainer = stack.getCapability(ENERGY, null);
                 this.transferRF((int) this.energyPerTick, RFContainer, this.transferMode, stack, false);
 
-                IElectricItem EUContainer = stack.getCapability(CAPABILITY_ELECTRIC_ITEM, null);
+                final IElectricItem EUContainer = stack.getCapability(CAPABILITY_ELECTRIC_ITEM, null);
                 this.transferEU(this.energyPerTick, EUContainer, this.transferMode, stack, false);
             }
 
             for (int j = 0; j < linkedPlayer.inventory.mainInventory.size(); j++) {
-                ItemStack stack = linkedPlayer.inventory.mainInventory.get(j);
-                if (stack.isEmpty())
-                    continue;
-                IEnergyStorage RFContainer = stack.getCapability(ENERGY, null);
+                final ItemStack stack = linkedPlayer.inventory.mainInventory.get(j);
+                if (stack.isEmpty()) continue;
+                final IEnergyStorage RFContainer = stack.getCapability(ENERGY, null);
                 this.transferRF((int) this.energyPerTick, RFContainer, this.transferMode, stack, false);
 
-                IElectricItem EUContainer = stack.getCapability(CAPABILITY_ELECTRIC_ITEM, null);
+                final IElectricItem EUContainer = stack.getCapability(CAPABILITY_ELECTRIC_ITEM, null);
                 this.transferEU(this.energyPerTick, EUContainer, this.transferMode, stack, false);
             }
 
             for (int j = 0; j < linkedPlayer.inventory.offHandInventory.size(); j++) {
-                ItemStack stack = linkedPlayer.inventory.offHandInventory.get(j);
-                if (stack.isEmpty())
-                    continue;
-                IEnergyStorage RFContainer = stack.getCapability(ENERGY, null);
+                final ItemStack stack = linkedPlayer.inventory.offHandInventory.get(j);
+                if (stack.isEmpty()) continue;
+                final IEnergyStorage RFContainer = stack.getCapability(ENERGY, null);
                 this.transferRF((int) this.energyPerTick, RFContainer, this.transferMode, stack, false);
 
-                IElectricItem EUContainer = stack.getCapability(CAPABILITY_ELECTRIC_ITEM, null);
+                final IElectricItem EUContainer = stack.getCapability(CAPABILITY_ELECTRIC_ITEM, null);
                 this.transferEU(this.energyPerTick, EUContainer, this.transferMode, stack, false);
             }
         }
         for (int i = 0; i < this.handler.getImportItemInventory().getSlots(); i++) {
-            ItemStack stack = this.handler.getImportItemInventory().getStackInSlot(i);
-            if (stack.isEmpty())
-                continue;
+            final ItemStack stack = this.handler.getImportItemInventory().getStackInSlot(i);
+            if (stack.isEmpty()) continue;
 
-            IEnergyStorage RFContainer = stack.getCapability(ENERGY, null);
+            final IEnergyStorage RFContainer = stack.getCapability(ENERGY, null);
             this.transferRF((int) this.energyPerTick, RFContainer, this.transferMode, stack, this.transferToOutput);
 
-            IElectricItem EUContainer = stack.getCapability(CAPABILITY_ELECTRIC_ITEM, null);
+            final IElectricItem EUContainer = stack.getCapability(CAPABILITY_ELECTRIC_ITEM, null);
             this.transferEU(this.energyPerTick, EUContainer, this.transferMode, stack, this.transferToOutput);
         }
         return true;
@@ -139,42 +140,49 @@ public class BatteryChargerWorkableHandler extends AbstractWorkableHandler<IMach
     }
 
     private void transferRF(int energyToAdd, IEnergyStorage RFContainer, TransferMode transferMode, ItemStack stack, boolean transferToOutput) {
-        if (RFContainer == null)
-            return;
+        if (RFContainer == null) return;
         if (transferMode == INPUT) {
-            int energyRemainingToFill = RFContainer.getMaxEnergyStored() - RFContainer.getEnergyStored();
+            final int energyRemainingToFill = RFContainer.getMaxEnergyStored() - RFContainer.getEnergyStored();
             if (RFContainer.getEnergyStored() < 1 || energyRemainingToFill != 0) {
-                int energyInserted = Math.min(energyToAdd, energyRemainingToFill);
+                final int energyInserted = Math.min(energyToAdd, energyRemainingToFill);
                 RFContainer.receiveEnergy((int) Math.abs(this.handler.getInputEnergyContainer().removeEnergy(energyInserted / 4) * 4), false);
             }
         } else {
-            long energyRemainingToFill = (this.handler.getOutputEnergyContainer().getEnergyCapacity() - this.handler.getOutputEnergyContainer().getEnergyStored());
+            final long energyRemainingToFill = (this.handler.getOutputEnergyContainer().getEnergyCapacity() -
+                    this.handler.getOutputEnergyContainer().getEnergyStored());
             if (this.handler.getOutputEnergyContainer().getEnergyStored() < 1 || energyRemainingToFill != 0) {
-                int energyExtracted = RFContainer.extractEnergy((int) Math.min(Integer.MAX_VALUE, Math.min(energyToAdd * 4L, energyRemainingToFill)), false);
+                final int energyExtracted = RFContainer.extractEnergy((int) Math.min(Integer.MAX_VALUE, Math.min(energyToAdd * 4L, energyRemainingToFill)),
+                        false);
                 this.handler.getOutputEnergyContainer().addEnergy(energyExtracted / 4);
             }
-            if (transferToOutput && RFContainer.getEnergyStored() < 1 && TJItemUtils.insertIntoItemHandler(this.handler.getExportItemInventory(), stack, true).isEmpty())
-                TJItemUtils.insertIntoItemHandler(this.handler.getExportItemInventory(), stack, false);
+        }
+        if (transferToOutput && (transferMode == INPUT ? RFContainer.getEnergyStored() == RFContainer.getMaxEnergyStored() : RFContainer.getEnergyStored() < 1) &&
+                TJItemUtils.insertIntoItemHandlerNotifiable(this.handler.getExportItemInventory(), stack, true).getCount() != stack.getCount()) {
+            final int remaining = TJItemUtils.insertIntoItemHandlerNotifiable(this.handler.getExportItemInventory(), stack.copy(), false).getCount();
+            stack.setCount(remaining);
         }
     }
 
     private void transferEU(long energyToAdd, IElectricItem EUContainer, TransferMode transferMode, ItemStack stack, boolean transferToOutput) {
-        if (EUContainer == null)
-            return;
+        if (EUContainer == null) return;
         if (transferMode == INPUT) {
-            long energyRemainingToFill = EUContainer.getMaxCharge() - EUContainer.getCharge();
+            final long energyRemainingToFill = EUContainer.getMaxCharge() - EUContainer.getCharge();
             if (EUContainer.getCharge() < 1 || energyRemainingToFill != 0) {
-                long energyInserted = Math.min(energyRemainingToFill, energyToAdd);
+                final long energyInserted = Math.min(energyRemainingToFill, energyToAdd);
                 EUContainer.charge(Math.abs(this.handler.getInputEnergyContainer().removeEnergy(energyInserted)), this.handler.getTier(), true, false);
             }
         } else {
-            long energyRemainingToFill = this.handler.getOutputEnergyContainer().getEnergyCapacity() - this.handler.getOutputEnergyContainer().getEnergyStored();
+            final long energyRemainingToFill = this.handler.getOutputEnergyContainer().getEnergyCapacity() -
+                    this.handler.getOutputEnergyContainer().getEnergyStored();
             if (this.handler.getOutputEnergyContainer().getEnergyStored() < 1 || energyRemainingToFill != 0) {
-                long energyExtracted = EUContainer.discharge(Math.min(energyRemainingToFill, energyToAdd), this.handler.getTier(), true, true,false);
+                final long energyExtracted = EUContainer.discharge(Math.min(energyRemainingToFill, energyToAdd), this.handler.getTier(), true, true,false);
                 this.handler.getOutputEnergyContainer().addEnergy(energyExtracted);
             }
-            if (transferToOutput && EUContainer.getCharge() < 1 && TJItemUtils.insertIntoItemHandler(this.handler.getExportItemInventory(), stack, true).isEmpty())
-                TJItemUtils.insertIntoItemHandler(this.handler.getExportItemInventory(), stack, false);
+        }
+        if (transferToOutput && (transferMode == INPUT ? EUContainer.getCharge() == EUContainer.getMaxCharge() : EUContainer.getCharge() < 1) &&
+                TJItemUtils.insertIntoItemHandlerNotifiable(this.handler.getExportItemInventory(), stack, true).getCount() != stack.getCount()) {
+            final int remaining = TJItemUtils.insertIntoItemHandlerNotifiable(this.handler.getExportItemInventory(), stack.copy(), false).getCount();
+            stack.setCount(remaining);
         }
     }
 
@@ -186,12 +194,12 @@ public class BatteryChargerWorkableHandler extends AbstractWorkableHandler<IMach
     }
 
     public void updateTotalEnergyPerTick() {
-        int dimensionID = this.metaTileEntity.getWorld().provider.getDimension();
-        int linkedWorldsCount = (int) Arrays.stream(this.entityLinkWorld).filter(id -> id != dimensionID && id != Integer.MIN_VALUE).count();
+        final int dimensionID = this.metaTileEntity.getWorld().provider.getDimension();
+        final int linkedWorldsCount = (int) Arrays.stream(this.entityLinkWorld).filter(id -> id != dimensionID && id != Integer.MIN_VALUE).count();
         this.fluidConsumption = 10 * linkedWorldsCount;
-        int slots = this.handler.getImportItemInventory().getSlots();
-        long amps = slots + Arrays.stream(this.linkedPlayers).filter(Objects::nonNull).count();
-        this.totalEnergyPerTick = (long) (Math.pow(4, this.handler.getTier()) * 8) * amps;
+        final int slots = this.handler.getImportItemInventory().getSlots();
+        final long amps = slots + Arrays.stream(this.linkedPlayers).filter(Objects::nonNull).count();
+        this.energyPerTickCached = (long) (Math.pow(4, this.handler.getTier()) * 8) * amps;
     }
 
     public void setReset(boolean reset) {
@@ -205,11 +213,11 @@ public class BatteryChargerWorkableHandler extends AbstractWorkableHandler<IMach
 
     @Override
     public NBTTagCompound serializeNBT() {
-        NBTTagCompound data = super.serializeNBT();
-        NBTTagList linkList = new NBTTagList();
+        final NBTTagCompound data = super.serializeNBT();
+        final NBTTagList linkList = new NBTTagList();
         for (int i = 0; i < this.linkedPlayersID.length; i++) {
             if (this.linkedPlayersID[i] != null) {
-                NBTTagCompound tag = new NBTTagCompound();
+                final NBTTagCompound tag = new NBTTagCompound();
                 tag.setInteger("index", i);
                 tag.setUniqueId("playerID", this.linkedPlayersID[i]);
                 tag.setString("name", this.entityLinkName[i]);
@@ -221,7 +229,6 @@ public class BatteryChargerWorkableHandler extends AbstractWorkableHandler<IMach
         data.setInteger("transferMode", this.transferMode.ordinal());
         data.setBoolean("transferToOutput", this.transferToOutput);
         data.setInteger("linkPlayersSize", this.linkedPlayers.length);
-        data.setLong("totalEnergyPerTick", this.totalEnergyPerTick);
         if (this.linkData != null)
             data.setTag("link.XYZ", this.linkData);
         return data;
@@ -230,17 +237,16 @@ public class BatteryChargerWorkableHandler extends AbstractWorkableHandler<IMach
     @Override
     public void deserializeNBT(NBTTagCompound data) {
         super.deserializeNBT(data);
-        this.totalEnergyPerTick = data.getLong("totalEnergyPerTick");
         this.transferMode = TransferMode.values()[data.getInteger("transferMode")];
         this.transferToOutput = data.getBoolean("transferToOutput");
         this.linkedPlayers = new EntityPlayer[data.getInteger("linkPlayersSize")];
         this.linkedPlayersID = new UUID[data.getInteger("linkPlayersSize")];
         this.entityLinkName = new String[data.getInteger("linkPlayersSize")];
         this.entityLinkWorld = new int[data.getInteger("linkPlayersSize")];
-        NBTTagList linkList = data.getTagList("links", Constants.NBT.TAG_COMPOUND);
+        final NBTTagList linkList = data.getTagList("links", Constants.NBT.TAG_COMPOUND);
         for (NBTBase nbtBase : linkList) {
-            NBTTagCompound tag = (NBTTagCompound) nbtBase;
-            int i = tag.getInteger("index");
+            final NBTTagCompound tag = (NBTTagCompound) nbtBase;
+            final int i = tag.getInteger("index");
             this.linkedPlayersID[i] = tag.getUniqueId("playerID");
             this.entityLinkName[i] = tag.getString("name");
             this.entityLinkWorld[i] = tag.getInteger("world");
@@ -256,10 +262,6 @@ public class BatteryChargerWorkableHandler extends AbstractWorkableHandler<IMach
 
     public NBTTagCompound getLinkData() {
         return this.linkData;
-    }
-
-    public long getTotalEnergyPerTick() {
-        return this.totalEnergyPerTick;
     }
 
     public String[] getEntityLinkName() {

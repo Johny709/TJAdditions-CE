@@ -97,7 +97,8 @@ public class PanelWidgetGroup extends TJWidgetGroup<PanelWidgetGroup> {
             this.dragY = mouseY;
         }
         final boolean clicked = super.mouseClicked(mouseX, mouseY, button);
-        this.dragging = !clicked;
+        if (clicked)
+            this.dragging = false;
         return clicked || this.isMouseOverElement(mouseX, mouseY);
     }
 
