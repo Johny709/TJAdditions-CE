@@ -3,10 +3,15 @@ package tj.machines.multiblock.electric;
 import codechicken.lib.render.CCRenderState;
 import codechicken.lib.render.pipeline.IVertexOperation;
 import codechicken.lib.vec.Matrix4;
+import gregtech.api.gui.GuiTextures;
 import gregtech.api.metatileentity.MTETrait;
+import gregtech.api.util.function.BooleanConsumer;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import tj.TJValues;
+import tj.integration.ae2.ITickSetter;
+import tj.mui.TJGuiUtils;
 import tj.mui.TJTextureArea;
 import tj.mui.widgets.WidgetTabBuilder;
 import tj.capability.impl.workable.LargeWirelessEnergyWorkableHandler;
@@ -14,7 +19,6 @@ import tj.machines.controllers.TJMultiblockControllerBase;
 import tj.machines.controllers.GUIDisplayBuilder;
 import tj.capability.*;
 import tj.mui.TJGuiTextures;
-import tj.mui.widgets.ButtonWidget;
 import tj.mui.widgets.impl.*;
 import tj.items.TJMetaItems;
 import gregicadditions.GAValues;
@@ -61,13 +65,13 @@ import net.minecraftforge.fluids.FluidStack;
 import tj.util.TJFluidUtils;
 import tj.util.TJItemUtils;
 import tj.util.text.TextUtils;
-import tj.util.consumers.QuadConsumer;
 
 import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
@@ -82,7 +86,11 @@ import static gregtech.api.unification.material.Materials.Nitrogen;
 import static gregtech.api.unification.material.Materials.RedSteel;
 import static net.minecraftforge.energy.CapabilityEnergy.ENERGY;
 
-public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockControllerBase implements LinkPos, LinkEvent, IParallelController, IProgressBar {
+public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockControllerBase implements LinkPos,
+        LinkEvent,
+        IParallelController,
+        IProgressBar,
+        ITickSetter {
 
     private static final MultiblockAbility<?>[] ALLOWED_ABILITIES = {IMPORT_FLUIDS, INPUT_ENERGY, OUTPUT_ENERGY, MAINTENANCE_HATCH};
     public static final FluidStack NITROGEN_PLASMA = Nitrogen.getPlasma(1);
@@ -123,9 +131,9 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
                     .addVoltageTierLine(this.tier)
                     .addEnergyStoredLine(this.getEnergyStored(), this.getEnergyCapacity())
                     .addEnergyInputLine(this.inputEnergyContainer, this.workableHandler.getEnergyPerTick(), this.workableHandler.getMaxProgress())
-                    .addFluidInputLine(this.importFluidTank, Nitrogen.getPlasma(this.workableHandler.getFluidConsumption()), this.workableHandler.getMaxProgress())
-                    .addIsWorkingLine(this.workableHandler.isWorkingEnabled(), this.workableHandler.isActive(), this.workableHandler.getProgress(), this.workableHandler.getMaxProgress());
-
+                    .addFluidInputLine(this.importFluidTank, NITROGEN_PLASMA, this.workableHandler.getFluidConsumption(), this.workableHandler.getMaxProgress())
+                    .addIsWorkingLine(this.workableHandler.isWorkingEnabled(), this.workableHandler.isActive(), this.workableHandler.getProgress(),
+                            this.workableHandler.getMaxProgress());
     }
 
     @Override
@@ -136,183 +144,152 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
     @Override
     protected void addTabs(WidgetTabBuilder tabBuilder, EntityPlayer player) {
         super.addTabs(tabBuilder, player);
-        int[] searchResults = new int[1];
-        int[] patternFlags = new int[9];
-        String[] search = {""};
+        final int[] searchResults = new int[1];
+        final int[] patternFlags = new int[9];
+        final String[] search = {""};
         tabBuilder.addTab("tj.multiblock.tab.linked_entities_display", TJMetaItems.LINKING_DEVICE.getStackForm(), tab -> {
-            NewTextFieldWidget<?> textFieldWidgetRename = new NewTextFieldWidget<>(12, 20, 159, 13)
+            final NewTextFieldWidget<?> textFieldWidgetRename = new NewTextFieldWidget<>(12, 20, 159, 13)
                     .setValidator(TJValues::validatorAny)
                     .setBackgroundText("machine.universal.toggle.rename.entry")
                     .addHoverTooltip("machine.universal.toggle.rename.entry")
                     .setTextResponder(this.workableHandler::renameLink)
                     .setMaxStringLength(256);
-            AdvancedDisplayWidget displayWidget = new AdvancedDisplayWidget(0, 2, this.addDisplayLinkedEntitiesText(searchResults, patternFlags, search), 0xFFFFFF)
-                    .addClickHandler(this.handleLinkedDisplayClick(textFieldWidgetRename));
-            displayWidget.setMaxWidthLimit(1024);
-            tab.add(new ClickPopUpWidget(0, 0, 0, 0)
-                    .addPopup(widgetGroup -> {
-                        widgetGroup.addWidget(new ScrollingWidgetGroup<>(10, -15, 185, 142)
-                                .addSubWidget(displayWidget)
-                                .setResetScrollOnSizeChange(true));
-                        widgetGroup.addWidget(new TJImageWidget(7, this.getOffsetY(114), 162, 18, DISPLAY));
-                        widgetGroup.addWidget(new NewTextFieldWidget<>(12, this.getOffsetY(119), 157, 18)
-                                .setValidator(TJValues::validatorAny)
-                                .setBackgroundText("machine.universal.search")
-                                .setTextResponder((s, id) -> search[0] = s)
-                                .setTextSupplier(() -> search[0])
-                                .setMaxStringLength(256)
-                                .setUpdateOnTyping(true));
-                        return true;
-                    }).addClosingButton(new TJToggleButtonWidget(10, 35, 81, 18)
-                            .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("machine.universal.cancel"))
-                            .setButtonSupplier(() -> false))
-                    .addClosingButton(new TJToggleButtonWidget(91, 35, 81, 18)
-                            .setButtonResponderWithMouse(textFieldWidgetRename::triggerResponse)
-                            .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("machine.universal.ok"))
-                            .setButtonSupplier(() -> false))
-                    .addPopup(0, 61, 182, 60, displayWidget, false, widgetGroup -> {
-                        widgetGroup.addWidget(new TJImageWidget(0, 0, 182, 60, BORDERED_BACKGROUND));
-                        widgetGroup.addWidget(new TJImageWidget(10, 15, 162, 18, DISPLAY));
-                        widgetGroup.addWidget(new AdvancedTextWidget(45, 4, (textList) -> {
-                            int index = textFieldWidgetRename.getTextId().lastIndexOf(";");
-                            String entry = textFieldWidgetRename.getTextId().substring(0, index);
-                            textList.add(new TextComponentTranslation("machine.universal.renaming", entry));
-                        }, 0x404040));
-                        widgetGroup.addWidget(textFieldWidgetRename);
-                        return false;
-                    }).addPopup(118, 31, 60, 78, new TJToggleButtonWidget(175, this.getOffsetY(114), 18, 18)
-                            .addHoverTooltip("machine.universal.search.settings")
-                            .addToggleTextures(TOGGLE_BUTTON_BACK, // infinity bimetal gear
-                                    TJTextureArea.item(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11))),
-                            widgetGroup -> this.addSearchTextWidgets(widgetGroup, patternFlags)));
+
+            final PanelWidgetGroup entitySearchPanel = new PanelWidgetGroup(112, 47, 60, 92, BORDERED_BACKGROUND);
+            final PanelWidgetGroup entityRenamePanel = new PanelWidgetGroup(0, 61, 182, 60, BORDERED_BACKGROUND);
+            tab.add(new ScrollingWidgetGroup<>(10, -11, 185, 142)
+                    .setResetScrollOnSizeChange(true)
+                    .addSubWidget(new AdvancedDisplayWidget(0, 0, this.addDisplayLinkedEntitiesText(searchResults, patternFlags, search), 0xFFFFFF)
+                            .addClickHandler(this.handleLinkedDisplayClick(entityRenamePanel, textFieldWidgetRename))
+                            .setMaxWidthLimit(180)));
+            tab.add(new TJToggleButtonWidget(175, this.getOffsetY(76), 18, 18, entitySearchPanel::isPanelOpen,
+                    (BooleanConsumer) value -> {
+                        if (!value && entitySearchPanel.isPanelOpen()) {
+                            entitySearchPanel.closePanel();
+                        } else if (value) {
+                            entitySearchPanel.openPanel();
+                        }
+                    }).addHoverTooltip("machine.universal.search.settings")
+                    .addToggleTextures(TOGGLE_BUTTON_BACK, // infinity bimetal gear
+                            TJTextureArea.item(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11))));
+            tab.add(new NewTextFieldWidget<>(7, this.getOffsetY(76), 162, 18, true, () -> search[0],
+                    (s, id) -> search[0] = s)
+                    .setValidator(TJValues::validatorAny)
+                    .setBackgroundText("machine.universal.search")
+                    .setMaxStringLength(256)
+                    .setUpdateOnTyping(true));
+            TJGuiUtils.addSearchTextWidgets(entitySearchPanel, patternFlags);
+            this.entityPlayerRenamePanel(entityRenamePanel, textFieldWidgetRename);
+            tab.add(entitySearchPanel);
+            tab.add(entityRenamePanel);
         });
+    }
+
+    private void entityPlayerRenamePanel(PanelWidgetGroup entityRenamePanel, NewTextFieldWidget<?> textFieldRename) {
+        entityRenamePanel.addWidget(new TJToggleButtonWidget(10, 35, 81, 18, () -> false, (BooleanConsumer) b ->
+                entityRenamePanel.closePanel())
+                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("machine.universal.cancel")));
+        entityRenamePanel.addWidget(new TJToggleButtonWidget(91, 35, 81, 18, () -> false, (BooleanConsumer) b -> {
+            textFieldRename.triggerResponse();
+            entityRenamePanel.closePanel();
+        }).addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("machine.universal.ok")));
+        entityRenamePanel.addWidget(new TJImageWidget(10, 15, 162, 18, DISPLAY));
+        entityRenamePanel.addWidget(new AdvancedTextWidget(45, 4, (textList) -> {
+            final int index = textFieldRename.getTextId().lastIndexOf(":");
+            final String entry = textFieldRename.getTextId().substring(0, index);
+            textList.add(new TextComponentTranslation("machine.universal.renaming", entry));
+        }, 0x404040));
+        entityRenamePanel.addWidget(textFieldRename);
     }
 
     @Override
     protected void mainDisplayTab(List<Widget> widgetGroup) {
         super.mainDisplayTab(widgetGroup);
-        widgetGroup.add(new TJImageWidget(28, 114, 141, 18, DISPLAY));
-        widgetGroup.add(new NewTextFieldWidget<>(33, 119, 136, 18, () -> String.valueOf(this.workableHandler.getMaxProgress()), (maxProgress, id) -> this.workableHandler.setMaxProgress(maxProgress.isEmpty() ? 1 : Integer.parseInt(maxProgress)))
+        final PanelWidgetGroup tickPanelGroup = TJGuiUtils.createTickPanel(this);
+        widgetGroup.add(new NewTextFieldWidget<>(7, this.getOffsetY(76), 162, 18, true,
+                () -> String.valueOf(this.workableHandler.getMaxProgress()),
+                (maxProgress, id) -> this.setTickTime(Long.parseLong(maxProgress)))
                 .setValidator(TJValues::validatorPositiveNumber)
+                .addHoverTooltip("machine.universal.ticks.operation")
+                .setUpdateOnTyping(true)
+                .setMaxStringLength(11)
                 .setDynamicHoverTooltip(Side.SERVER, textBuilder -> textBuilder.addLine(TextUtils.lang("machine.universal.tick.speed",
                         this.workableHandler.getMaxProgress()))));
-        widgetGroup.add(new ButtonWidget<>(7, 114, 18, 18, "+", click -> this.workableHandler.setMaxProgress(MathHelper.clamp(this.workableHandler.getMaxProgress() * 2, 1, Integer.MAX_VALUE))));
-        widgetGroup.add(new ButtonWidget<>(175, 114, 18, 18, "-", click -> this.workableHandler.setMaxProgress(MathHelper.clamp(this.workableHandler.getMaxProgress() / 2, 1, Integer.MAX_VALUE))));
+        widgetGroup.add(new TJToggleButtonWidget(175, this.getOffsetY(76), 18, 18, tickPanelGroup::isPanelOpen,
+                (BooleanConsumer) value -> {
+                    if (!value && tickPanelGroup.isPanelOpen()) {
+                        tickPanelGroup.closePanel();
+                    } else if (value) {
+                        tickPanelGroup.openPanel();
+                    }
+                }).addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK, // infinity bimetal gear
+                        TJTextureArea.item(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11)))
+                .addHoverTooltip("tj.machine.universal.ticks.operation_configure"));
         widgetGroup.add(new TJToggleButtonWidget(175, 151, 18, 18, TJGuiTextures.TOGGLE_RESET_BUTTON, () -> false, this.workableHandler::setReset)
                 .addHoverTooltip("machine.universal.toggle.reset.disabled"));
-    }
-
-    private boolean addSearchTextWidgets(WidgetGroup widgetGroup, int[] patternFlags) {
-        widgetGroup.addWidget(new TJImageWidget(0, 0, 60, 78, BORDERED_BACKGROUND));
-        widgetGroup.addWidget(new TJImageWidget(3, 57, 54, 18, DISPLAY));
-        widgetGroup.addWidget(new AdvancedTextWidget(5, 62, textList -> textList.add(new TextComponentTranslation("string.regex.flag", this.getFlags(patternFlags))), 0x404040));
-        widgetGroup.addWidget(new TJToggleButtonWidget(3, 3, 18, 18)
-                .setToggleButtonResponder((pressed, s) -> patternFlags[0] = pressed ? Pattern.UNIX_LINES : 0)
-                .addHoverTooltip("string.regex.pattern.unix_lines")
-                .setButtonSupplier(() -> patternFlags[0] != 0)
-                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.unix_lines.flag")));
-        widgetGroup.addWidget(new TJToggleButtonWidget(21, 3, 18, 18)
-                .setToggleButtonResponder((pressed, s) -> patternFlags[1] = pressed ? Pattern.CASE_INSENSITIVE : 0)
-                .addHoverTooltip("string.regex.pattern.case_insensitive")
-                .setButtonSupplier(() -> patternFlags[1] != 0)
-                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.case_insensitive.flag")));
-        widgetGroup.addWidget(new TJToggleButtonWidget(39, 3, 18, 18)
-                .setToggleButtonResponder((pressed, s) -> patternFlags[2] = pressed ? Pattern.COMMENTS : 0)
-                .setButtonSupplier(() -> patternFlags[2] != 0)
-                .addHoverTooltip("string.regex.pattern.comments")
-                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.comments.flag")));
-        widgetGroup.addWidget(new TJToggleButtonWidget(3, 21, 18, 18)
-                .setToggleButtonResponder((pressed, s) -> patternFlags[3] = pressed ? Pattern.MULTILINE : 0)
-                .addHoverTooltip("string.regex.pattern.multiline")
-                .setButtonSupplier(() -> patternFlags[3] != 0)
-                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.multiline.flag")));
-        widgetGroup.addWidget(new TJToggleButtonWidget(21, 21, 18, 18)
-                .setToggleButtonResponder((pressed, s) -> patternFlags[4] = pressed ? Pattern.LITERAL : 0)
-                .setButtonSupplier(() -> patternFlags[4] != 0)
-                .addHoverTooltip("string.regex.pattern.literal")
-                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.literal.flag")));
-        widgetGroup.addWidget(new TJToggleButtonWidget(39, 21, 18, 18)
-                .setToggleButtonResponder((pressed, s) -> patternFlags[5] = pressed ? Pattern.DOTALL : 0)
-                .setButtonSupplier(() -> patternFlags[5] != 0)
-                .addHoverTooltip("string.regex.pattern.dotall")
-                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.dotall.flag")));
-        widgetGroup.addWidget(new TJToggleButtonWidget(3, 39, 18, 18)
-                .setToggleButtonResponder((pressed, s) -> patternFlags[6] = pressed ? Pattern.UNICODE_CASE : 0)
-                .addHoverTooltip("string.regex.pattern.unicode_case")
-                .setButtonSupplier(() -> patternFlags[6] != 0)
-                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.unicode_case.flag")));
-        widgetGroup.addWidget(new TJToggleButtonWidget(21, 39, 18, 18)
-                .setToggleButtonResponder((pressed, s) -> patternFlags[7] = pressed ? Pattern.CANON_EQ : 0)
-                .setButtonSupplier(() -> patternFlags[7] != 0)
-                .addHoverTooltip("string.regex.pattern.canon_eq")
-                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.canon_eq.flag")));
-        widgetGroup.addWidget(new TJToggleButtonWidget(39, 39, 18, 18)
-                .setToggleButtonResponder((pressed, s) -> patternFlags[8] = pressed ? Pattern.UNICODE_CHARACTER_CLASS : 0)
-                .addHoverTooltip("string.regex.pattern.unicode_character_class")
-                .setButtonSupplier(() -> patternFlags[8] != 0)
-                .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.unicode_character_class.flag")));
-        return false;
-    }
-
-    private int getFlags(int[] flags) {
-        int flag = 0;
-        for (int i : flags) {
-            flag |= i;
-        }
-        return flag;
+        widgetGroup.add(tickPanelGroup);
     }
 
     private Consumer<GUIDisplayBuilder> addDisplayLinkedEntitiesText(int[] searchResults, int[] flags, String[] search) {
         return (builder) -> {
-            builder.addTextComponent(new TextComponentString("§l" + net.minecraft.util.text.translation.I18n.translateToLocal("tj.multiblock.large_world_accelerator.linked") + "§r(§e" + searchResults[0] + "§r/§e" + this.workableHandler.getEntityLinkName().length + "§r)"));
+            builder.addTranslationLine("tj.multiblock.large_world_accelerator.linked", searchResults[0], this.workableHandler.getEntityLinkName().length);
             int results = 0;
             for (int i = 0; i < this.workableHandler.getEntityLinkName().length; i++) {
-                String name = this.workableHandler.getEntityLinkName()[i] != null ? this.workableHandler.getEntityLinkName()[i] : net.minecraft.util.text.translation.I18n.translateToLocal("machine.universal.empty");
-
-                if (!search[0].isEmpty() && !Pattern.compile(search[0], this.getFlags(flags)).matcher(name).find())
+                if (this.workableHandler.getEntityLinkName()[i] == null || this.workableHandler.getEntityLinkBlockPos()[i] == null) {
+                    builder.addTextComponent(new TextComponentString(": [§a" + ++results + "§r] ")
+                            .appendSibling(new TextComponentTranslation("metaitem.fluid_cell.empty")
+                                    .setStyle(new Style().setColor(TextFormatting.GRAY))));
                     continue;
+                }
+                final String name = this.workableHandler.getEntityLinkName()[i];
+                if (!search[0].isEmpty() && !Pattern.compile(search[0], TJValues.getFlags(flags)).matcher(name).find()) continue;
 
-                BlockPos pos = this.workableHandler.getEntityLinkBlockPos()[i] != null ? this.workableHandler.getEntityLinkBlockPos()[i] : TJValues.DUMMY_POS;
-                WorldServer world = DimensionManager.getWorld(this.workableHandler.getEntityLinkWorld()[i]);
-                TileEntity getTileEntity = world != null ? world.getTileEntity(pos) : null;
-                MetaTileEntity getMetaTileEntity = world != null ? BlockMachine.getMetaTileEntity(world, pos) : null;
-                boolean isTileEntity = getTileEntity != null;
-                boolean isMetaTileEntity = getMetaTileEntity != null;
-                IEnergyStorage RFContainer = isTileEntity ? getTileEntity.getCapability(ENERGY, null) : null;
-                long RFStored = RFContainer != null ? RFContainer.getEnergyStored() : 0;
-                long RFCapacity = RFContainer != null ? RFContainer.getMaxEnergyStored() : 0;
-                IEnergyContainer EUContainer = isMetaTileEntity ? getMetaTileEntity.getCapability(CAPABILITY_ENERGY_CONTAINER, null) : null;
-                long EUStored = EUContainer != null ? EUContainer.getEnergyStored() : 0;
-                long EUCapacity = EUContainer != null ? EUContainer.getEnergyCapacity() : 0;
+                final BlockPos pos = this.workableHandler.getEntityLinkBlockPos()[i];
+                final WorldServer world = DimensionManager.getWorld(this.workableHandler.getEntityLinkWorld()[i]);
+                final TileEntity getTileEntity = world != null ? world.getTileEntity(pos) : null;
+                final MetaTileEntity getMetaTileEntity = world != null ? BlockMachine.getMetaTileEntity(world, pos) : null;
+                final boolean isTileEntity = getTileEntity != null;
+                final boolean isMetaTileEntity = getMetaTileEntity != null;
+                final IEnergyStorage RFContainer = isTileEntity ? getTileEntity.getCapability(ENERGY, null) : null;
+                final long RFStored = RFContainer != null ? RFContainer.getEnergyStored() : 0;
+                final long RFCapacity = RFContainer != null ? RFContainer.getMaxEnergyStored() : 0;
+                final IEnergyContainer EUContainer = isMetaTileEntity ? getMetaTileEntity.getCapability(CAPABILITY_ENERGY_CONTAINER, null) : null;
+                final long EUStored = EUContainer != null ? EUContainer.getEnergyStored() : 0;
+                final long EUCapacity = EUContainer != null ? EUContainer.getEnergyCapacity() : 0;
 
-                builder.addTextComponent(new TextComponentString(": [§a" + (++searchResults[0]) + "§r] ")
-                        .appendSibling(new TextComponentString(name)).setStyle(new Style()
-                                .setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponentString(name)
+                builder.addTextComponent(new TextComponentString(": [§a" + (++results) + "§r] ")
+                        .appendSibling(new TextComponentString(name))
+                                .setStyle(new Style().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponentString(name)
                                         .appendText("\n")
-                                        .appendSibling(new TextComponentTranslation("machine.universal.energy.stored", TJValues.thousandFormat.format(isMetaTileEntity ? EUStored : RFStored), TJValues.thousandFormat.format(isMetaTileEntity ? EUCapacity : RFCapacity)))
+                                        .appendSibling(new TextComponentTranslation("machine.universal.energy.stored",
+                                                TJValues.thousandFormat.format(isMetaTileEntity ? EUStored : RFStored),
+                                                TJValues.thousandFormat.format(isMetaTileEntity ? EUCapacity : RFCapacity)))
                                         .appendText("\n")
-                                        .appendSibling(new TextComponentTranslation("tj.machine.universal.linked.dimension", world != null ? world.provider.getDimensionType().getName() : "N/A", TJValues.thousandFormat.format(world != null ? world.provider.getDimension() : 0)))
+                                        .appendSibling(new TextComponentTranslation("tj.machine.universal.linked.dimension", world != null ?
+                                                world.provider.getDimensionType().getName() :
+                                                "N/A", TJValues.thousandFormat.format(world != null ? world.provider.getDimension() : 0)))
                                         .appendText("\n")
-                                        .appendSibling(new TextComponentTranslation("tj.machine.universal.linked.pos", TJValues.thousandFormat.format(pos.getX()), TJValues.thousandFormat.format(pos.getY()), TJValues.thousandFormat.format(pos.getZ()))))))
-                        .appendText("\n")
-                        .appendSibling(new TextComponentTranslation("machine.universal.energy.amps", TJValues.thousandFormat.format(this.workableHandler.getEntityEnergyAmps()[i]))
+                                        .appendSibling(new TextComponentTranslation("tj.machine.universal.linked.pos",
+                                                TJValues.thousandFormat.format(pos.getX()), TJValues.thousandFormat.format(pos.getY()),
+                                                TJValues.thousandFormat.format(pos.getZ())))))))
+                        .addTextComponent(new TextComponentString(" ")
+                                .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.remove"), "remove:" + i))
+                                .appendText(" ")
+                                .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.rename"), "rename:" + name + ":" + i)))
+                        .addTextComponent(new TextComponentTranslation("machine.universal.energy.amps",
+                                TJValues.thousandFormat.format(this.workableHandler.getEntityEnergyAmps()[i]))
                                 .appendText(" ")
                                 .appendSibling(withButton(new TextComponentString("[+]"), "increment:" + i))
                                 .appendText(" ")
-                                .appendSibling(withButton(new TextComponentString("[-]"), "decrement:" + i)))
-                        .appendText(" ")
-                        .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.remove"), "remove:" + i))
-                        .appendText(" ")
-                        .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.rename"), "@Popup:" + name + ";" + i)));
-
+                                .appendSibling(withButton(new TextComponentString("[-]"), "decrement:" + i)));
             }
             searchResults[0] = results;
         };
     }
 
-    private QuadConsumer<String, String, Widget.ClickData, EntityPlayer> handleLinkedDisplayClick(NewTextFieldWidget<?> textFieldWidget) {
-        return (componentData, textId, clickData, player) -> {
-            String[] component = componentData.split(":");
+    private BiConsumer<String, Widget.ClickData> handleLinkedDisplayClick(PanelWidgetGroup entityRenamePanel, NewTextFieldWidget<?> textFieldWidget) {
+        return (componentData, clickData) -> {
+            final String[] component = componentData.split(":");
             switch (component[0]) {
                 case "leftPage":
                     if (this.pageIndex > 0)
@@ -323,18 +300,18 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
                         this.pageIndex += this.pageSize;
                     break;
                 case "increment":
-                    int i = Integer.parseInt(component[1]);
+                    final int i = Integer.parseInt(component[1]);
                     this.workableHandler.getEntityEnergyAmps()[i] = MathHelper.clamp(this.workableHandler.getEntityEnergyAmps()[i] + 1, 0, 256);
                     this.workableHandler.updateTotalEnergyPerTick();
                     break;
                 case "decrement":
-                    int i1 = Integer.parseInt(component[1]);
+                    final int i1 = Integer.parseInt(component[1]);
                     this.workableHandler.getEntityEnergyAmps()[i1] = MathHelper.clamp(this.workableHandler.getEntityEnergyAmps()[i1] - 1, 0, 256);
                     this.workableHandler.updateTotalEnergyPerTick();
                     break;
                 case "remove":
-                    int i2 = Integer.parseInt(component[1]);
-                    int j = this.workableHandler.getLinkData().getInteger("I");
+                    final int i2 = Integer.parseInt(component[1]);
+                    final int j = this.workableHandler.getLinkData().getInteger("I");
                     this.workableHandler.getLinkData().setInteger("I", j + 1);
                     this.workableHandler.getEntityLinkName()[i2] = null;
                     this.workableHandler.getEntityLinkBlockPos()[i2] = null;
@@ -342,8 +319,9 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
                     this.workableHandler.getEntityEnergyAmps()[i2] = 0;
                     this.workableHandler.updateTotalEnergyPerTick();
                     break;
-                case "@Popup":
-                    textFieldWidget.setTextId(component[1]);
+                case "rename":
+                    textFieldWidget.setTextId(component[1] + ":" + component[2]);
+                    entityRenamePanel.openPanel();
                     break;
             }
         };
@@ -358,15 +336,6 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
     protected void updateFormedValid() {
         if (((this.getProblems() >> 5) & 1) != 0)
             this.workableHandler.update();
-    }
-
-    protected boolean hasEnoughEnergy(long amount) {
-        return this.inputEnergyContainer.getEnergyStored() >= amount;
-    }
-
-    private boolean hasEnoughFluid(int amount) {
-        FluidStack fluidStack = this.importFluidTank.drain(Nitrogen.getPlasma(amount), false);
-        return fluidStack != null && fluidStack.amount == amount;
     }
 
     @Override
@@ -581,6 +550,16 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
     @Override
     public int getTier() {
         return this.tier;
+    }
+
+    @Override
+    public int getTickTime() {
+        return this.workableHandler.getMaxProgress();
+    }
+
+    @Override
+    public void setTickTime(long tickTime) {
+        this.workableHandler.setMaxProgress((int) tickTime);
     }
 
     public enum TransferType {

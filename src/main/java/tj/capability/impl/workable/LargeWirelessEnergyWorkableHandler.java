@@ -17,6 +17,7 @@ import net.minecraftforge.fluids.FluidStack;
 import tj.capability.AbstractWorkableHandler;
 import tj.capability.IMachineHandler;
 
+import javax.annotation.Nonnull;
 import java.util.Arrays;
 
 import static gregtech.api.capability.GregtechCapabilities.CAPABILITY_ENERGY_CONTAINER;
@@ -25,12 +26,17 @@ import static net.minecraftforge.energy.CapabilityEnergy.ENERGY;
 
 public class LargeWirelessEnergyWorkableHandler extends AbstractWorkableHandler<IMachineHandler> {
 
-    private String[] entityLinkName;
-    private BlockPos[] entityLinkBlockPos;
-    private int[] entityLinkWorld;
-    private int[] entityEnergyAmps;
+    @Nonnull
+    private String[] entityLinkName = new String[0];
+    @Nonnull
+    private BlockPos[] entityLinkBlockPos = new BlockPos[0];
+    @Nonnull
+    private int[] entityLinkWorld = new int[0];
+    @Nonnull
+    private int[] entityEnergyAmps = new int[0];
     private int linkedWorldsCount;
     private int fluidConsumption;
+    private long energyPerTickCached;
     private byte mode;
     private NBTTagCompound linkData;
 
@@ -43,24 +49,19 @@ public class LargeWirelessEnergyWorkableHandler extends AbstractWorkableHandler<
     public void initialize(int mode) {
         super.initialize(mode);
         this.mode = (byte) mode;
-        int linkAmount = this.handler.getTier() * 2;
-        this.entityLinkName = this.entityLinkName != null ? Arrays.copyOf(this.entityLinkName, linkAmount) : new String[linkAmount];
-        this.entityLinkBlockPos = this.entityLinkBlockPos != null ? Arrays.copyOf(this.entityLinkBlockPos, linkAmount) : new BlockPos[linkAmount];
-        this.entityEnergyAmps = this.entityEnergyAmps != null ? Arrays.copyOf(this.entityEnergyAmps, linkAmount) : new int[linkAmount];
-        if (this.entityLinkWorld != null) {
-            this.entityLinkWorld = Arrays.copyOf(this.entityLinkWorld, linkAmount);
-        } else {
-            this.entityLinkWorld = new int[linkAmount];
-            Arrays.fill(this.entityLinkWorld, this.metaTileEntity.getWorld().provider.getDimension());
-        }
+        final int linkAmount = this.handler.getTier() * 2;
+        this.entityLinkName = Arrays.copyOf(this.entityLinkName, linkAmount);
+        this.entityLinkBlockPos = Arrays.copyOf(this.entityLinkBlockPos, linkAmount);
+        this.entityEnergyAmps = Arrays.copyOf(this.entityEnergyAmps, linkAmount);
+        this.entityLinkWorld = Arrays.copyOf(this.entityLinkWorld, linkAmount);
         this.energyPerTick = (long) (Math.pow(4, this.handler.getTier()) * 8);
         this.updateTotalEnergyPerTick();
-        int dimensionID = this.metaTileEntity.getWorld().provider.getDimension();
+        final int dimensionID = this.metaTileEntity.getWorld().provider.getDimension();
         this.linkedWorldsCount = (int) Arrays.stream(this.entityLinkWorld).filter(id -> id != dimensionID && id != Integer.MIN_VALUE).count();
         this.fluidConsumption = 10 * this.linkedWorldsCount;
         if (this.linkData != null) {
-            int size = this.linkData.getInteger("Size") - this.entityLinkBlockPos.length;
-            int remaining = Math.max(0, (this.linkData.getInteger("I") - size));
+            final int size = this.linkData.getInteger("Size") - this.entityLinkBlockPos.length;
+            final int remaining = Math.max(0, (this.linkData.getInteger("I") - size));
             this.linkData.setInteger("Size", this.entityLinkBlockPos.length);
             this.linkData.setInteger("I", remaining);
         }
@@ -68,6 +69,7 @@ public class LargeWirelessEnergyWorkableHandler extends AbstractWorkableHandler<
 
     @Override
     protected boolean startRecipe() {
+        this.energyPerTick = this.energyPerTickCached;
         return true;
     }
 
@@ -79,30 +81,28 @@ public class LargeWirelessEnergyWorkableHandler extends AbstractWorkableHandler<
     @Override
     protected boolean completeRecipe() {
         for (int i = 0; i < this.entityLinkBlockPos.length; i++) {
-            if (this.entityLinkBlockPos[i] == null)
-                continue;
+            if (this.entityLinkBlockPos[i] == null) continue;
             if (this.metaTileEntity.getWorld().provider.getDimension() != this.entityLinkWorld[i]) {
                 int fluidToConsume = this.fluidConsumption / this.linkedWorldsCount;
                 FluidStack fluidStack = Nitrogen.getPlasma(fluidToConsume);
-                if (fluidStack.isFluidStackIdentical(this.handler.getImportFluidTank().drain(fluidStack, false)))
+                if (fluidStack.isFluidStackIdentical(this.handler.getImportFluidTank().drain(fluidStack, false))) {
                     this.handler.getImportFluidTank().drain(fluidStack, true);
-                else continue;
+                } else continue;
             }
-            WorldServer world = DimensionManager.getWorld(this.entityLinkWorld[i]);
-            if (world == null)
-                continue;
-            Chunk chunk = world.getChunk(this.entityLinkBlockPos[i]);
+            final WorldServer world = DimensionManager.getWorld(this.entityLinkWorld[i]);
+            if (world == null) continue;
+            final Chunk chunk = world.getChunk(this.entityLinkBlockPos[i]);
             if (!chunk.isLoaded())
                 chunk.onLoad();
-            TileEntity tileEntity = world.getTileEntity(this.entityLinkBlockPos[i]);
-            MetaTileEntity metaTileEntity = BlockMachine.getMetaTileEntity(world, this.entityLinkBlockPos[i]);
-            long energyToAdd = this.energyPerTick * this.entityEnergyAmps[i];
+            final TileEntity tileEntity = world.getTileEntity(this.entityLinkBlockPos[i]);
+            final MetaTileEntity metaTileEntity = BlockMachine.getMetaTileEntity(world, this.entityLinkBlockPos[i]);
+            final long energyToAdd = this.energyPerTick * this.entityEnergyAmps[i];
             if (tileEntity != null) {
-                IEnergyStorage RFContainer = tileEntity.getCapability(ENERGY, null);
+                final IEnergyStorage RFContainer = tileEntity.getCapability(ENERGY, null);
                 this.transferRF((int) energyToAdd, RFContainer);
             }
             if (metaTileEntity != null) {
-                IEnergyContainer EUContainer = metaTileEntity.getCapability(CAPABILITY_ENERGY_CONTAINER, null);
+                final IEnergyContainer EUContainer = metaTileEntity.getCapability(CAPABILITY_ENERGY_CONTAINER, null);
                 this.transferEU(energyToAdd, EUContainer);
             }
         }
@@ -112,15 +112,15 @@ public class LargeWirelessEnergyWorkableHandler extends AbstractWorkableHandler<
     protected void transferRF(int energyToAdd, IEnergyStorage RFContainer) {
         if (RFContainer != null) {
             if (this.mode == 0) {
-                int energyRemainingToFill = RFContainer.getMaxEnergyStored() - RFContainer.getEnergyStored();
+                final int energyRemainingToFill = RFContainer.getMaxEnergyStored() - RFContainer.getEnergyStored();
                 if (RFContainer.getEnergyStored() < 1 || energyRemainingToFill != 0) {
-                    int energyInserted = RFContainer.receiveEnergy(Math.min(Integer.MAX_VALUE, energyToAdd * 4), false);
+                    final int energyInserted = RFContainer.receiveEnergy(Math.min(Integer.MAX_VALUE, energyToAdd * 4), false);
                     this.handler.getInputEnergyContainer().removeEnergy(energyInserted / 4);
                 }
             } else {
-                long energyRemainingToFill = this.handler.getOutputEnergyContainer().getEnergyCapacity() - this.handler.getOutputEnergyContainer().getEnergyStored();
+                final long energyRemainingToFill = this.handler.getOutputEnergyContainer().getEnergyCapacity() - this.handler.getOutputEnergyContainer().getEnergyStored();
                 if (this.handler.getOutputEnergyContainer().getEnergyStored() < 1 || energyRemainingToFill != 0) {
-                    int energyExtracted = RFContainer.extractEnergy((int) Math.min(Integer.MAX_VALUE, Math.min(energyToAdd * 4L, energyRemainingToFill)), false);
+                    final int energyExtracted = RFContainer.extractEnergy((int) Math.min(Integer.MAX_VALUE, Math.min(energyToAdd * 4L, energyRemainingToFill)), false);
                     this.handler.getOutputEnergyContainer().addEnergy(energyExtracted / 4);
                 }
             }
@@ -130,15 +130,15 @@ public class LargeWirelessEnergyWorkableHandler extends AbstractWorkableHandler<
     protected void transferEU(long energyToAdd, IEnergyContainer EUContainer) {
         if (EUContainer != null) {
             if (this.mode == 0) {
-                long energyRemainingToFill = EUContainer.getEnergyCapacity() - EUContainer.getEnergyStored();
+                final long energyRemainingToFill = EUContainer.getEnergyCapacity() - EUContainer.getEnergyStored();
                 if (EUContainer.getEnergyStored() < 1 || energyRemainingToFill != 0) {
-                    long energyInserted = EUContainer.addEnergy(Math.min(energyToAdd, energyRemainingToFill));
+                    final long energyInserted = EUContainer.addEnergy(Math.min(energyToAdd, energyRemainingToFill));
                     this.handler.getInputEnergyContainer().removeEnergy(energyInserted);
                 }
             } else {
-                long energyRemainingToFill = this.handler.getOutputEnergyContainer().getEnergyCapacity() - this.handler.getOutputEnergyContainer().getEnergyStored();
+                final long energyRemainingToFill = this.handler.getOutputEnergyContainer().getEnergyCapacity() - this.handler.getOutputEnergyContainer().getEnergyStored();
                 if (this.handler.getOutputEnergyContainer().getEnergyStored() < 1 || energyRemainingToFill != 0) {
-                    long energyExtracted = EUContainer.removeEnergy(energyToAdd);
+                    final long energyExtracted = EUContainer.removeEnergy(energyToAdd);
                     this.handler.getOutputEnergyContainer().addEnergy(Math.abs(energyExtracted));
                 }
             }
@@ -148,11 +148,11 @@ public class LargeWirelessEnergyWorkableHandler extends AbstractWorkableHandler<
 
     @Override
     public NBTTagCompound serializeNBT() {
-        NBTTagCompound data = super.serializeNBT();
-        NBTTagList linkList = new NBTTagList();
+        final NBTTagCompound data = super.serializeNBT();
+        final NBTTagList linkList = new NBTTagList();
         for (int i = 0; i < this.entityLinkBlockPos.length; i++) {
             if (this.entityLinkBlockPos[i] != null) {
-                NBTTagCompound tag = new NBTTagCompound();
+                final NBTTagCompound tag = new NBTTagCompound();
                 tag.setInteger("index", i);
                 tag.setInteger("x", this.entityLinkBlockPos[i].getX());
                 tag.setInteger("y", this.entityLinkBlockPos[i].getY());
@@ -177,9 +177,9 @@ public class LargeWirelessEnergyWorkableHandler extends AbstractWorkableHandler<
         this.entityLinkBlockPos = new BlockPos[data.getInteger("blockPosSize")];
         this.entityLinkWorld = new int[data.getInteger("blockPosSize")];
         this.entityEnergyAmps = new int[data.getInteger("blockPosSize")];
-        NBTTagList linkList = data.getTagList("links", Constants.NBT.TAG_COMPOUND);
+        final NBTTagList linkList = data.getTagList("links", Constants.NBT.TAG_COMPOUND);
         for (NBTBase nbtBase : linkList) {
-            NBTTagCompound tag = (NBTTagCompound) nbtBase;
+            final NBTTagCompound tag = (NBTTagCompound) nbtBase;
             int i = tag.getInteger("index");
             this.entityLinkBlockPos[i] = new BlockPos(tag.getInteger("x"), tag.getInteger("y"), tag.getInteger("z"));
             this.entityLinkWorld[i] = tag.getInteger("world");
@@ -198,14 +198,14 @@ public class LargeWirelessEnergyWorkableHandler extends AbstractWorkableHandler<
     }
 
     public void updateTotalEnergyPerTick() {
-        int amps = Arrays.stream(this.entityEnergyAmps).sum();
-        this.energyPerTick = (long) (Math.pow(4, this.handler.getTier()) * 8) * amps;
+        final int amps = Arrays.stream(this.entityEnergyAmps).sum();
+        this.energyPerTickCached = (long) (Math.pow(4, this.handler.getTier()) * 8) * amps;
         this.metaTileEntity.markDirty();
     }
 
     public void onLink(MetaTileEntity metaTileEntity) {
         this.updateTotalEnergyPerTick();
-        int dimensionID = this.metaTileEntity.getWorld().provider.getDimension();
+        final int dimensionID = this.metaTileEntity.getWorld().provider.getDimension();
         this.linkedWorldsCount = (int) Arrays.stream(this.entityLinkWorld).filter(id -> id != dimensionID && id != Integer.MIN_VALUE).count();
         this.fluidConsumption = 10 * this.linkedWorldsCount;
     }

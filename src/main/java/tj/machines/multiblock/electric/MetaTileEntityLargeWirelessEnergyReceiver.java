@@ -32,11 +32,6 @@ public class MetaTileEntityLargeWirelessEnergyReceiver extends MetaTileEntityLar
     }
 
     @Override
-    protected boolean hasEnoughEnergy(long amount) {
-        return true;
-    }
-
-    @Override
     public ICubeRenderer getBaseTexture(IMultiblockPart sourcePart) {
         return ClientHandler.RED_STEEL_CASING;
     }
