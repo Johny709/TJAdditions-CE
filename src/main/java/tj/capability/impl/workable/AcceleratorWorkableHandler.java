@@ -11,6 +11,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.network.PacketBuffer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
@@ -168,22 +169,19 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
             case RANDOM_TICK:
                 this.acceleratorMode = TILE_ENTITY;
                 this.energyMultiplier = 1;
-                this.entityLinkName = new String[this.handler.getTier()];
-                this.entityLinkBlockPos = new BlockPos[this.handler.getTier()];
+                this.reinitializeEntityLinks(this.handler.getTier());
                 tileMode = "gregtech.machine.world_accelerator.mode.tile";
                 break;
             case TILE_ENTITY:
                 this.acceleratorMode = GT_TILE_ENTITY;
                 this.energyMultiplier = 64;
-                this.entityLinkName = new String[1];
-                this.entityLinkBlockPos = new BlockPos[1];
+                this.reinitializeEntityLinks(1);
                 tileMode = "tj.multiblock.large_world_accelerator.mode.GT";
                 break;
             case GT_TILE_ENTITY:
                 this.acceleratorMode = RANDOM_TICK;
                 this.energyMultiplier = 1;
-                this.entityLinkName = new String[this.handler.getTier()];
-                this.entityLinkBlockPos = new BlockPos[this.handler.getTier()];
+                this.reinitializeEntityLinks(this.handler.getTier());
                 tileMode = "gregtech.machine.world_accelerator.mode.entity";
         }
         this.updateEnergyPerTick();
@@ -239,26 +237,109 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
             this.linkData = compound.getCompoundTag("link.XYZ");
     }
 
+    @Override
+    public void receiveCustomData(int id, PacketBuffer buffer) {
+        super.receiveCustomData(id, buffer);
+        switch (id) {
+            case 4:
+                final int index = buffer.readInt();
+                final String name = buffer.readString(Short.MAX_VALUE);
+                final BlockPos pos = buffer.readBlockPos();
+                this.setPosition(index, name, pos);
+                break;
+            case 5:
+                this.removePositon(buffer.readInt());
+                break;
+            case 6:
+                this.setReset(true);
+                break;
+            case 7:
+                this.reinitializeEntityLinks(buffer.readInt());
+                break;
+        }
+    }
+
+    @Override
+    public void writeInitialData(PacketBuffer buffer) {
+        super.writeInitialData(buffer);
+        buffer.writeInt(this.entityLinkName.length);
+        for (String name : this.entityLinkName) {
+            buffer.writeBoolean(name != null);
+            if (name != null)
+                buffer.writeString(name);
+        }
+        buffer.writeInt(this.entityLinkBlockPos.length);
+        for (BlockPos pos : this.entityLinkBlockPos) {
+            buffer.writeBoolean(pos != null);
+            if (pos != null)
+                buffer.writeBlockPos(pos);
+        }
+    }
+
+    @Override
+    public void receiveInitialData(PacketBuffer buffer) {
+        super.receiveInitialData(buffer);
+        this.entityLinkName = new String[buffer.readInt()];
+        for (int i = 0; i < this.entityLinkName.length; i++) {
+            if (buffer.readBoolean())
+                this.entityLinkName[i] = buffer.readString(Short.MAX_VALUE);
+        }
+        this.entityLinkBlockPos = new BlockPos[buffer.readInt()];
+        for (int i = 0; i < this.entityLinkBlockPos.length; i++) {
+            if (buffer.readBoolean())
+                this.entityLinkBlockPos[i] = buffer.readBlockPos();
+        }
+    }
+
     public void renameLink(String name, String id) {
         int index = id.lastIndexOf(":");
         index = Integer.parseInt(id.substring(index + 1));
-        this.entityLinkName[index] = name;
-        this.metaTileEntity.markDirty();
+        this.setPosition(index, name, this.entityLinkBlockPos[index]);
     }
 
-    public void updateEnergyPerTick() {
+    private void updateEnergyPerTick() {
         final long count = Arrays.stream(this.entityLinkBlockPos).filter(Objects::nonNull).count();
         this.energyPerTickCached = (long) ((Math.pow(4, this.handler.getTier()) * 8) * this.energyMultiplier) * count;
         this.metaTileEntity.markDirty();
     }
 
+    private void reinitializeEntityLinks(int size) {
+        this.entityLinkName = new String[size];
+        this.entityLinkBlockPos = new BlockPos[size];
+        if (!this.metaTileEntity.getWorld().isRemote) {
+            this.writeCustomData(7, buffer -> buffer.writeInt(size));
+            this.updateEnergyPerTick();
+        }
+    }
+
+    public void setPosition(int index, String name, BlockPos pos) {
+        this.entityLinkName[index] = name;
+        this.entityLinkBlockPos[index] = pos;
+        if (!this.metaTileEntity.getWorld().isRemote) {
+            this.writeCustomData(4, buffer -> {
+                buffer.writeInt(index);
+                buffer.writeString(name);
+                buffer.writeBlockPos(pos);
+            });
+            this.updateEnergyPerTick();
+        }
+    }
+
+    public void removePositon(int index) {
+        this.entityLinkName[index] = null;
+        this.entityLinkBlockPos[index] = null;
+        if (!this.metaTileEntity.getWorld().isRemote) {
+            this.writeCustomData(5, buffer -> buffer.writeInt(index));
+            this.updateEnergyPerTick();
+        }
+    }
+
     public void setLinkedEntitiesPos(MetaTileEntity metaTileEntity) {
-        if (this.entityLinkBlockPos != null)
-            Arrays.stream(this.entityLinkBlockPos)
-                    .filter(Objects::nonNull)
-                    .map(blockPos -> BlockMachine.getMetaTileEntity(this.metaTileEntity.getWorld(), blockPos))
-                    .filter(entity -> entity instanceof LinkEvent)
-                    .forEach(entity -> ((LinkEvent) entity).onLink(metaTileEntity));
+        Arrays.stream(this.entityLinkBlockPos)
+                .filter(Objects::nonNull)
+                .map(blockPos -> BlockMachine.getMetaTileEntity(this.metaTileEntity.getWorld(), blockPos))
+                .filter(entity -> entity instanceof LinkEvent)
+                .forEach(entity -> ((LinkEvent) entity).onLink(metaTileEntity));
     }
 
     public int getFluidConsumption() {
@@ -276,9 +357,11 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
     public void setReset(boolean reset) {
         Arrays.fill(this.entityLinkName, null);
         Arrays.fill(this.entityLinkBlockPos, null);
-        this.linkData.setInteger("I", this.entityLinkBlockPos.length);
-        this.updateEnergyPerTick();
-        this.metaTileEntity.markDirty();
+        if (!this.metaTileEntity.getWorld().isRemote) {
+            this.writeCustomData(6, buffer -> {});
+            this.linkData.setInteger("I", this.entityLinkBlockPos.length);
+            this.updateEnergyPerTick();
+        }
     }
 
     public NBTTagCompound getLinkData() {

@@ -183,6 +183,7 @@ public class MetaTileEntityLargeBatteryCharger extends TJMultiblockControllerBas
                     (s, id) -> search[0] = s)
                     .setValidator(TJValues::validatorAny)
                     .setBackgroundText("machine.universal.search")
+                    .addHoverTooltip("machine.universal.search")
                     .setMaxStringLength(256)
                     .setUpdateOnTyping(true));
             TJGuiUtils.addSearchTextWidgets(playerSearchPanel, patternFlags);

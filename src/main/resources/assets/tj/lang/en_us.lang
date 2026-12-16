@@ -900,6 +900,7 @@ tj.multiblock.world_accelerator.mode.tile.description=Accelerates §6Tile Entiti
 tj.multiblock.large_world_accelerator.mode.GT.description=Accelerates GT machines. This modes unlocks at §9UEV§r§7 tier. Consumes §e64A§r§7 and §d1000L/t§r§7 of §dUUMatter§r§7, Increases by 4x per tier after §9UEV§r§7. Only has 1 link
 tj.multiblock.large_world_accelerator.linked=§lLinked Tile Entities: §r§7(§e%s§7/§e%s§7)
 tj.multiblock.large_world_accelerator.tier=Tier is not sufficient to run this mode. Need At least: §e%s§r
+tj.multiblock.large_world_accelerator.linking_area_box=Toggle to see linking line overlays
 tj.multiblock.large_architect_workbench.recipes.disabled=§cRecipes Are Disabled. Enable in Config
 
 tj.multiblock.large_atmosphere_collector.air=Outputting: §3%s Air/t
