@@ -31,6 +31,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.fluids.FluidStack;
@@ -150,7 +151,7 @@ public class MetaTileEntityAdvancedChunkMiner extends TJTieredWorkableMetaTileEn
                 .widget(new TJToggleButtonWidget(-24, 142, 18, 18, TOGGLE_POWER_BUTTON, this.workableHandler::isWorkingEnabled, this.workableHandler::setWorkingEnabled)
                         .addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
                         .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"))
-                .widget(new TJToggleButtonWidget(82, 172, 18, 18, TJGuiTextures.TOGGLE_BOX, () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.addPlayerToSeeBoundingBox(player.getUniqueID()))
+                .widget(new TJToggleButtonWidget(82, 172, 18, 18, TJGuiTextures.TOGGLE_BOX, () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.setPlayerToSeeBoundingBox(player.getUniqueID()))
                         .addHoverTooltip("tj.multiblock.advanced_large_miner.mining_area_bounding_box"))
                 .widget(new TJToggleButtonWidget(100, 172, 18, 18, TJGuiTextures.TOGGLE_RESET_BUTTON, () -> false, this.workableHandler::setDone)
                         .addHoverTooltip("machine.universal.toggle.reset.disabled"))
@@ -224,11 +225,14 @@ public class MetaTileEntityAdvancedChunkMiner extends TJTieredWorkableMetaTileEn
         this.filterInventory.deserializeNBT(data.getCompoundTag("filterInventory"));
     }
 
-    private void addPlayerToSeeBoundingBox(UUID uuid) {
+    private void setPlayerToSeeBoundingBox(UUID uuid) {
         if (this.playersSeeBoundingBox.contains(uuid)) {
             this.playersSeeBoundingBox.remove(uuid);
         } else this.playersSeeBoundingBox.add(uuid);
-        this.writeCustomData(20, buffer -> buffer.writeUniqueId(uuid));
+        if (!this.getWorld().isRemote) {
+            this.writeCustomData(20, buffer -> buffer.writeUniqueId(uuid));
+            this.markDirty();
+        }
     }
 
     @Override
@@ -236,9 +240,7 @@ public class MetaTileEntityAdvancedChunkMiner extends TJTieredWorkableMetaTileEn
         super.receiveCustomData(dataId, buf);
         if (dataId == 20) {
             final UUID uuid = buf.readUniqueId();
-            if (this.playersSeeBoundingBox.contains(uuid)) {
-                this.playersSeeBoundingBox.remove(uuid);
-            } else this.playersSeeBoundingBox.add(uuid);
+            this.setPlayerToSeeBoundingBox(uuid);
         }
     }
 
@@ -263,24 +265,30 @@ public class MetaTileEntityAdvancedChunkMiner extends TJTieredWorkableMetaTileEn
             final EntityPlayer player = Minecraft.getMinecraft().player;
             if (player == null) return;
             if (!this.playersSeeBoundingBox.contains(player.getUniqueID())) return;
+            if (player.getEntityWorld().provider.getDimension() != this.getWorld().provider.getDimension()) return;
 
             GlStateManager.pushMatrix();
+            GlStateManager.pushAttrib();
             GlStateManager.disableCull();
             GlStateManager.disableTexture2D();
             GlStateManager.disableLighting();
             GlStateManager.enableBlend();
 
-            final Chunk chunk = this.getWorld().getChunk(this.getPos());
+            final BlockPos pos = this.getPos();
+            final Chunk chunk = this.getWorld().getChunk(pos);
             final float partialTicks = Minecraft.getMinecraft().getRenderPartialTicks();
             final double playerX = player.lastTickPosX + (player.posX - player.lastTickPosX) * partialTicks;
             final double playerY = player.lastTickPosY + (player.posY - player.lastTickPosY) * partialTicks;
             final double playerZ = player.lastTickPosZ + (player.posZ - player.lastTickPosZ) * partialTicks;
             // offset rendering position relative to player camera position
-            GlStateManager.translate(-playerX + chunk.x * 16, -playerY, -playerZ + chunk.z * 16);
+            GlStateManager.translate(-playerX, -playerY, -playerZ);
             GlStateManager.color(1.0f, 1.0f, 1.0f, 0.3f);
 
+            GlStateManager.translate(pos.getX(), pos.getY(), pos.getZ());
             TJRenderUtil.drawCube(2, 0, 256);
+            GlStateManager.translate(-pos.getX(), -pos.getY(), -pos.getZ());
 
+            GlStateManager.translate(chunk.x * 16, 0, chunk.z * 16);
             GlStateManager.disableBlend();
             GlStateManager.glLineWidth(4);
             GlStateManager.scale(16f, 16f, 16f);
@@ -335,6 +343,7 @@ public class MetaTileEntityAdvancedChunkMiner extends TJTieredWorkableMetaTileEn
                 }
             }
             tessellator.draw();
+            GlStateManager.popAttrib();
             GlStateManager.popMatrix();
         });
     }

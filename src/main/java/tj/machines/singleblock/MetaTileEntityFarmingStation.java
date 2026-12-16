@@ -193,7 +193,7 @@ public class MetaTileEntityFarmingStation extends TJTieredWorkableMetaTileEntity
                         .setBackgroundTexture(FLUID_SLOT)
                         .setAlwaysShowFull(true))
                 .widget(new TJToggleButtonWidget(133, 78, 18, 18, TJGuiTextures.TOGGLE_BOX,
-                        () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.addPlayerToSeeBoundingBox(player.getUniqueID()))
+                        () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.setPlayerToSeeBoundingBox(player.getUniqueID()))
                         .addHoverTooltip("tj.machine.farming_station.harvest_area_box"))
                 .widget(new TJToggleButtonWidget(151, 78, 18, 18, TOGGLE_ITEM_VOID_BUTTON, this.workableHandler::isVoidOutputs,
                         this.workableHandler::setVoidOutputs)
@@ -233,11 +233,14 @@ public class MetaTileEntityFarmingStation extends TJTieredWorkableMetaTileEntity
             Textures.ITEM_OUTPUT_OVERLAY.renderSided(this.getOutputFacing(), renderState, translation, pipeline);
     }
 
-    private void addPlayerToSeeBoundingBox(UUID uuid) {
+    private void setPlayerToSeeBoundingBox(UUID uuid) {
         if (this.playersSeeBoundingBox.contains(uuid)) {
             this.playersSeeBoundingBox.remove(uuid);
         } else this.playersSeeBoundingBox.add(uuid);
-        this.writeCustomData(20, buffer -> buffer.writeUniqueId(uuid));
+        if (!this.getWorld().isRemote) {
+            this.writeCustomData(20, buffer -> buffer.writeUniqueId(uuid));
+            this.markDirty();
+        }
     }
 
     @Override
@@ -245,9 +248,7 @@ public class MetaTileEntityFarmingStation extends TJTieredWorkableMetaTileEntity
         super.receiveCustomData(dataId, buf);
         if (dataId == 20) {
             final UUID uuid = buf.readUniqueId();
-            if (this.playersSeeBoundingBox.contains(uuid)) {
-                this.playersSeeBoundingBox.remove(uuid);
-            } else this.playersSeeBoundingBox.add(uuid);
+            this.setPlayerToSeeBoundingBox(uuid);
         }
     }
 
@@ -272,8 +273,10 @@ public class MetaTileEntityFarmingStation extends TJTieredWorkableMetaTileEntity
             final EntityPlayer player = Minecraft.getMinecraft().player;
             if (player == null) return;
             if (!this.playersSeeBoundingBox.contains(player.getUniqueID())) return;
+            if (player.getEntityWorld().provider.getDimension() != this.getWorld().provider.getDimension()) return;
 
             GlStateManager.pushMatrix();
+            GlStateManager.pushAttrib();
             GlStateManager.disableCull();
             GlStateManager.disableTexture2D();
             GlStateManager.disableLighting();
@@ -290,6 +293,7 @@ public class MetaTileEntityFarmingStation extends TJTieredWorkableMetaTileEntity
 
             final int radius = (int) (9 + (2L * this.getTier())) / 2;
             TJRenderUtil.drawCube(radius, -1, radius + 1);
+            GlStateManager.popAttrib();
             GlStateManager.popMatrix();
         });
     }
