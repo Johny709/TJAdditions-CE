@@ -6,10 +6,14 @@ import codechicken.lib.vec.Matrix4;
 import gregtech.api.gui.GuiTextures;
 import gregtech.api.metatileentity.MTETrait;
 import gregtech.api.util.function.BooleanConsumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import tj.TJValues;
+import tj.event.RenderEventHandler;
 import tj.integration.ae2.ITickSetter;
 import tj.mui.TJGuiUtils;
 import tj.mui.TJTextureArea;
@@ -62,15 +66,13 @@ import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidStack;
+import tj.rendering.TJRenderUtil;
 import tj.util.TJFluidUtils;
 import tj.util.TJItemUtils;
 import tj.util.text.TextUtils;
 
 import javax.annotation.Nullable;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import java.util.Queue;
+import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
@@ -92,9 +94,10 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
         IProgressBar,
         ITickSetter {
 
-    private static final MultiblockAbility<?>[] ALLOWED_ABILITIES = {IMPORT_FLUIDS, INPUT_ENERGY, OUTPUT_ENERGY, MAINTENANCE_HATCH};
     public static final FluidStack NITROGEN_PLASMA = Nitrogen.getPlasma(1);
-    protected final LargeWirelessEnergyWorkableHandler workableHandler = new LargeWirelessEnergyWorkableHandler(this);
+    private static final MultiblockAbility<?>[] ALLOWED_ABILITIES = {IMPORT_FLUIDS, INPUT_ENERGY, OUTPUT_ENERGY, MAINTENANCE_HATCH};
+    private final LargeWirelessEnergyWorkableHandler workableHandler = new LargeWirelessEnergyWorkableHandler(this);
+    private final Set<UUID> playersSeeBoundingBox = new HashSet<>();
     private final int pageSize = 4;
 
     protected TransferType transferType;
@@ -179,6 +182,9 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
                     .addHoverTooltip("machine.universal.search")
                     .setMaxStringLength(256)
                     .setUpdateOnTyping(true));
+            tab.add(new TJToggleButtonWidget(175, 133, 18, 18, TJGuiTextures.TOGGLE_BOX,
+                    () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.setPlayerToSeeBoundingBox(player.getUniqueID()))
+                    .addHoverTooltip("tj.multiblock.large_world_accelerator.linking_area_box"));
             TJGuiUtils.addSearchTextWidgets(entitySearchPanel, patternFlags);
             this.entityPlayerRenamePanel(entityRenamePanel, textFieldWidgetRename);
             tab.add(entitySearchPanel);
@@ -305,23 +311,21 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
                     break;
                 case "increment":
                     final int i = Integer.parseInt(component[1]);
-                    this.workableHandler.getEntityEnergyAmps()[i] = MathHelper.clamp(this.workableHandler.getEntityEnergyAmps()[i] + 1, 0, 256);
-                    this.workableHandler.updateTotalEnergyPerTick();
+                    final int amps = MathHelper.clamp(this.workableHandler.getEntityEnergyAmps()[i] + 1, 0, 256);
+                    this.workableHandler.setPosition(i, this.workableHandler.getEntityLinkName()[i], this.workableHandler.getEntityLinkWorld()[i],
+                            amps, this.workableHandler.getEntityLinkBlockPos()[i]);
                     break;
                 case "decrement":
                     final int i1 = Integer.parseInt(component[1]);
-                    this.workableHandler.getEntityEnergyAmps()[i1] = MathHelper.clamp(this.workableHandler.getEntityEnergyAmps()[i1] - 1, 0, 256);
-                    this.workableHandler.updateTotalEnergyPerTick();
+                    final int amps1 = MathHelper.clamp(this.workableHandler.getEntityEnergyAmps()[i1] - 1, 0, 256);
+                    this.workableHandler.setPosition(i1, this.workableHandler.getEntityLinkName()[i1], this.workableHandler.getEntityLinkWorld()[i1],
+                            amps1, this.workableHandler.getEntityLinkBlockPos()[i1]);
                     break;
                 case "remove":
                     final int i2 = Integer.parseInt(component[1]);
                     final int j = this.workableHandler.getLinkData().getInteger("I");
                     this.workableHandler.getLinkData().setInteger("I", j + 1);
-                    this.workableHandler.getEntityLinkName()[i2] = null;
-                    this.workableHandler.getEntityLinkBlockPos()[i2] = null;
-                    this.workableHandler.getEntityLinkWorld()[i2] = Integer.MIN_VALUE;
-                    this.workableHandler.getEntityEnergyAmps()[i2] = 0;
-                    this.workableHandler.updateTotalEnergyPerTick();
+                    this.workableHandler.removePosition(i2);
                     break;
                 case "rename":
                     textFieldWidget.setTextId(component[1] + ":" + component[2]);
@@ -359,6 +363,102 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
                 .build();
     }
 
+    @Override
+    protected void formStructure(PatternMatchContext context) {
+        super.formStructure(context);
+        this.tier = context.getOrDefault("frameworkTier", 0);
+        this.inputEnergyContainer = new EnergyContainerList(getAbilities(MultiblockAbility.INPUT_ENERGY));
+        this.importFluidTank = new FluidTankList(true, getAbilities(MultiblockAbility.IMPORT_FLUIDS));
+        this.workableHandler.initialize(this.transferType.ordinal());
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void renderMetaTileEntity(CCRenderState renderState, Matrix4 translation, IVertexOperation[] pipeline) {
+        super.renderMetaTileEntity(renderState, translation, pipeline);
+        Textures.MULTIBLOCK_WORKABLE_OVERLAY.render(renderState, translation, pipeline, getFrontFacing(), this.workableHandler.isActive());
+    }
+
+    private void setPlayerToSeeBoundingBox(UUID uuid) {
+        if (this.playersSeeBoundingBox.contains(uuid)) {
+            this.playersSeeBoundingBox.remove(uuid);
+        } else this.playersSeeBoundingBox.add(uuid);
+        if (!this.getWorld().isRemote) {
+            this.writeCustomData(20, buffer -> buffer.writeUniqueId(uuid));
+            this.markDirty();
+        }
+    }
+
+    @Override
+    public void receiveCustomData(int dataId, PacketBuffer buf) {
+        super.receiveCustomData(dataId, buf);
+        if (dataId == 20) {
+            final UUID uuid = buf.readUniqueId();
+            this.setPlayerToSeeBoundingBox(uuid);
+        }
+    }
+
+    @Override
+    public void onAttached() {
+        super.onAttached();
+        if (this.getWorld() != null && this.getWorld().isRemote)
+            this.initializeLinkingBoundingBox();
+    }
+
+    @Override
+    public void onRemoval() {
+        super.onRemoval();
+        if (this.getWorld() != null && this.getWorld().isRemote)
+            this.removeLinkingBoundingBox();
+
+    }
+
+    @SideOnly(Side.CLIENT)
+    private void initializeLinkingBoundingBox() {
+        final String key = this.getMetaFullName() + "." + this.getPos() + "." + this.getWorld().provider.getDimension();
+        RenderEventHandler.addToRenderWorldLastEvent(key, event -> {
+            final EntityPlayer player = Minecraft.getMinecraft().player;
+            if (player == null) return;
+            if (!this.playersSeeBoundingBox.contains(player.getUniqueID())) return;
+            if (player.getEntityWorld().provider.getDimension() != this.getWorld().provider.getDimension()) return;
+
+            GlStateManager.pushMatrix();
+            GlStateManager.pushAttrib();
+            GlStateManager.disableCull();
+            GlStateManager.disableTexture2D();
+            GlStateManager.disableLighting();
+            GlStateManager.enableBlend();
+
+            final float partialTicks = Minecraft.getMinecraft().getRenderPartialTicks();
+            final double playerX = player.lastTickPosX + (player.posX - player.lastTickPosX) * partialTicks;
+            final double playerY = player.lastTickPosY + (player.posY - player.lastTickPosY) * partialTicks;
+            final double playerZ = player.lastTickPosZ + (player.posZ - player.lastTickPosZ) * partialTicks;
+            // offset rendering position relative to player camera position
+            GlStateManager.translate(-playerX, -playerY, -playerZ);
+            GlStateManager.color(1, 1, 1, 1);
+            GlStateManager.glLineWidth(8);
+
+            for (int i = 0; i < this.workableHandler.getEntityLinkBlockPos().length; i++) {
+                final BlockPos linkPos = this.workableHandler.getEntityLinkBlockPos()[i];
+                if (linkPos == null) continue;
+                TJRenderUtil.drawLineBetweenBlocks(this.getPos(), linkPos);
+                GlStateManager.glLineWidth(2);
+                GlStateManager.disableDepth();
+                TJRenderUtil.drawBlockLineOverlay(linkPos);
+                GlStateManager.enableDepth();
+                GlStateManager.glLineWidth(8);
+            }
+            GlStateManager.popAttrib();
+            GlStateManager.popMatrix();
+        });
+    }
+
+    @SideOnly(Side.CLIENT)
+    private void removeLinkingBoundingBox() {
+        final String key = this.getMetaFullName() + "." + this.getPos() + "." + this.getWorld().provider.getDimension();
+        RenderEventHandler.removeFromRenderWorldLastEvent(key);
+    }
+
     public IBlockState getCasingState(TransferType transferType) {
         if (transferType == TransferType.INPUT)
             return GAMetaBlocks.METAL_CASING_1.getState(MetalCasing1.CasingType.TALONITE);
@@ -372,24 +472,8 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
     }
 
     @Override
-    protected void formStructure(PatternMatchContext context) {
-        super.formStructure(context);
-        this.tier = context.getOrDefault("frameworkTier", 0);
-        this.inputEnergyContainer = new EnergyContainerList(getAbilities(MultiblockAbility.INPUT_ENERGY));
-        this.importFluidTank = new FluidTankList(true, getAbilities(MultiblockAbility.IMPORT_FLUIDS));
-        this.workableHandler.initialize(this.transferType.ordinal());
-    }
-
-    @Override
     public ICubeRenderer getBaseTexture(IMultiblockPart sourcePart) {
         return ClientHandler.TALONITE_CASING;
-    }
-
-    @Override
-    @SideOnly(Side.CLIENT)
-    public void renderMetaTileEntity(CCRenderState renderState, Matrix4 translation, IVertexOperation[] pipeline) {
-        super.renderMetaTileEntity(renderState, translation, pipeline);
-        Textures.MULTIBLOCK_WORKABLE_OVERLAY.render(renderState, translation, pipeline, getFrontFacing(), this.workableHandler.isActive());
     }
 
     @Override
@@ -423,9 +507,7 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
     }
 
     @Override
-    public void onLink(MetaTileEntity tileEntity) {
-        this.workableHandler.onLink(tileEntity);
-    }
+    public void onLink(MetaTileEntity tileEntity) {}
 
     @Override
     public boolean isInterDimensional() {
@@ -460,11 +542,7 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
     @Override
     public void setPos(String name, BlockPos pos, EntityPlayer player, World world, int index) {
         name = this.checkDuplicateNames(name, 1);
-        this.workableHandler.getEntityLinkName()[index] = name;
-        this.workableHandler.getEntityLinkWorld()[index] = world.provider.getDimension();
-        this.workableHandler.getEntityEnergyAmps()[index] = 1;
-        this.workableHandler.getEntityLinkBlockPos()[index] = pos;
-        this.workableHandler.updateTotalEnergyPerTick();
+        this.workableHandler.setPosition(index, name, world.provider.getDimension(), 1, pos);
     }
 
     private String checkDuplicateNames(String name, int count) {

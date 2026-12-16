@@ -6,6 +6,7 @@ import gregtech.api.metatileentity.MetaTileEntity;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.network.PacketBuffer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
@@ -56,9 +57,6 @@ public class LargeWirelessEnergyWorkableHandler extends AbstractWorkableHandler<
         this.entityLinkWorld = Arrays.copyOf(this.entityLinkWorld, linkAmount);
         this.energyPerTick = (long) (Math.pow(4, this.handler.getTier()) * 8);
         this.updateTotalEnergyPerTick();
-        final int dimensionID = this.metaTileEntity.getWorld().provider.getDimension();
-        this.linkedWorldsCount = (int) Arrays.stream(this.entityLinkWorld).filter(id -> id != dimensionID && id != Integer.MIN_VALUE).count();
-        this.fluidConsumption = 10 * this.linkedWorldsCount;
         if (this.linkData != null) {
             final int size = this.linkData.getInteger("Size") - this.entityLinkBlockPos.length;
             final int remaining = Math.max(0, (this.linkData.getInteger("I") - size));
@@ -190,24 +188,116 @@ public class LargeWirelessEnergyWorkableHandler extends AbstractWorkableHandler<
             this.linkData = data.getCompoundTag("link.XYZ");
     }
 
+    @Override
+    public void receiveCustomData(int id, PacketBuffer buffer) {
+        super.receiveCustomData(id, buffer);
+        switch (id) {
+            case 4:
+                final int index = buffer.readInt();
+                final String name = buffer.readString(Short.MAX_VALUE);
+                final int worldID = buffer.readInt();
+                final int amps = buffer.readInt();
+                final BlockPos pos = buffer.readBlockPos();
+                this.setPosition(index, name, worldID, amps, pos);
+                break;
+            case 5:
+                this.removePosition(buffer.readInt());
+                break;
+            case 6:
+                this.setReset(true);
+                break;
+        }
+    }
+
+    @Override
+    public void writeInitialData(PacketBuffer buffer) {
+        super.writeInitialData(buffer);
+        buffer.writeInt(this.entityLinkName.length);
+        for (String name : this.entityLinkName) {
+            buffer.writeBoolean(name != null);
+            if (name != null)
+                buffer.writeString(name);
+        }
+        buffer.writeInt(this.entityLinkWorld.length);
+        for (int worldID : this.entityLinkWorld) {
+            buffer.writeInt(worldID);
+        }
+        buffer.writeInt(this.entityEnergyAmps.length);
+        for (int amps : this.entityEnergyAmps) {
+            buffer.writeInt(amps);
+        }
+        buffer.writeInt(this.entityLinkBlockPos.length);
+        for (BlockPos pos : this.entityLinkBlockPos) {
+            buffer.writeBoolean(pos != null);
+            if (pos != null)
+                buffer.writeBlockPos(pos);
+        }
+    }
+
+    @Override
+    public void receiveInitialData(PacketBuffer buffer) {
+        super.receiveInitialData(buffer);
+        this.entityLinkName = new String[buffer.readInt()];
+        for (int i = 0; i < this.entityLinkName.length; i++) {
+            if (buffer.readBoolean())
+                this.entityLinkName[i] = buffer.readString(Short.MAX_VALUE);
+        }
+        this.entityLinkWorld = new int[buffer.readInt()];
+        for (int i = 0; i < this.entityLinkWorld.length; i++) {
+            this.entityLinkWorld[i] = buffer.readInt();
+        }
+        this.entityEnergyAmps = new int[buffer.readInt()];
+        for (int i = 0; i < this.entityEnergyAmps.length; i++) {
+            this.entityEnergyAmps[i] = buffer.readInt();
+        }
+        this.entityLinkBlockPos = new BlockPos[buffer.readInt()];
+        for (int i = 0; i < this.entityLinkBlockPos.length; i++) {
+            if (buffer.readBoolean())
+                this.entityLinkBlockPos[i] = buffer.readBlockPos();
+        }
+    }
+
     public void renameLink(String name, String id) {
         int index = id.lastIndexOf(";");
         index = Integer.parseInt(id.substring(index + 1));
-        this.entityLinkName[index] = name;
-        this.metaTileEntity.markDirty();
+        this.setPosition(index, name, this.entityLinkWorld[index], this.entityEnergyAmps[index], this.entityLinkBlockPos[index]);
     }
 
-    public void updateTotalEnergyPerTick() {
+    private void updateTotalEnergyPerTick() {
         final int amps = Arrays.stream(this.entityEnergyAmps).sum();
-        this.energyPerTickCached = (long) (Math.pow(4, this.handler.getTier()) * 8) * amps;
-        this.metaTileEntity.markDirty();
-    }
-
-    public void onLink(MetaTileEntity metaTileEntity) {
-        this.updateTotalEnergyPerTick();
         final int dimensionID = this.metaTileEntity.getWorld().provider.getDimension();
+        this.energyPerTickCached = (long) (Math.pow(4, this.handler.getTier()) * 8) * amps;
         this.linkedWorldsCount = (int) Arrays.stream(this.entityLinkWorld).filter(id -> id != dimensionID && id != Integer.MIN_VALUE).count();
         this.fluidConsumption = 10 * this.linkedWorldsCount;
+        this.metaTileEntity.markDirty();
+    }
+
+    public void setPosition(int index, String name, int worldID, int amps, BlockPos pos) {
+        this.entityLinkName[index] = name;
+        this.entityLinkWorld[index] = worldID;
+        this.entityEnergyAmps[index] = amps;
+        this.entityLinkBlockPos[index] = pos;
+        if (!this.metaTileEntity.getWorld().isRemote) {
+            this.writeCustomData(4, buffer -> {
+                buffer.writeInt(index);
+                buffer.writeString(name);
+                buffer.writeInt(worldID);
+                buffer.writeInt(amps);
+                buffer.writeBlockPos(pos);
+            });
+            this.updateTotalEnergyPerTick();
+        }
+    }
+
+    public void removePosition(int index) {
+        this.entityLinkName[index] = null;
+        this.entityLinkWorld[index] = Integer.MIN_VALUE;
+        this.entityEnergyAmps[index] = 0;
+        this.entityLinkBlockPos[index] = null;
+        if (!this.metaTileEntity.getWorld().isRemote) {
+            this.writeCustomData(5, buffer -> buffer.writeInt(index));
+            this.updateTotalEnergyPerTick();
+        }
     }
 
     public void setReset(boolean reset) {
@@ -215,8 +305,11 @@ public class LargeWirelessEnergyWorkableHandler extends AbstractWorkableHandler<
         Arrays.fill(this.entityLinkBlockPos, null);
         Arrays.fill(this.entityLinkWorld, Integer.MIN_VALUE);
         Arrays.fill(this.entityEnergyAmps, 0);
-        this.linkData.setInteger("I", this.entityLinkBlockPos.length);
-        this.updateTotalEnergyPerTick();
+        if (!this.metaTileEntity.getWorld().isRemote) {
+            this.writeCustomData(6, buffer -> {});
+            this.linkData.setInteger("I", this.entityLinkBlockPos.length);
+            this.updateTotalEnergyPerTick();
+        }
     }
 
     public void setLinkData(NBTTagCompound linkData) {
