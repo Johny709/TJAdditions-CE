@@ -17,6 +17,7 @@ import gregtech.api.metatileentity.multiblock.MultiblockAbility;
 import gregtech.api.metatileentity.multiblock.MultiblockControllerBase;
 import gregtech.api.render.Textures;
 import gregtech.api.util.Position;
+import gregtech.api.util.function.BooleanConsumer;
 import gregtech.common.items.MetaItems;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.EntityPlayer;
@@ -32,6 +33,8 @@ import net.minecraftforge.items.ItemStackHandler;
 import tj.TJValues;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJTextureArea;
+import tj.mui.widgets.ButtonWidget;
+import tj.mui.widgets.TJModularUI;
 import tj.mui.widgets.impl.*;
 
 import javax.annotation.Nonnull;
@@ -125,43 +128,60 @@ public class MetaTileEntityFilteredBus extends GAMetaTileEntityMultiblockPart im
     protected ModularUI createUI(EntityPlayer player) {
         final int startX = Math.max(7, 79 - (9 * (this.getTier() - 1)));
         final IItemHandlerModifiable itemHandler = this.isOutput ? this.getExportItems() : this.getImportItems();
-        final ButtonPopUpWidget<?> popUpWidget = new ButtonPopUpWidget<>(0, 0, 0, 0)
-                .addPopup(widgetGroup -> {
-                    final WidgetGroup slotGroup = new WidgetGroup(new Position(0, 7));
-                    SlotWidgetGroup slotScrollGroup = new SlotWidgetGroup(0, 7, 188, 180, 10);
-                    for (int i = 0; i < itemHandler.getSlots(); i++) {
-                        final SlotWidget slotWidget = new SlotWidget(itemHandler, i, startX + (18 * (i % Math.min(10, this.getTier() + 1))), 18 * (i / Math.min(10, this.getTier() + 1)))
-                                .setBackgroundTexture(GuiTextures.SLOT);
-                        if (this.getTier() > 9)
-                            slotScrollGroup.addWidget(slotWidget);
-                        else slotGroup.addWidget(slotWidget);
-                    }
-                    widgetGroup.addWidget(this.getTier() > 9 ? slotScrollGroup : slotGroup);
-                    return false;
-                }).addPopup(new TJToggleButtonWidget(172, 113 + Math.min(144, 18 * (this.getTier() - 1)), 18, 18)
-                        .addBackgroundTextures(TJTextureArea.item(MetaItems.ITEM_FILTER.getStackForm()))
-                        .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK), widgetGroup -> {
-                    final WidgetGroup slotGroup = new WidgetGroup(new Position(0, 7));
-                    final SlotWidgetGroup slotScrollGroup = new SlotWidgetGroup(0, 7, 188, 180, 10);
-                    for (int i = 0; i < this.filterInventory.getSlots(); i++) {
-                        final TJPhantomItemSlotWidget slotWidget = new TJPhantomItemSlotWidget(startX + (18 * (i % Math.min(10, this.getTier() + 1))), 18 * (i / Math.min(10, this.getTier() + 1)), 18, 18, i, this.filterInventory)
-                                .addBackgroundTextures(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY);
-                        if (this.getTier() > 9)
-                            slotScrollGroup.addWidget(slotWidget);
-                        else slotGroup.addWidget(slotWidget);
-                    }
-                    widgetGroup.addWidget(this.getTier() > 9 ? slotScrollGroup : slotGroup);
-                    return false;
-                });
-        return ModularUI.builder(GuiTextures.BACKGROUND, 196, 137 + Math.min(144, 18 * (this.getTier() - 1)))
-                .widget(new TJLabelWidget(7, -18, 178, 18, TJGuiTextures.MACHINE_LABEL)
+        final WidgetGroup slotGroup = new WidgetGroup(new Position(0, 7));
+        final SlotWidgetGroup slotScrollGroup = new SlotWidgetGroup(0, 7, 188, 180, 10);
+        for (int i = 0; i < itemHandler.getSlots(); i++) {
+            final int x = startX + (18 * (i % Math.min(10, this.getTier() + 1)));
+            final int y = 18 * (i / Math.min(10, this.getTier() + 1));
+            final SlotWidget slotWidget = new SlotWidget(itemHandler, i, x, y)
+                    .setBackgroundTexture(GuiTextures.SLOT);
+            if (this.getTier() > 9) {
+                slotScrollGroup.addWidget(slotWidget);
+            } else slotGroup.addWidget(slotWidget);
+        }
+        final PanelWidgetGroup filterInventoryPanel = this.createFilterInventoryPanel(startX);
+        return TJModularUI.builder(this.getHolder(), player)
+                .setWidthHeight(196, 137 + Math.min(144, 18 * (this.getTier() - 1)))
+                .widget(new TJLabelWidget(7, -18, 178, 18, TJGuiTextures.MACHINE_LABEL_2)
                         .setItemLabel(this.getStackForm()).setLocale(this.getMetaFullName()))
-                .widget(new TJToggleButtonWidget(172, 91 + Math.min(144, 18 * (this.getTier() - 1)), 18, 18, TJGuiTextures.OUTPUT_BUTTON, () -> this.bypassEmptySlots, this::setBypassEmptySlots)
-                        .addHoverTooltip(false, "cover.filter.blacklist.enabled")
+                .widget(new TJToggleButtonWidget(172, 91 + Math.min(144, 18 * (this.getTier() - 1)), 18, 18, TJGuiTextures.OUTPUT_BUTTON,
+                        () -> this.bypassEmptySlots, this::setBypassEmptySlots)
+                        .addHoverTooltip(false, "machine.universal.toggle.bypass_empty_slots.disabled")
                         .addHoverTooltip(true, "machine.universal.toggle.bypass_empty_slots.enabled"))
-                .widget(popUpWidget)
-                .bindPlayerInventory(player.inventory, 55 + Math.min(144, 18 * (this.getTier() - 1)))
-                .build(this.getHolder(), player);
+                .widget(new TJToggleButtonWidget(172, 113 + Math.min(144, 18 * (this.getTier() - 1)), 18, 18,
+                        filterInventoryPanel::isPanelOpen, (BooleanConsumer) value -> {
+                    if (!value && filterInventoryPanel.isPanelOpen()) {
+                        filterInventoryPanel.closePanel();
+                    } else if (value) {
+                        filterInventoryPanel.openPanel();
+                    }
+                }).addHoverTooltip(MetaItems.ITEM_FILTER.getStackForm().getDisplayName())
+                        .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK)
+                        .addBackgroundTextures(TJTextureArea.item(MetaItems.ITEM_FILTER.getStackForm())))
+                .widget(this.getTier() > 9 ? slotScrollGroup : slotGroup)
+                .widget(filterInventoryPanel)
+                .build();
+    }
+
+    private PanelWidgetGroup createFilterInventoryPanel(int startX) {
+        final PanelWidgetGroup panelWidgetGroup = new PanelWidgetGroup(0, 0, 196, 55 + Math.min(144, 18 * (this.getTier() - 1)),
+                GuiTextures.BORDERED_BACKGROUND);
+        final WidgetGroup slotGroup = new WidgetGroup(new Position(0, 7));
+        final SlotWidgetGroup slotScrollGroup = new SlotWidgetGroup(0, 7, 188, 180, 10);
+        for (int i = 0; i < this.filterInventory.getSlots(); i++) {
+            final int x = startX + (18 * (i % Math.min(10, this.getTier() + 1)));
+            final int y = 18 * (i / Math.min(10, this.getTier() + 1));
+            final TJPhantomItemSlotWidget slotWidget = new TJPhantomItemSlotWidget(x, y, 18, 18, i, this.filterInventory)
+                    .addBackgroundTextures(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY);
+            if (this.getTier() > 9) {
+                slotScrollGroup.addWidget(slotWidget);
+            } else slotGroup.addWidget(slotWidget);
+        }
+        panelWidgetGroup.addWidget(this.getTier() > 9 ? slotScrollGroup : slotGroup);
+        panelWidgetGroup.addWidget(new ButtonWidget<>(180, 4, 12, 12, "", clickData -> panelWidgetGroup.closePanel())
+                .addHoverTooltip("tj.machine.universal.close_panel")
+                .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
+        return panelWidgetGroup;
     }
 
     @Override

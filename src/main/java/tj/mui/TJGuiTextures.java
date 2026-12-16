@@ -31,7 +31,7 @@ public final class TJGuiTextures {
     public static final TextureArea AUTOSCROLL_LEFT = TJTextureArea.fullImage("textures/gui/base/auto_scroll_left");
     public static final TextureArea AUTOSCROLL_RIGHT = TJTextureArea.fullImage("textures/gui/base/auto_scroll_right");
 
-    public static final TextureArea OUTPUT_BUTTON = TJTextureArea.fullImage("textures/gui/widget/button_output");
+    public static final TextureArea OUTPUT_BUTTON = TJTextureArea.fullImage(GTValues.MODID, "textures/gui/widget/button_output");
     public static final TextureArea TOGGLE_POWER_BUTTON = TJTextureArea.fullImage("textures/gui/widget/power_button_toggle");
     public static final TextureArea TOGGLE_CAUTION_BUTTON = TJTextureArea.fullImage("textures/gui/widget/caution_button_toggle");
     public static final TextureArea TOGGLE_DISTINCT_BUTTON = TJTextureArea.fullImage("textures/gui/widget/distinct_button_toggle");
