@@ -35,8 +35,6 @@ public final class TJGuiTextures {
     public static final TextureArea TOGGLE_POWER_BUTTON = TJTextureArea.fullImage("textures/gui/widget/power_button_toggle");
     public static final TextureArea TOGGLE_CAUTION_BUTTON = TJTextureArea.fullImage("textures/gui/widget/caution_button_toggle");
     public static final TextureArea TOGGLE_DISTINCT_BUTTON = TJTextureArea.fullImage("textures/gui/widget/distinct_button_toggle");
-    public static final TextureArea ITEM_FILTER = TextureArea.fullImage("textures/items/metaitems/item_filter");
-    public static final TextureArea ORE_DICTIONARY_FILTER = TJTextureArea.fullImage("textures/items/metaitems/ore_dictionary_filter");
     public static final TextureArea TOGGLE_RESET_BUTTON = TJTextureArea.fullImage("textures/gui/widget/reset_button_toggle");
     public static final TextureArea TOGGLE_UP_BUTTON = TJTextureArea.fullImage("textures/gui/widget/up_button_toggle");
     public static final TextureArea TOGGLE_DOWN_BUTTON = TJTextureArea.fullImage("textures/gui/widget/down_button_toggle");

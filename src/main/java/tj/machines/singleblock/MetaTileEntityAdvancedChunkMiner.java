@@ -15,6 +15,8 @@ import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.MetaTileEntityHolder;
 import gregtech.api.render.Textures;
 import gregtech.api.unification.material.Materials;
+import gregtech.api.util.function.BooleanConsumer;
+import gregtech.common.items.MetaItems;
 import gregtech.common.sound.GTSoundEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BufferBuilder;
@@ -47,15 +49,13 @@ import tj.event.RenderEventHandler;
 import tj.items.handlers.NotifiableLargeItemStackHandler;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJTextureArea;
+import tj.mui.widgets.ButtonWidget;
+import tj.mui.widgets.TJModularUI;
 import tj.mui.widgets.impl.*;
 import tj.rendering.TJRenderUtil;
 
 import javax.annotation.Nullable;
 import java.util.*;
-
-import static gregtech.api.gui.GuiTextures.BUTTON_ITEM_OUTPUT;
-import static gregtech.api.gui.GuiTextures.PROGRESS_BAR_ARROW;
-import static tj.mui.TJGuiTextures.TOGGLE_POWER_BUTTON;
 
 public class MetaTileEntityAdvancedChunkMiner extends TJTieredWorkableMetaTileEntity implements IMinerHandler {
 
@@ -128,75 +128,110 @@ public class MetaTileEntityAdvancedChunkMiner extends TJTieredWorkableMetaTileEn
             scrollableWidgetGroup.addWidget(new TJSlotWidget<>(this.exportItems, i, 18 * (i % 3), 18 * (i / 3))
                     .setPutItemsPredicate(itemStack -> false)
                     .addBackgroundTextures(GuiTextures.SLOT));
-            scrollableWidgetGroup.addWidget(new RecipeOutputSlotWidget(i, 18 * (i % 3), 18 * (i / 3), 18, 18, displayWidget::getItemOutputAt, null));
+            scrollableWidgetGroup.addWidget(new RecipeOutputSlotWidget(i, 18 * (i % 3), 18 * (i / 3), 18, 18,
+                    displayWidget::getItemOutputAt, null));
         }
         final TankWidget tankWidget = new TankWidget(this.importFluids.getTankAt(0), 69, 58, 18, 18)
                 .setHideTooltip(true).setAlwaysShowFull(true);
-        return ModularUI.builder(GuiTextures.BORDERED_BACKGROUND, 176, 166)
+        final PanelWidgetGroup oreDictFilterPanel = this.createOreDictFilterPanel();
+        final PanelWidgetGroup itemFilterPanel = this.createItemFilterPanel();
+        return TJModularUI.builder(this.getHolder(), player)
                 .image(-28, 0, 26, 104, GuiTextures.BORDERED_BACKGROUND)
                 .image(-28, 120, 26, 44, GuiTextures.BORDERED_BACKGROUND)
                 .image(78, 168, 98, 26, GuiTextures.BORDERED_BACKGROUND)
+                .image(7, 6, 81, 71, GuiTextures.DISPLAY)
                 .widget(new TJLabelWidget(7, -18, 162, 18, TJGuiTextures.MACHINE_LABEL_2)
                         .setItemLabel(this.getStackForm()).setLocale(this.getMetaFullName()))
-                .widget(new TJProgressBarWidget(-24, 4, 18, 78, this.energyContainer::getEnergyStored, this.energyContainer::getEnergyCapacity, ProgressWidget.MoveType.VERTICAL)
+                .widget(new TJProgressBarWidget(-24, 4, 18, 78, this.energyContainer::getEnergyStored,
+                        this.energyContainer::getEnergyCapacity, ProgressWidget.MoveType.VERTICAL)
                         .setBarLocale("tj.multiblock.bars.energy", null)
                         .addBackgroundTextures(TJGuiTextures.FLUID_BAR)
                         .setColor(0xFFF6FF00)
                         .setInverted(true))
                 .widget(new DischargerSlotWidget(this.chargerInventory, 0, -24, 82)
                         .setBackgroundTexture(GuiTextures.SLOT, GuiTextures.CHARGER_OVERLAY))
-                .widget(new TJToggleButtonWidget(-24, 124, 18, 18, BUTTON_ITEM_OUTPUT, this::isAutoOutputItems, this::setItemAutoOutput)
+                .widget(new TJToggleButtonWidget(-24, 124, 18, 18, GuiTextures.BUTTON_ITEM_OUTPUT,
+                        this::isAutoOutputItems, this::setItemAutoOutput)
                         .addHoverTooltip(false, "gregtech.gui.item_auto_output.tooltip.disabled")
                         .addHoverTooltip(true, "gregtech.gui.item_auto_output.tooltip.enabled"))
-                .widget(new TJToggleButtonWidget(-24, 142, 18, 18, TOGGLE_POWER_BUTTON, this.workableHandler::isWorkingEnabled, this.workableHandler::setWorkingEnabled)
+                .widget(new TJToggleButtonWidget(-24, 142, 18, 18, TJGuiTextures.TOGGLE_POWER_BUTTON,
+                        this.workableHandler::isWorkingEnabled, this.workableHandler::setWorkingEnabled)
                         .addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
                         .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"))
-                .widget(new TJToggleButtonWidget(82, 172, 18, 18, TJGuiTextures.TOGGLE_BOX, () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.setPlayerToSeeBoundingBox(player.getUniqueID()))
+                .widget(new TJToggleButtonWidget(82, 172, 18, 18, TJGuiTextures.TOGGLE_BOX,
+                        () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.setPlayerToSeeBoundingBox(player.getUniqueID()))
                         .addHoverTooltip("tj.multiblock.advanced_large_miner.mining_area_bounding_box"))
                 .widget(new TJToggleButtonWidget(100, 172, 18, 18, TJGuiTextures.TOGGLE_RESET_BUTTON, () -> false, this.workableHandler::setDone)
                         .addHoverTooltip("machine.universal.toggle.reset.disabled"))
-                .widget(new TJToggleButtonWidget(154, 172, 18, 18, this.workableHandler::isSilkTouch, (bool, str) -> this.workableHandler.setSilkTouch(bool))
+                .widget(new TJToggleButtonWidget(154, 172, 18, 18, this.workableHandler::isSilkTouch,
+                        (bool, str) -> this.workableHandler.setSilkTouch(bool))
                         .addHoverTooltip(false, "tj.multiblock.advanced_large_miner.silktouch_false")
                         .addHoverTooltip(true, "tj.multiblock.advanced_large_miner.silktouch_true")
                         .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK, TJTextureArea.item(Blocks.WEB)))
-                .widget(new ButtonPopUpWidget<>()
-                        .addPopup(widgetGroup -> {
-                            widgetGroup.addWidget(new ProgressWidget(this.workableHandler::getProgressPercent, 90, 33, 21, 20, PROGRESS_BAR_ARROW, ProgressWidget.MoveType.HORIZONTAL));
-                            widgetGroup.addWidget(new TJImageWidget(7, 6, 81, 71, GuiTextures.DISPLAY));
-                            widgetGroup.addWidget(tankWidget);
-                            widgetGroup.addWidget(new LabelWidget(11, 10, "gregtech.gui.fluid_amount", 0xFFFFFF));
-                            widgetGroup.addWidget(new DynamicLabelWidget(11, 20, tankWidget::getFormattedFluidAmount, 0xFFFFFF));
-                            widgetGroup.addWidget(new DynamicLabelWidget(11, 30, tankWidget::getFluidLocalizedName, 0xFFFFFF));
-                            widgetGroup.addWidget(new DynamicLabelWidget(11, 65, this::getDoneText, 0x55FF55));
-                            widgetGroup.addWidget(new FluidContainerSlotWidget(this.getImportItemInventory(), 0, 90, 8, true)
-                                    .setBackgroundTexture(GuiTextures.SLOT, GuiTextures.IN_SLOT_OVERLAY));
-                            widgetGroup.addWidget(new SlotWidget(this.getImportItemInventory(), 1, 90, 60, true, false)
-                                    .setBackgroundTexture(GuiTextures.SLOT, GuiTextures.OUT_SLOT_OVERLAY));
-                            widgetGroup.addWidget(scrollableWidgetGroup);
-                            widgetGroup.addWidget(displayWidget);
-                            return false;
-                        }).addPopup(7, 5, 0, 0, new TJToggleButtonWidget(118, 172, 18, 18)
-                                .addBackgroundTextures(TJGuiTextures.ORE_DICTIONARY_FILTER)
-                                .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK), widgetGroup -> {
-                            for (int i = 0; i < this.filterInventory.getSlots(); i++) {
-                                widgetGroup.addWidget(new TJPhantomItemSlotWidget(18 * (i % 9), 18 * (i / 9), 18, 18, i, this.filterInventory, this.workableHandler::addItemToFilter, this.workableHandler::removeItemFromFilter)
-                                        .addBackgroundTextures(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));
-                            }
-                            widgetGroup.addWidget(new TJToggleButtonWidget(144, 57, 18, 18, GuiTextures.BUTTON_BLACKLIST, this.workableHandler::isBlacklistBlock, this.workableHandler::setBlacklistBlock)
-                                    .addHoverTooltip(false, "tj.multiblock.advanced_large_miner.blacklist_block.disabled")
-                                    .addHoverTooltip(true, "tj.multiblock.advanced_large_miner.blacklist_block.enabled"));
-                            return false;
-                        }).addPopup(30, 20, 0, 0, new TJToggleButtonWidget(136, 172, 18, 18)
-                                .addBackgroundTextures(TJGuiTextures.ITEM_FILTER)
-                                .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK), widgetGroup -> {
-                            widgetGroup.addWidget(new TJToggleButtonWidget(121, 42, 18, 18, GuiTextures.BUTTON_BLACKLIST, this.workableHandler::isBlacklist, this.workableHandler::setBlacklist)
-                                    .addHoverTooltip(false, "tj.multiblock.advanced_large_miner.blacklist.disabled")
-                                    .addHoverTooltip(true, "tj.multiblock.advanced_large_miner.blacklist.enabled"));
-                            this.workableHandler.getOreDictFilter().initUI(widgetGroup::addWidget);
-                            return false;
-                        }))
-                .bindPlayerInventory(player.inventory)
-                .build(this.getHolder(), player);
+                .widget(new TJToggleButtonWidget(118, 172, 18, 18, oreDictFilterPanel::isPanelOpen, (BooleanConsumer) value -> {
+                    if (!value && oreDictFilterPanel.isPanelOpen()) {
+                        oreDictFilterPanel.closePanel();
+                    } else if (value) {
+                        oreDictFilterPanel.openPanel();
+                    }
+                }).addHoverTooltip(MetaItems.ORE_DICTIONARY_FILTER.getStackForm().getDisplayName())
+                        .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK)
+                        .addBackgroundTextures(TJTextureArea.item(MetaItems.ORE_DICTIONARY_FILTER.getStackForm())))
+                .widget(new TJToggleButtonWidget(136, 172, 18, 18, itemFilterPanel::isPanelOpen, (BooleanConsumer) value -> {
+                    if (!value && itemFilterPanel.isPanelOpen()) {
+                        itemFilterPanel.closePanel();
+                    } else if (value) {
+                        itemFilterPanel.openPanel();
+                    }
+                }).addHoverTooltip(MetaItems.ITEM_FILTER.getStackForm().getDisplayName())
+                        .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK)
+                        .addBackgroundTextures(TJTextureArea.item(MetaItems.ITEM_FILTER.getStackForm())))
+                .widget(new ProgressWidget(this.workableHandler::getProgressPercent, 90, 33, 21, 20, GuiTextures.PROGRESS_BAR_ARROW,
+                        ProgressWidget.MoveType.HORIZONTAL))
+                .widget(tankWidget)
+                .widget(new LabelWidget(11, 10, "gregtech.gui.fluid_amount", 0xFFFFFF))
+                .widget(new DynamicLabelWidget(11, 20, tankWidget::getFormattedFluidAmount, 0xFFFFFF))
+                .widget(new DynamicLabelWidget(11, 30, tankWidget::getFluidLocalizedName, 0xFFFFFF))
+                .widget(new DynamicLabelWidget(11, 65, this::getDoneText, 0x55FF55))
+                .widget(new FluidContainerSlotWidget(this.getImportItemInventory(), 0, 90, 8, true)
+                        .setBackgroundTexture(GuiTextures.SLOT, GuiTextures.IN_SLOT_OVERLAY))
+                .widget(new SlotWidget(this.getImportItemInventory(), 1, 90, 60, true, false)
+                        .setBackgroundTexture(GuiTextures.SLOT, GuiTextures.OUT_SLOT_OVERLAY))
+                .widget(scrollableWidgetGroup)
+                .widget(displayWidget)
+                .widget(oreDictFilterPanel)
+                .widget(itemFilterPanel)
+                .build();
+    }
+
+    private PanelWidgetGroup createOreDictFilterPanel() {
+        final PanelWidgetGroup panelWidgetGroup = new PanelWidgetGroup(0, 0, 144, 65, GuiTextures.BORDERED_BACKGROUND);
+        panelWidgetGroup.addWidget(new TJToggleButtonWidget(121, 42, 18, 18, GuiTextures.BUTTON_BLACKLIST,
+                this.workableHandler::isBlacklist, this.workableHandler::setBlacklist)
+                .addHoverTooltip(false, "tj.multiblock.advanced_large_miner.blacklist.disabled")
+                .addHoverTooltip(true, "tj.multiblock.advanced_large_miner.blacklist.enabled"));
+        panelWidgetGroup.addWidget(new ButtonWidget<>(128, 4, 12, 12, "", clickData -> panelWidgetGroup.closePanel())
+                .addHoverTooltip("tj.machine.universal.close_panel")
+                .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
+        this.workableHandler.getOreDictFilter().initUI(panelWidgetGroup::addWidget);
+        return panelWidgetGroup;
+    }
+
+    private PanelWidgetGroup createItemFilterPanel() {
+        final PanelWidgetGroup panelWidgetGroup = new PanelWidgetGroup(0, 0, 176, 90, GuiTextures.BORDERED_BACKGROUND);
+        for (int i = 0; i < this.filterInventory.getSlots(); i++) {
+            panelWidgetGroup.addWidget(new TJPhantomItemSlotWidget(7 + 18 * (i % 9), 7 + 18 * (i / 9), 18, 18, i, this.filterInventory,
+                    this.workableHandler::addItemToFilter, this.workableHandler::removeItemFromFilter)
+                    .addBackgroundTextures(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));
+        }
+        panelWidgetGroup.addWidget(new TJToggleButtonWidget(7, 65, 18, 18, GuiTextures.BUTTON_BLACKLIST,
+                this.workableHandler::isBlacklistBlock, this.workableHandler::setBlacklistBlock)
+                .addHoverTooltip(false, "tj.multiblock.advanced_large_miner.blacklist_block.disabled")
+                .addHoverTooltip(true, "tj.multiblock.advanced_large_miner.blacklist_block.enabled"));
+        panelWidgetGroup.addWidget(new ButtonWidget<>(151, 65, 18, 18, "", clickData -> panelWidgetGroup.closePanel())
+                .addHoverTooltip("tj.machine.universal.close_panel")
+                .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
+        return panelWidgetGroup;
     }
 
     @Override
@@ -284,9 +319,9 @@ public class MetaTileEntityAdvancedChunkMiner extends TJTieredWorkableMetaTileEn
             GlStateManager.translate(-playerX, -playerY, -playerZ);
             GlStateManager.color(1.0f, 1.0f, 1.0f, 0.3f);
 
-            GlStateManager.translate(pos.getX(), pos.getY(), pos.getZ());
+            GlStateManager.translate(pos.getX(), 0, pos.getZ());
             TJRenderUtil.drawCube(2, 0, 256);
-            GlStateManager.translate(-pos.getX(), -pos.getY(), -pos.getZ());
+            GlStateManager.translate(-pos.getX(), 0, -pos.getZ());
 
             GlStateManager.translate(chunk.x * 16, 0, chunk.z * 16);
             GlStateManager.disableBlend();
@@ -357,7 +392,8 @@ public class MetaTileEntityAdvancedChunkMiner extends TJTieredWorkableMetaTileEn
     @Override
     public IItemHandlerModifiable getExportItemInventory() {
         final TileEntity tileEntity = this.getWorld().getTileEntity(this.getPos().offset(this.getOutputFacing()));
-        final IItemHandler itemHandler = tileEntity != null ? tileEntity.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, this.getOutputFacing()) : null;
+        final IItemHandler itemHandler = tileEntity != null ?
+                tileEntity.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, this.getOutputFacing()) : null;
         return itemHandler instanceof IItemHandlerModifiable ? (IItemHandlerModifiable) itemHandler : super.getExportItemInventory();
     }
 

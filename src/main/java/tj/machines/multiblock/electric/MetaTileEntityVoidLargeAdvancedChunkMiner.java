@@ -24,6 +24,7 @@ import gregtech.api.recipes.RecipeMaps;
 import gregtech.api.render.ICubeRenderer;
 import gregtech.api.unification.OreDictUnifier;
 import gregtech.api.unification.ore.OrePrefix;
+import gregtech.api.util.function.BooleanConsumer;
 import gregtech.common.blocks.MetaBlocks;
 import gregtech.common.items.MetaItems;
 import gregtech.common.sound.GTSoundEvents;
@@ -59,6 +60,8 @@ import tj.TJValues;
 import tj.blocks.BlockSolidCasings;
 import tj.blocks.TJMetaBlocks;
 import tj.event.RenderEventHandler;
+import tj.mui.TJTextureArea;
+import tj.mui.widgets.ButtonWidget;
 import tj.mui.widgets.WidgetTabBuilder;
 import tj.machines.controllers.GUIDisplayBuilder;
 import tj.machines.controllers.TJMultiblockControllerBase;
@@ -68,7 +71,6 @@ import tj.capability.impl.handler.IMinerHandler;
 import tj.capability.impl.workable.MinerWorkableHandler;
 import tj.mui.TJGuiTextures;
 import tj.items.handlers.LargeItemStackHandler;
-import tj.mui.widgets.impl.ButtonPopUpWidget;
 import tj.mui.widgets.impl.TJPhantomItemSlotWidget;
 import tj.mui.widgets.impl.TJToggleButtonWidget;
 import tj.mui.widgets.impl.PanelWidgetGroup;
@@ -140,12 +142,21 @@ public class MetaTileEntityVoidLargeAdvancedChunkMiner extends TJMultiblockContr
         if (!this.isStructureFormed()) return;
         builder.addVoltageInLine(this.getInputEnergyContainer())
                 .addEnergyInputLine(this.getInputEnergyContainer(), this.workableHandler.getEnergyPerTick())
-                .addTranslationLine("tj.multiblock.advanced_large_miner.chunk_index", TJValues.thousandFormat.format(this.workableHandler.getChunkIndex() + 1), TJValues.thousandFormat.format(this.workableHandler.getChunkSize()))
-                .addTextComponent(AdvancedTextWidget.withButton(new TextComponentTranslation(this.workableHandler.isSilkTouch() ? "tj.multiblock.advanced_large_miner.silktouch_true" : "tj.multiblock.advanced_large_miner.silktouch_false")
-                        .setStyle(new Style().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponentTranslation("tj.multiblock.advanced_large_miner.silktouch")))), this.workableHandler.isSilkTouch() ? "silkTouch:true" : "silkTouch:false"))
-                .addTextComponent(AdvancedTextWidget.withButton(new TextComponentTranslation(this.workableHandler.isReset() ? "tj.multiblock.advanced_large_miner.reset_true" : "tj.multiblock.advanced_large_miner.reset_false")
-                        .setStyle(new Style().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponentTranslation("tj.multiblock.advanced_large_miner.reset")))), this.workableHandler.isReset() ? "reset:true" : "reset:false"))
-                .addIsWorkingLine(this.workableHandler.isWorkingEnabled(), this.workableHandler.isActive(), this.workableHandler.getProgress(), this.workableHandler.getMaxProgress(), 998)
+                .addTranslationLine("tj.multiblock.advanced_large_miner.chunk_index",
+                        TJValues.thousandFormat.format(this.workableHandler.getChunkIndex() + 1),
+                        TJValues.thousandFormat.format(this.workableHandler.getChunkSize()))
+                .addTextComponent(AdvancedTextWidget.withButton(new TextComponentTranslation(this.workableHandler.isSilkTouch() ?
+                                "tj.multiblock.advanced_large_miner.silktouch_true" : "tj.multiblock.advanced_large_miner.silktouch_false")
+                        .setStyle(new Style().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                                new TextComponentTranslation("tj.multiblock.advanced_large_miner.silktouch")))),
+                        this.workableHandler.isSilkTouch() ? "silkTouch:true" : "silkTouch:false"))
+                .addTextComponent(AdvancedTextWidget.withButton(new TextComponentTranslation(this.workableHandler.isReset() ?
+                                "tj.multiblock.advanced_large_miner.reset_true" : "tj.multiblock.advanced_large_miner.reset_false")
+                        .setStyle(new Style().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                                new TextComponentTranslation("tj.multiblock.advanced_large_miner.reset")))),
+                        this.workableHandler.isReset() ? "reset:true" : "reset:false"))
+                .addIsWorkingLine(this.workableHandler.isWorkingEnabled(), this.workableHandler.isActive(), this.workableHandler.getProgress(),
+                        this.workableHandler.getMaxProgress(), 998)
                 .addRecipeOutputLine(this.workableHandler, 999);
         if (this.workableHandler.isDone())
             builder.addTextComponent(new TextComponentTranslation("gregtech.multiblock.large_miner.done")
@@ -173,34 +184,49 @@ public class MetaTileEntityVoidLargeAdvancedChunkMiner extends TJMultiblockContr
     protected void addTabs(WidgetTabBuilder tabBuilder, EntityPlayer player) {
         super.addTabs(tabBuilder, player);
         tabBuilder.addTab("tj.multiblock.tab.filter", MetaItems.ITEM_FILTER.getStackForm(), tab -> {
-            tab.add(new ButtonPopUpWidget<>()
-                    .addPopup(widgetGroup -> {
-                        for (int i = 0; i < this.getImportItems().getSlots(); i++) {
-                            widgetGroup.addWidget(new TJPhantomItemSlotWidget(10 + (18 * (i % 10)), 10 + (18 * (i / 10)), 18, 18, i, this.getImportItems(), this.workableHandler::addItemToFilter, this.workableHandler::removeItemFromFilter)
-                                    .addBackgroundTextures(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY)
-                                    .setPutItemsPredicate(this.workableHandler::containsItemFromFilter));
-                        }
-                        return false;
-                    }).addPopup(40, 40, 0, 0, new TJToggleButtonWidget(175, this.getOffsetY(134), 18, 18)
-                            .addBackgroundTextures(TJGuiTextures.ORE_DICTIONARY_FILTER)
-                            .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK), widgetGroup -> {
-                        PanelWidgetGroup panelWidgetGroup = new PanelWidgetGroup(0, -3, 135, 45, GuiTextures.BORDERED_BACKGROUND)
-                                .addSubWidget(new TJToggleButtonWidget(113, 23, 18, 18, GuiTextures.BUTTON_BLACKLIST, this.workableHandler::isBlacklist, this.workableHandler::setBlacklist)
-                                        .addHoverTooltip(false, "tj.multiblock.advanced_large_miner.blacklist.disabled")
-                                        .addHoverTooltip(true, "tj.multiblock.advanced_large_miner.blacklist.enabled"));
-                        this.workableHandler.getOreDictFilter().initUI(panelWidgetGroup::addSubWidget);
-                        widgetGroup.addWidget(panelWidgetGroup);
-                        return false;
-                    }));
-            tab.add(new TJToggleButtonWidget(175, 151, 18, 18, TJGuiTextures.TOGGLE_ITEM_VOID_BUTTON, this.workableHandler::isVoidItems, this.workableHandler::setVoidItems)
+            final PanelWidgetGroup oreDictFilterPanel = this.createOreDictFilterPanel();
+            for (int i = 0; i < this.getImportItems().getSlots(); i++) {
+                tab.add(new TJPhantomItemSlotWidget(10 + (18 * (i % 10)), 10 + (18 * (i / 10)), 18, 18, i, this.getImportItems(),
+                        this.workableHandler::addItemToFilter, this.workableHandler::removeItemFromFilter)
+                        .addBackgroundTextures(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY)
+                        .setPutItemsPredicate(this.workableHandler::containsItemFromFilter));
+            }
+            tab.add(new TJToggleButtonWidget(175, 151, 18, 18, TJGuiTextures.TOGGLE_ITEM_VOID_BUTTON,
+                    this.workableHandler::isVoidItems, this.workableHandler::setVoidItems)
                     .addHoverTooltip(false, "machine.universal.toggle.item_voiding.disabled")
                     .addHoverTooltip(true, "machine.universal.toggle.item_voiding.enabled"));
-            tab.add(new TJToggleButtonWidget(175, 169, 18, 18, GuiTextures.BUTTON_BLACKLIST, this.workableHandler::isBlacklistBlock, this.workableHandler::setBlacklistBlock)
+            tab.add(new TJToggleButtonWidget(175, 169, 18, 18, GuiTextures.BUTTON_BLACKLIST,
+                    this.workableHandler::isBlacklistBlock, this.workableHandler::setBlacklistBlock)
                     .addHoverTooltip(false, "tj.multiblock.advanced_large_miner.blacklist_block.disabled")
                     .addHoverTooltip(true, "tj.multiblock.advanced_large_miner.blacklist_block.enabled"));
-            tab.add(new TJToggleButtonWidget(175, 191, 18, 18, TJGuiTextures.TOGGLE_BOX, () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.setPlayerToSeeBoundingBox(player.getUniqueID()))
+            tab.add(new TJToggleButtonWidget(175, 191, 18, 18, TJGuiTextures.TOGGLE_BOX,
+                    () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.setPlayerToSeeBoundingBox(player.getUniqueID()))
                     .addHoverTooltip("tj.multiblock.advanced_large_miner.mining_area_bounding_box"));
+            tab.add(new TJToggleButtonWidget(175, 133, 18, 18,
+                    oreDictFilterPanel::isPanelOpen, (BooleanConsumer) value -> {
+                if (!value && oreDictFilterPanel.isPanelOpen()) {
+                    oreDictFilterPanel.closePanel();
+                } else if (value) {
+                    oreDictFilterPanel.openPanel();
+                }
+            }).addHoverTooltip(MetaItems.ORE_DICTIONARY_FILTER.getStackForm().getDisplayName())
+                    .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK)
+                    .addBackgroundTextures(TJTextureArea.item(MetaItems.ORE_DICTIONARY_FILTER.getStackForm())));
+            tab.add(oreDictFilterPanel);
         });
+    }
+
+    private PanelWidgetGroup createOreDictFilterPanel() {
+        final PanelWidgetGroup panelWidgetGroup = new PanelWidgetGroup(0, 0, 144, 65, GuiTextures.BORDERED_BACKGROUND);
+        panelWidgetGroup.addWidget(new TJToggleButtonWidget(121, 42, 18, 18, GuiTextures.BUTTON_BLACKLIST,
+                this.workableHandler::isBlacklist, this.workableHandler::setBlacklist)
+                .addHoverTooltip(false, "tj.multiblock.advanced_large_miner.blacklist.disabled")
+                .addHoverTooltip(true, "tj.multiblock.advanced_large_miner.blacklist.enabled"));
+        panelWidgetGroup.addWidget(new ButtonWidget<>(128, 4, 12, 12, "", clickData -> panelWidgetGroup.closePanel())
+                .addHoverTooltip("tj.machine.universal.close_panel")
+                .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
+        this.workableHandler.getOreDictFilter().initUI(panelWidgetGroup::addWidget);
+        return panelWidgetGroup;
     }
 
     @Override
@@ -251,7 +277,8 @@ public class MetaTileEntityVoidLargeAdvancedChunkMiner extends TJMultiblockContr
     @SideOnly(Side.CLIENT)
     public void renderMetaTileEntity(CCRenderState renderState, Matrix4 translation, IVertexOperation[] pipeline) {
         super.renderMetaTileEntity(renderState, translation, pipeline);
-        TJTextures.TJ_MULTIBLOCK_WORKABLE_OVERLAY.render(renderState, translation, pipeline, this.getFrontFacing(), this.workableHandler.isActive(), this.workableHandler.isHasProblems(), this.workableHandler.isWorkingEnabled());
+        TJTextures.TJ_MULTIBLOCK_WORKABLE_OVERLAY.render(renderState, translation, pipeline, this.getFrontFacing(), this.workableHandler.isActive(),
+                this.workableHandler.isHasProblems(), this.workableHandler.isWorkingEnabled());
         ClientHandler.CHUNK_MINER_OVERLAY.renderSided(EnumFacingHelper.getLeftFacingFrom(this.getFrontFacing()), renderState, translation, pipeline);
         ClientHandler.CHUNK_MINER_OVERLAY.renderSided(EnumFacingHelper.getRightFacingFrom(this.getFrontFacing()), renderState, translation, pipeline);
     }
@@ -322,9 +349,9 @@ public class MetaTileEntityVoidLargeAdvancedChunkMiner extends TJMultiblockContr
             GlStateManager.translate(-playerX, -playerY, -playerZ);
             GlStateManager.color(1.0f, 1.0f, 1.0f, 0.3f);
 
-            GlStateManager.translate(pos.getX(), pos.getY(), pos.getZ());
+            GlStateManager.translate(pos.getX(), 0, pos.getZ());
             TJRenderUtil.drawCube(2, 0, 256);
-            GlStateManager.translate(-pos.getX(), -pos.getY(), -pos.getZ());
+            GlStateManager.translate(-pos.getX(), 0, -pos.getZ());
 
             GlStateManager.translate(chunk.x * 16, 0, chunk.z * 16);
 
@@ -471,7 +498,8 @@ public class MetaTileEntityVoidLargeAdvancedChunkMiner extends TJMultiblockContr
             } else {
                 ItemStack itemStack = type instanceof Block ? new ItemStack((Block) type, count, meta) : new ItemStack((Item) type, count, meta);
                 if (!this.silkTouch && this.handler.getFortuneLvl() > 1) {
-                    final Recipe recipe = RecipeMaps.MACERATOR_RECIPES.findRecipe(Long.MAX_VALUE, Collections.singletonList(itemStack), Collections.emptyList(), 0);
+                    final Recipe recipe = RecipeMaps.MACERATOR_RECIPES.findRecipe(Long.MAX_VALUE, Collections.singletonList(itemStack),
+                            Collections.emptyList(), 0);
                     if (recipe != null) {
                         itemStack = recipe.getResultItemOutputs(Integer.MAX_VALUE, this.metaTileEntity.getWorld().rand, this.handler.getTier()).get(0).copy();
                         final int originalCount = itemStack.getCount();

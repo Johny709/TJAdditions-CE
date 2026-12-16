@@ -17,6 +17,7 @@ import gregtech.api.metatileentity.multiblock.MultiblockAbility;
 import gregtech.api.metatileentity.multiblock.MultiblockControllerBase;
 import gregtech.api.render.Textures;
 import gregtech.api.util.Position;
+import gregtech.common.items.MetaItems;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -30,6 +31,7 @@ import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.ItemStackHandler;
 import tj.TJValues;
 import tj.mui.TJGuiTextures;
+import tj.mui.TJTextureArea;
 import tj.mui.widgets.impl.*;
 
 import javax.annotation.Nonnull;
@@ -137,7 +139,7 @@ public class MetaTileEntityFilteredBus extends GAMetaTileEntityMultiblockPart im
                     widgetGroup.addWidget(this.getTier() > 9 ? slotScrollGroup : slotGroup);
                     return false;
                 }).addPopup(new TJToggleButtonWidget(172, 113 + Math.min(144, 18 * (this.getTier() - 1)), 18, 18)
-                        .addBackgroundTextures(TJGuiTextures.ITEM_FILTER)
+                        .addBackgroundTextures(TJTextureArea.item(MetaItems.ITEM_FILTER.getStackForm()))
                         .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK), widgetGroup -> {
                     final WidgetGroup slotGroup = new WidgetGroup(new Position(0, 7));
                     final SlotWidgetGroup slotScrollGroup = new SlotWidgetGroup(0, 7, 188, 180, 10);
