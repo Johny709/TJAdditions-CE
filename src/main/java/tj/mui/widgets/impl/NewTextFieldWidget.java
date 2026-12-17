@@ -7,6 +7,7 @@ import gregtech.api.util.Size;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiTextField;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.network.PacketBuffer;
 import net.minecraftforge.fml.relauncher.Side;
@@ -240,9 +241,11 @@ public class NewTextFieldWidget<R extends NewTextFieldWidget<R>> extends TJWidge
     @Override
     @SideOnly(Side.CLIENT)
     public void drawInBackground(int mouseX, int mouseY, IRenderContext context) {
+        super.drawInBackground(mouseX, mouseY, context);
         final Size size = this.getSize();
         final Position position = this.getPosition();
         this.textField.drawTextBox();
+        GlStateManager.color(1, 1, 1, 1);
         if (this.backgroundText != null && this.textField.getText().isEmpty() && !this.textField.isFocused()) {
             final int offsetY = size.height / 2 - 4;
             final String locale = I18n.format(this.backgroundText);
