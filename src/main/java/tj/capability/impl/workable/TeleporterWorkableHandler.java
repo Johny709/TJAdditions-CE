@@ -15,9 +15,7 @@ import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.ClassInheritanceMultiMap;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextComponentTranslation;
-import net.minecraft.util.text.translation.I18n;
 import net.minecraft.world.Teleporter;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
@@ -34,6 +32,8 @@ import tj.capability.AbstractWorkableHandler;
 import tj.capability.IMachineHandler;
 import tj.util.TJItemUtils;
 
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
 import java.util.ArrayDeque;
@@ -144,16 +144,19 @@ public class TeleporterWorkableHandler extends AbstractWorkableHandler<IMachineH
 
         final long totalEnergyConsumption = 1000000 + energyX + energyY + energyZ;
         if (this.handler.getInputEnergyContainer().removeEnergy(totalEnergyConsumption) != -totalEnergyConsumption) {
-            entity.sendMessage(new TextComponentString(I18n.translateToLocal("gregtech.multiblock.not_enough_energy") + "\n" + I18n.translateToLocal("tj.multiblock.teleporter.fail")));
+            entity.sendMessage(new TextComponentTranslation("gregtech.multiblock.not_enough_energy")
+                    .appendText("\n")
+                    .appendSibling(new TextComponentTranslation("tj.multiblock.teleporter.fail")));
             return;
         }
-        this.generateParticles(this.metaTileEntity.getWorld(), entity, this.metaTileEntity.getPos().getX(), this.metaTileEntity.getPos().getY(), this.metaTileEntity.getPos().getZ());
+        this.generateParticles(this.metaTileEntity.getWorld(), entity, this.metaTileEntity.getPos().getX(), this.metaTileEntity.getPos().getY(),
+                this.metaTileEntity.getPos().getZ());
 
         if (interDimensional) {
             entity.setWorld(world);
             entity.changeDimension(worldID, new Teleporter(world) {
                 @Override
-                public void placeEntity(World world, Entity entity, float yaw) {
+                public void placeEntity(@Nonnull World world, @Nonnull Entity entity, float yaw) {
                     entity.setLocationAndAngles(pos.getX(), pos.getY(), pos.getZ(), entity.rotationYaw, 0.0F);
                     entity.motionX = 0.0D;
                     entity.motionY = 0.0D;
@@ -308,6 +311,7 @@ public class TeleporterWorkableHandler extends AbstractWorkableHandler<IMachineH
         this.metaTileEntity.markDirty();
     }
 
+    @Nullable
     public NBTTagCompound getLinkData() {
         return this.linkData;
     }

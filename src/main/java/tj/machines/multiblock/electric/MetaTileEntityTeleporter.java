@@ -374,20 +374,27 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
                         .appendSibling(new TextComponentTranslation("tj.machine.universal.linked.pos", TJValues.thousandFormat.format(pos.getX()),
                                 TJValues.thousandFormat.format(pos.getY()), TJValues.thousandFormat.format(pos.getZ())));
                 final ItemStack artifact = TeleporterWorkableHandler.getArtifact(worldID);
-                if (!artifact.isEmpty())
-                    blockPos.appendText("\n").appendSibling(new TextComponentTranslation("tj.multiblock.teleporter.artifact", artifact.getDisplayName()));
+                if (!artifact.isEmpty()) {
+                    blockPos.appendText("\n").appendSibling(new TextComponentTranslation("tj.multiblock.teleporter.artifact",
+                            artifact.getDisplayName()));
+                }
 
-                builder.addTextComponent(new TextComponentString(": [§a" + (++results) + "§r] " + key + "§r" + (key.equals(this.workableHandler.getSelectedPosName()) ? " §a<<<" : ""))
+                builder.addTextComponent(new TextComponentString(": [§a" + (++results) + "§r] " + key + "§r" +
+                                (key.equals(this.workableHandler.getSelectedPosName()) ? " §a<<<" : ""))
                                 .setStyle(new Style().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, blockPos))))
                         .addTextComponent(new TextComponentString(" ")
-                                .appendSibling(withButton(new TextComponentString("[TP]"), "tp:" + pos.getX() + ":" + pos.getY() + ":" + pos.getZ() + ":" + worldID))
+                                .appendSibling(withButton(new TextComponentString("[TP]"), "tp:" + pos.getX() + ":" +
+                                        pos.getY() + ":" + pos.getZ() + ":" + worldID))
                                 .appendText(" ")
                                 .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.select")
-                                        .setStyle(new Style().setColor(key.equals(this.workableHandler.getSelectedPosName()) ? GRAY : YELLOW)), "select:" + key))
+                                        .setStyle(new Style().setColor(key.equals(this.workableHandler.getSelectedPosName()) ? GRAY : YELLOW)),
+                                        "select:" + key))
                                 .appendText(" ")
-                                .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.remove"), "remove:" + key))
+                                .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.remove"),
+                                        "remove:" + key))
                                 .appendText(" ")
-                                .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.rename"), "rename:" + key)));
+                                .appendSibling(withButton(new TextComponentTranslation("machine.universal.linked.rename"),
+                                        "rename:" + key)));
             }
             searchResults[0] = results;
         };
@@ -397,10 +404,12 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
         return (builder) -> {
             builder.addTranslationLine("tj.multiblock.teleporter.queue", searchResults[0], this.workableHandler.getQueueTeleport().size());
             int results = 0;
+            final boolean emptySearch = search[0].isEmpty();
+            final Pattern pattern = emptySearch ? null : Pattern.compile(search[0], TJValues.getFlags(flags));
             for (Triple<Entity, Integer, BlockPos> queueEntry : this.workableHandler.getQueueTeleport()) {
                 final String key = queueEntry.getLeft().getName();
 
-                if (!search[0].isEmpty() && !Pattern.compile(search[0], TJValues.getFlags(flags)).matcher(key).find()) continue;
+                if (!emptySearch && !pattern.matcher(key).find()) continue;
 
                 final BlockPos pos = queueEntry.getRight();
                 final World world = DimensionManager.getWorld(queueEntry.getMiddle());
@@ -408,7 +417,8 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
                 final int worldID = queueEntry.getMiddle();
 
                 final ITextComponent blockPos = new TextComponentString(results + ": " + key + "\n")
-                        .appendSibling(new TextComponentTranslation("tj.machine.universal.linked.dimension", worldName, TJValues.thousandFormat.format(worldID)))
+                        .appendSibling(new TextComponentTranslation("tj.machine.universal.linked.dimension",
+                                worldName, TJValues.thousandFormat.format(worldID)))
                         .appendText("\n")
                         .appendSibling(new TextComponentTranslation("tj.machine.universal.linked.pos", TJValues.thousandFormat.format(pos.getX()),
                                 TJValues.thousandFormat.format(pos.getY()), TJValues.thousandFormat.format(pos.getZ())));
@@ -601,7 +611,7 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
 
     @Override
     public int getPosSize() {
-        return 1;
+        return this.workableHandler.getPosMap().size();
     }
 
     @Override
@@ -635,7 +645,10 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
 
     @Override
     public NBTTagCompound getLinkData() {
-        return this.workableHandler.getLinkData();
+        final NBTTagCompound compound = this.workableHandler.getLinkData();
+        if (compound != null)
+            compound.setInteger("I", Integer.MAX_VALUE);
+        return compound;
     }
 
     @Override

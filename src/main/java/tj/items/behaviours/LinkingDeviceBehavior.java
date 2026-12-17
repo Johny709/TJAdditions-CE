@@ -43,25 +43,25 @@ public class LinkingDeviceBehavior implements IItemBehaviour, ItemUIFactory {
 
     @Override
     public EnumActionResult onItemUseFirst(EntityPlayer player, World world, BlockPos pos, EnumFacing side, float hitX, float hitY, float hitZ, EnumHand hand) {
-        ItemStack stack = player.getHeldItem(hand);
+        final ItemStack stack = player.getHeldItem(hand);
         NBTTagCompound nbt = stack.getOrCreateSubCompound("Link.XYZ");
-        NBTTagCompound promptNBT = stack.getOrCreateSubCompound("Prompt.XYZ");
-        NBTTagCompound modeNBT = stack.getOrCreateSubCompound("LinkMode");
-        LinkingMode linkingMode = modeNBT.hasKey("Mode") ? LinkingMode.values()[modeNBT.getInteger("Mode")] : BLOCK;
-        double x = nbt.hasKey("X") ? nbt.getDouble("X") : 0;
-        double y = nbt.hasKey("Y") ? nbt.getDouble("Y") : 0;
-        double z = nbt.hasKey("Z") ? nbt.getDouble("Z") : 0;
-        int linkI = nbt.hasKey("I") ? nbt.getInteger("I") : 0;
+        final NBTTagCompound promptNBT = stack.getOrCreateSubCompound("Prompt.XYZ");
+        final NBTTagCompound modeNBT = stack.getOrCreateSubCompound("LinkMode");
+        final LinkingMode linkingMode = modeNBT.hasKey("Mode") ? LinkingMode.values()[modeNBT.getInteger("Mode")] : BLOCK;
+        final double x = nbt.hasKey("X") ? nbt.getDouble("X") : 0;
+        final double y = nbt.hasKey("Y") ? nbt.getDouble("Y") : 0;
+        final double z = nbt.hasKey("Z") ? nbt.getDouble("Z") : 0;
+        final int linkI = nbt.hasKey("I") ? nbt.getInteger("I") : 0;
         String name = nbt.hasKey("Name") ? nbt.getString("Name") : "Null";
-        MetaTileEntity targetGTTE = BlockMachine.getMetaTileEntity(world, pos);
-        TileEntity targetTE = world.getTileEntity(pos);
+        final MetaTileEntity targetGTTE = BlockMachine.getMetaTileEntity(world, pos);
+        final TileEntity targetTE = world.getTileEntity(pos);
         if (!world.isRemote && hand == MAIN_HAND) {
             if (!player.isSneaking()) {
                 if (!name.equals("Null")) {
-                    WorldServer getWorld = nbt.hasKey("DimensionID") ? DimensionManager.getWorld(nbt.getInteger("DimensionID")) : (WorldServer) world;
-                    BlockPos worldPos = new BlockPos(x, y, z);
+                    final WorldServer getWorld = nbt.hasKey("DimensionID") ? DimensionManager.getWorld(nbt.getInteger("DimensionID")) : (WorldServer) world;
+                    final BlockPos worldPos = new BlockPos(x, y, z);
                     getWorld.getChunk(worldPos);
-                    MetaTileEntity linkedGTTE = BlockMachine.getMetaTileEntity(getWorld, worldPos);
+                    final MetaTileEntity linkedGTTE = BlockMachine.getMetaTileEntity(getWorld, worldPos);
                     if (linkedGTTE instanceof LinkPos && !(linkedGTTE instanceof LinkEntity) &&(linkingMode == BLOCK || linkingMode == BLOCK_PROMPT)) {
                         LinkPos linkPos = (LinkPos) linkedGTTE;
                         nbt.setInteger("Range", linkPos.getRange());
@@ -81,17 +81,19 @@ public class LinkingDeviceBehavior implements IItemBehaviour, ItemUIFactory {
                             promptNBT.setInteger("x", targetGTTE.getPos().getX());
                             promptNBT.setInteger("y", targetGTTE.getPos().getY());
                             promptNBT.setInteger("z", targetGTTE.getPos().getZ());
-                            name = targetGTTE.getMetaFullName();
+                            name = targetGTTE.getStackForm().getDisplayName();
                         }
-                        promptNBT.setString("name", net.minecraft.util.text.translation.I18n.translateToLocal(name));
+                        promptNBT.setString("name", name);
                         if (linkI > 0) {
                             for (int i = 0; i < 2; i++) {
                                 for (int j = 0; j < linkPos.getPosSize(); j++) {
-                                    BlockPos targetPos = linkPos.getPos(j);
-                                    if (i == 0 && targetPos != null && targetPos.getX() == promptNBT.getInteger("x") && targetPos.getY() == promptNBT.getInteger("y") && targetPos.getZ() == promptNBT.getInteger("z")) {
+                                    final BlockPos targetPos = linkPos.getPos(j);
+                                    if (i == 0 && targetPos != null && targetPos.getX() == promptNBT.getInteger("x") &&
+                                            targetPos.getY() == promptNBT.getInteger("y") && targetPos.getZ() == promptNBT.getInteger("z")) {
                                         player.sendMessage(new TextComponentTranslation("metaitem.linking.device.message.occupied")
                                                 .appendText(" ")
-                                                .appendSibling(new TextComponentTranslation(linkedGTTE.getMetaFullName()).setStyle(new Style().setColor(TextFormatting.YELLOW))));
+                                                .appendSibling(new TextComponentTranslation(linkedGTTE.getMetaFullName())
+                                                        .setStyle(new Style().setColor(TextFormatting.YELLOW))));
                                         return EnumActionResult.SUCCESS;
                                     }
                                     if (i == 1 && targetPos == null) {
@@ -115,7 +117,7 @@ public class LinkingDeviceBehavior implements IItemBehaviour, ItemUIFactory {
                 }
             } else {
                 if (targetGTTE instanceof LinkPos) {
-                    LinkPos linkPos = (LinkPos) targetGTTE;
+                    final LinkPos linkPos = (LinkPos) targetGTTE;
                     boolean hasLink = false;
                     if (linkPos.getLinkData() == null) {
                         linkPos.setLinkData(nbt);
@@ -125,11 +127,17 @@ public class LinkingDeviceBehavior implements IItemBehaviour, ItemUIFactory {
                         player.getHeldItem(hand).getTagCompound().setTag("Link.XYZ", nbt);
                         hasLink = true;
                     }
-                    String worldName = world.provider.getDimensionType().getName();
-                    int worldID = world.provider.getDimension();
-                    ITextComponent textComponent = new TextComponentTranslation(hasLink ? "metaitem.linking.device.message.link.continue" : "metaitem.linking.device.message.link",
-                            targetGTTE.getMetaFullName(), worldName, TJValues.thousandFormat.format(worldID), TJValues.thousandFormat.format(targetGTTE.getPos().getX()), TJValues.thousandFormat.format(targetGTTE.getPos().getY()), TJValues.thousandFormat.format(targetGTTE.getPos().getZ()));
-                    player.sendMessage(textComponent.appendSibling(new TextComponentTranslation("metaitem.linking.device.message.remaining", nbt.getInteger("I"))));
+                    final String worldName = world.provider.getDimensionType().getName();
+                    final int worldID = world.provider.getDimension();
+                    final ITextComponent textComponent = new TextComponentTranslation(hasLink ?
+                            "metaitem.linking.device.message.link.continue" : "metaitem.linking.device.message.link",
+                            targetGTTE.getStackForm().getDisplayName(), worldName, TJValues.thousandFormat.format(worldID),
+                            TJValues.thousandFormat.format(targetGTTE.getPos().getX()), TJValues.thousandFormat.format(targetGTTE.getPos().getY()),
+                            TJValues.thousandFormat.format(targetGTTE.getPos().getZ()));
+                    player.sendMessage(textComponent
+                            .appendText("\n")
+                            .appendSibling(new TextComponentTranslation("metaitem.linking.device.message.remaining",
+                            nbt.getInteger("I"))));
                 } else {
                     player.sendMessage(new TextComponentTranslation("metaitem.linking.device.message.capable"));
                     return EnumActionResult.SUCCESS;
@@ -141,7 +149,7 @@ public class LinkingDeviceBehavior implements IItemBehaviour, ItemUIFactory {
     }
 
     private void setLinkData(NBTTagCompound nbt, MetaTileEntity targetGTTE, LinkPos linkPos) {
-        nbt.setString("Name", targetGTTE.getMetaFullName());
+        nbt.setString("Name", targetGTTE.getStackForm().getDisplayName());
         nbt.setDouble("X", targetGTTE.getPos().getX());
         nbt.setDouble("Y", targetGTTE.getPos().getY());
         nbt.setDouble("Z", targetGTTE.getPos().getZ());
@@ -155,24 +163,24 @@ public class LinkingDeviceBehavior implements IItemBehaviour, ItemUIFactory {
 
     @Override
     public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand) {
-        ItemStack stack = player.getHeldItem(hand);
-        NBTTagCompound nbt = stack.getOrCreateSubCompound("Link.XYZ");
-        NBTTagCompound promptNBT = stack.getOrCreateSubCompound("Prompt.XYZ");
-        NBTTagCompound modeNBT = stack.getOrCreateSubCompound("LinkMode");
+        final ItemStack stack = player.getHeldItem(hand);
+        final NBTTagCompound nbt = stack.getOrCreateSubCompound("Link.XYZ");
+        final NBTTagCompound promptNBT = stack.getOrCreateSubCompound("Prompt.XYZ");
+        final NBTTagCompound modeNBT = stack.getOrCreateSubCompound("LinkMode");
         LinkingMode linkingMode = modeNBT.hasKey("Mode") ? LinkingMode.values()[modeNBT.getInteger("Mode")] : BLOCK;
-        double x = nbt.hasKey("X") ? nbt.getDouble("X") : 0;
-        double y = nbt.hasKey("Y") ? nbt.getDouble("Y") : 0;
-        double z = nbt.hasKey("Z") ? nbt.getDouble("Z") : 0;
-        int linkI = nbt.hasKey("I") ? nbt.getInteger("I") : 0;
-        String name = nbt.hasKey("Name") ? nbt.getString("Name") : "Null";
+        final double x = nbt.hasKey("X") ? nbt.getDouble("X") : 0;
+        final double y = nbt.hasKey("Y") ? nbt.getDouble("Y") : 0;
+        final double z = nbt.hasKey("Z") ? nbt.getDouble("Z") : 0;
+        final int linkI = nbt.hasKey("I") ? nbt.getInteger("I") : 0;
+        final String name = nbt.hasKey("Name") ? nbt.getString("Name") : "Null";
         if (!world.isRemote) {
             if (!name.equals("Null") && player.isSneaking() && hand == MAIN_HAND) {
-                WorldServer getWorld = nbt.hasKey("DimensionID") ? DimensionManager.getWorld(nbt.getInteger("DimensionID")) : (WorldServer) world;
-                BlockPos worldPos = new BlockPos(x, y, z);
+                final WorldServer getWorld = nbt.hasKey("DimensionID") ? DimensionManager.getWorld(nbt.getInteger("DimensionID")) : (WorldServer) world;
+                final BlockPos worldPos = new BlockPos(x, y, z);
                 getWorld.getChunk(worldPos);
-                MetaTileEntity metaTileEntity = BlockMachine.getMetaTileEntity(getWorld, worldPos);
+                final MetaTileEntity metaTileEntity = BlockMachine.getMetaTileEntity(getWorld, worldPos);
                 if (metaTileEntity instanceof LinkEntity && (linkingMode == ENTITY || linkingMode == ENTITY_PROMPT)) {
-                    LinkEntity linkEntity = (LinkEntity) metaTileEntity;
+                    final LinkEntity linkEntity = (LinkEntity) metaTileEntity;
                     promptNBT.setString("name", player.getName());
                     promptNBT.setInteger("world", world.provider.getDimension());
                     promptNBT.setInteger("x", player.getPosition().getX());
@@ -182,9 +190,10 @@ public class LinkingDeviceBehavior implements IItemBehaviour, ItemUIFactory {
                     if (linkI > 0) {
                         for (int i = 0; i < 2; i++) {
                             for (int j = 0; j < linkEntity.getPosSize(); j++) {
-                                Entity targetEntity = linkEntity.getEntity(j);
+                                final Entity targetEntity = linkEntity.getEntity(j);
                                 if (i == 0 && targetEntity != null && targetEntity.isEntityEqual(player)) {
-                                    player.sendMessage(new TextComponentTranslation("metaitem.linking.device.message.occupied", targetEntity.getName()));
+                                    player.sendMessage(new TextComponentTranslation("metaitem.linking.device.message.occupied",
+                                            targetEntity.getName()));
                                     return ActionResult.newResult(EnumActionResult.SUCCESS, player.getHeldItem(hand));
                                 }
                                 if (i == 1 && targetEntity == null) {
@@ -203,7 +212,8 @@ public class LinkingDeviceBehavior implements IItemBehaviour, ItemUIFactory {
                 int mode = linkingMode.ordinal();
                 modeNBT.setInteger("Mode", ++mode > 3 ? 0 : mode);
                 linkingMode = LinkingMode.values()[modeNBT.getInteger("Mode")];
-                player.sendMessage(new TextComponentTranslation("metaitem.linking.device.message.mode", net.minecraft.util.text.translation.I18n.translateToLocal(linkingMode.getMode())));
+                player.sendMessage(new TextComponentTranslation("metaitem.linking.device.message.mode",
+                        new TextComponentTranslation(linkingMode.getMode())));
             }
         }
         return ActionResult.newResult(EnumActionResult.PASS, player.getHeldItem(hand));
@@ -211,17 +221,17 @@ public class LinkingDeviceBehavior implements IItemBehaviour, ItemUIFactory {
 
     @Override
     public void addInformation(ItemStack itemStack, List<String> lines) {
-        NBTTagCompound nbt = itemStack.getOrCreateSubCompound("Link.XYZ");
-        NBTTagCompound modeNBT = itemStack.getOrCreateSubCompound("LinkMode");
-        LinkingMode linkingMode = modeNBT.hasKey("Mode") ? LinkingMode.values()[modeNBT.getInteger("Mode")] : BLOCK;
-        double x = nbt.hasKey("X") ? nbt.getDouble("X") : 0;
-        double y = nbt.hasKey("Y") ? nbt.getDouble("Y") : 0;
-        double z = nbt.hasKey("Z") ? nbt.getDouble("Z") : 0;
-        int linkI = nbt.hasKey("I") ? nbt.getInteger("I") : 0;
-        int range = nbt.hasKey("Range") ? nbt.getInteger("Range") : 0;
-        int dimensionID = nbt.hasKey("DimensionID") ? nbt.getInteger("DimensionID") : 0;
-        String dimensionName = DimensionType.getById(dimensionID).getName();
-        String name = nbt.hasKey("Name") ? nbt.getString("Name") : "Null";
+        final NBTTagCompound nbt = itemStack.getOrCreateSubCompound("Link.XYZ");
+        final NBTTagCompound modeNBT = itemStack.getOrCreateSubCompound("LinkMode");
+        final LinkingMode linkingMode = modeNBT.hasKey("Mode") ? LinkingMode.values()[modeNBT.getInteger("Mode")] : BLOCK;
+        final double x = nbt.hasKey("X") ? nbt.getDouble("X") : 0;
+        final double y = nbt.hasKey("Y") ? nbt.getDouble("Y") : 0;
+        final double z = nbt.hasKey("Z") ? nbt.getDouble("Z") : 0;
+        final int linkI = nbt.hasKey("I") ? nbt.getInteger("I") : 0;
+        final int range = nbt.hasKey("Range") ? nbt.getInteger("Range") : 0;
+        final int dimensionID = nbt.hasKey("DimensionID") ? nbt.getInteger("DimensionID") : 0;
+        final String dimensionName = DimensionType.getById(dimensionID).getName();
+        final String name = nbt.hasKey("Name") ? nbt.getString("Name") : "Null";
         lines.add(I18n.format("metaitem.linking.device.description"));
         lines.add(I18n.format("metaitem.linking.device.name", I18n.format(name)));
         lines.add(I18n.format("tj.machine.universal.linked.dimension", dimensionName, TJValues.thousandFormat.format(dimensionID)));
@@ -231,13 +241,13 @@ public class LinkingDeviceBehavior implements IItemBehaviour, ItemUIFactory {
         lines.add(I18n.format("metaitem.linking.device.message.remaining", TJValues.thousandFormat.format(linkI)));
         lines.add(I18n.format("metaitem.linking.device.range", TJValues.thousandFormat.format(range)));
         lines.add(I18n.format("metaitem.linking.device.message.mode.description"));
-        lines.add(I18n.format("metaitem.linking.device.message.mode", net.minecraft.util.text.translation.I18n.translateToLocal(linkingMode.getMode())));
+        lines.add(I18n.format("metaitem.linking.device.message.mode", I18n.format(linkingMode.getMode())));
     }
 
     @Override
     public ModularUI createUI(PlayerInventoryHolder holder, EntityPlayer player) {
-        ItemStack stack = player.getHeldItem(MAIN_HAND);
-        NBTTagCompound promptNBT = stack.getOrCreateSubCompound("Prompt.XYZ");
+        final ItemStack stack = player.getHeldItem(MAIN_HAND);
+        final NBTTagCompound promptNBT = stack.getOrCreateSubCompound("Prompt.XYZ");
         return ModularUI.builder(BORDERED_BACKGROUND, 176, 138)
                 .widget(new NewTextFieldWidget<>(4, 14, 166, 18, true)
                         .setValidator(TJValues::validatorAny)
@@ -298,16 +308,16 @@ public class LinkingDeviceBehavior implements IItemBehaviour, ItemUIFactory {
     }
 
     private void setPos(NBTTagCompound nbt, NBTTagCompound promptNBT, EntityPlayer player) {
-        World world = player.getEntityWorld();
-        BlockPos pos = new BlockPos(promptNBT.getInteger("x"), promptNBT.getInteger("y"), promptNBT.getInteger("z"));
-        double x = nbt.getDouble("X");
-        double y = nbt.getDouble("Y");
-        double z = nbt.getDouble("Z");
-        WorldServer getWorld = nbt.hasKey("DimensionID") ? DimensionManager.getWorld(nbt.getInteger("DimensionID")) : (WorldServer) world;
-        MetaTileEntity linkedGTTE = BlockMachine.getMetaTileEntity(getWorld, new BlockPos(x, y, z));
-        MetaTileEntity targetGTTE = BlockMachine.getMetaTileEntity(world, pos);
+        final World world = player.getEntityWorld();
+        final BlockPos pos = new BlockPos(promptNBT.getInteger("x"), promptNBT.getInteger("y"), promptNBT.getInteger("z"));
+        final double x = nbt.getDouble("X");
+        final double y = nbt.getDouble("Y");
+        final double z = nbt.getDouble("Z");
+        final WorldServer getWorld = nbt.hasKey("DimensionID") ? DimensionManager.getWorld(nbt.getInteger("DimensionID")) : (WorldServer) world;
+        final MetaTileEntity linkedGTTE = BlockMachine.getMetaTileEntity(getWorld, new BlockPos(x, y, z));
+        final MetaTileEntity targetGTTE = BlockMachine.getMetaTileEntity(world, pos);
         if (linkedGTTE instanceof LinkPos && !MinecraftForge.EVENT_BUS.post(new MTELinkEvent(linkedGTTE, targetGTTE))) {
-            int linkI = nbt.getInteger("I");
+            final int linkI = nbt.getInteger("I");
             nbt.setInteger("I", linkI - 1);
             world.getChunk(pos);
             ((LinkPos) linkedGTTE).setPos(promptNBT.getString("name"), pos, player, player.getEntityWorld(), promptNBT.getInteger("index"));
