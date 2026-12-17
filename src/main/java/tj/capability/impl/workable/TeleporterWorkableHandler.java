@@ -8,6 +8,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.ClassInheritanceMultiMap;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.math.BlockPos;
@@ -59,24 +60,24 @@ public class TeleporterWorkableHandler extends AbstractWorkableHandler<IMachineH
 
     @Override
     protected boolean completeRecipe() {
-        Pair<Integer, BlockPos> worldPos = this.posMap.get(this.selectedPosName);
+        final Pair<Integer, BlockPos> worldPos = this.posMap.get(this.selectedPosName);
         if (worldPos != null && this.queueTeleport.isEmpty()) {
-            int worldID = worldPos.getLeft();
-            World world = DimensionManager.getWorld(worldID);
+            final int worldID = worldPos.getLeft();
+            final World world = DimensionManager.getWorld(worldID);
             if (world == null) {
                 DimensionManager.initDimension(worldID);
                 DimensionManager.keepDimensionLoaded(worldID, true);
             }
             if (world != null) {
-                BlockPos targetPos = worldPos.getValue();
+                final BlockPos targetPos = worldPos.getValue();
                 this.pos.setPos(this.metaTileEntity.getPos().getX(), this.metaTileEntity.getPos().getY() + 1, this.metaTileEntity.getPos().getZ());
-                ClassInheritanceMultiMap<Entity>[] entityLists = this.metaTileEntity.getWorld().getChunk(this.pos).getEntityLists();
+                final ClassInheritanceMultiMap<Entity>[] entityLists = this.metaTileEntity.getWorld().getChunk(this.pos).getEntityLists();
                 for (ClassInheritanceMultiMap<Entity> entities : entityLists) {
                     for (Entity entity : entities) {
-                        BlockPos entityPos = entity.getPosition();
-                        int entityX = entityPos.getX();
-                        int entityY = entityPos.getY();
-                        int entityZ = entityPos.getZ();
+                        final BlockPos entityPos = entity.getPosition();
+                        final int entityX = entityPos.getX();
+                        final int entityY = entityPos.getY();
+                        final int entityZ = entityPos.getZ();
                         if (entityX == this.pos.getX() && entityY == this.pos.getY() && entityZ == this.pos.getZ())
                             this.queueTeleport.add(new ImmutableTriple<>(entity, worldID, targetPos));
                     }
@@ -87,13 +88,12 @@ public class TeleporterWorkableHandler extends AbstractWorkableHandler<IMachineH
     }
 
     private void transportEntity() {
-        Triple<Entity, Integer, BlockPos> entityPos = this.queueTeleport.poll();
-        Entity entity = entityPos.getLeft();
-        WorldServer world = DimensionManager.getWorld(entityPos.getMiddle());
-        if (entity == null || world == null)
-            return;
-        BlockPos pos = entityPos.getRight();
-        int worldID = world.provider.getDimension();
+        final Triple<Entity, Integer, BlockPos> entityPos = this.queueTeleport.poll();
+        final Entity entity = entityPos.getLeft();
+        final WorldServer world = DimensionManager.getWorld(entityPos.getMiddle());
+        if (entity == null || world == null) return;
+        final BlockPos pos = entityPos.getRight();
+        final int worldID = world.provider.getDimension();
         long energyX = Math.abs(pos.getX() - this.metaTileEntity.getPos().getX()) * 1000L;
         long energyY = Math.abs(pos.getY() - this.metaTileEntity.getPos().getY()) * 1000L;
         long energyZ = Math.abs(pos.getZ() - this.metaTileEntity.getPos().getZ()) * 1000L;
@@ -105,7 +105,7 @@ public class TeleporterWorkableHandler extends AbstractWorkableHandler<IMachineH
             energyZ = Math.abs(pos.getZ() * 1000);
         }
 
-        long totalEnergyConsumption = 1000000 + energyX + energyY + energyZ;
+        final long totalEnergyConsumption = 1000000 + energyX + energyY + energyZ;
         if (this.handler.getInputEnergyContainer().removeEnergy(totalEnergyConsumption) != -totalEnergyConsumption) {
             entity.sendMessage(new TextComponentString(I18n.translateToLocal("gregtech.multiblock.not_enough_energy") + "\n" + I18n.translateToLocal("tj.multiblock.teleporter.fail")));
             return;
@@ -133,30 +133,30 @@ public class TeleporterWorkableHandler extends AbstractWorkableHandler<IMachineH
     }
 
     private void generateParticles(World world, Entity entity, int posX, int posY, int posZ) {
-        for (int j = 0; j < 128; ++j) {
-            double d6 = (double) j / 127.0D;
-            float f = (random.nextFloat() - 0.5F) * 0.2F;
-            float f1 = (random.nextFloat() - 0.5F) * 0.2F;
-            float f2 = (random.nextFloat() - 0.5F) * 0.2F;
-            double d3 = (double) posX + (posX - (double) posX) * d6 + (random.nextDouble() - 0.5D) * (double) entity.width * 2.0D;
-            double d4 = (double) posY + (posY - (double) posY) * d6 + random.nextDouble() * (double) entity.height;
-            double d5 = (double) posZ + (posZ - (double) posZ) * d6 + (random.nextDouble() - 0.5D) * (double) entity.width * 2.0D;
+        for (int i = 0; i < 128; ++i) {
+            final double d6 = (double) i / 127.0D;
+            final float f = (random.nextFloat() - 0.5F) * 0.2F;
+            final float f1 = (random.nextFloat() - 0.5F) * 0.2F;
+            final float f2 = (random.nextFloat() - 0.5F) * 0.2F;
+            final double d3 = (double) posX + (posX - (double) posX) * d6 + (random.nextDouble() - 0.5D) * (double) entity.width * 2.0D;
+            final double d4 = (double) posY + (posY - (double) posY) * d6 + random.nextDouble() * (double) entity.height;
+            final double d5 = (double) posZ + (posZ - (double) posZ) * d6 + (random.nextDouble() - 0.5D) * (double) entity.width * 2.0D;
             world.spawnParticle(EnumParticleTypes.PORTAL, d3, d4, d5, f, f1, f2);
         }
     }
 
     @Override
     public NBTTagCompound serializeNBT() {
-        NBTTagCompound data = super.serializeNBT();
-        NBTTagList posList = new NBTTagList();
+        final NBTTagCompound data = super.serializeNBT();
+        final NBTTagList posList = new NBTTagList();
         for (Map.Entry<String, Pair<Integer, BlockPos>> posEntry : this.posMap.entrySet()) {
-            String name = posEntry.getKey();
-            int worldID = posEntry.getValue().getLeft();
-            int x = posEntry.getValue().getRight().getX();
-            int y = posEntry.getValue().getRight().getY();
-            int z = posEntry.getValue().getRight().getZ();
+            final String name = posEntry.getKey();
+            final int worldID = posEntry.getValue().getLeft();
+            final int x = posEntry.getValue().getRight().getX();
+            final int y = posEntry.getValue().getRight().getY();
+            final int z = posEntry.getValue().getRight().getZ();
 
-            NBTTagCompound posTag = new NBTTagCompound();
+            final NBTTagCompound posTag = new NBTTagCompound();
             posTag.setString("name", name);
             posTag.setInteger("world", worldID);
             posTag.setInteger("x", x);
@@ -178,28 +178,92 @@ public class TeleporterWorkableHandler extends AbstractWorkableHandler<IMachineH
         this.selectedPosName = data.getString("selectedPos");
         if (data.hasKey("link.XYZ"))
             this.linkData = data.getCompoundTag("link.XYZ");
-        if (!data.hasKey("posList"))
-            return;
-        NBTTagList posList = data.getTagList("posList", Constants.NBT.TAG_COMPOUND);
+        if (!data.hasKey("posList")) return;
+        final NBTTagList posList = data.getTagList("posList", Constants.NBT.TAG_COMPOUND);
         for (NBTBase compound : posList) {
-            NBTTagCompound tag = (NBTTagCompound) compound;
-            String name = tag.getString("name");
-            int worldID = tag.getInteger("worldId");
-            BlockPos pos = new BlockPos(tag.getInteger("x"), tag.getInteger("y"), tag.getInteger("z"));
+            final NBTTagCompound tag = (NBTTagCompound) compound;
+            final String name = tag.getString("name");
+            final int worldID = tag.getInteger("worldId");
+            final BlockPos pos = new BlockPos(tag.getInteger("x"), tag.getInteger("y"), tag.getInteger("z"));
             this.posMap.put(name, new ImmutablePair<>(worldID, pos));
         }
     }
 
+    @Override
+    public void receiveCustomData(int id, PacketBuffer buffer) {
+        super.receiveCustomData(id, buffer);
+        switch (id) {
+            case 4:
+                final String name = buffer.readString(Short.MAX_VALUE);
+                final int worldID = buffer.readInt();
+                final BlockPos pos = buffer.readBlockPos();
+                this.setPosition(name, worldID, pos);
+                break;
+            case 5:
+                this.removePosition(buffer.readString(Short.MAX_VALUE));
+                break;
+            case 6:
+                this.setReset(true);
+                break;
+        }
+    }
+
+    @Override
+    public void writeInitialData(PacketBuffer buffer) {
+        super.writeInitialData(buffer);
+        buffer.writeInt(this.posMap.size());
+        for (Object2ObjectMap.Entry<String, Pair<Integer, BlockPos>> entry : this.posMap.object2ObjectEntrySet()) {
+            buffer.writeString(entry.getKey());
+            buffer.writeInt(entry.getValue().getKey());
+            buffer.writeBlockPos(entry.getValue().getValue());
+        }
+    }
+
+    @Override
+    public void receiveInitialData(PacketBuffer buffer) {
+        super.receiveInitialData(buffer);
+        final int size = buffer.readInt();
+        for (int i = 0; i < size; i++) {
+            final String name = buffer.readString(Short.MAX_VALUE);
+            final int worldID = buffer.readInt();
+            final BlockPos pos = buffer.readBlockPos();
+            this.posMap.put(name, ImmutablePair.of(worldID, pos));
+        }
+    }
+
     public void renameLink(String name, String id) {
-        Pair<Integer, BlockPos> pos = this.posMap.get(id);
-        this.posMap.remove(id);
-        this.posMap.put(name, pos);
-        this.metaTileEntity.markDirty();
+        final Pair<Integer, BlockPos> pos = this.posMap.get(id);
+        this.removePosition(id);
+        this.setPosition(name, pos.getKey(), pos.getValue());
+    }
+
+    public void setPosition(String name, int worldID, BlockPos pos) {
+        this.posMap.put(name, ImmutablePair.of(worldID, pos));
+        if (!this.metaTileEntity.getWorld().isRemote) {
+            this.writeCustomData(4, buffer -> {
+                buffer.writeString(name);
+                buffer.writeInt(worldID);
+                buffer.writeBlockPos(pos);
+            });
+            this.linkData.setInteger("I", 1);
+            this.metaTileEntity.markDirty();
+        }
+    }
+
+    public void removePosition(String name) {
+        this.posMap.remove(name);
+        if (!this.metaTileEntity.getWorld().isRemote) {
+            this.writeCustomData(5, buffer -> buffer.writeString(name));
+            this.metaTileEntity.markDirty();
+        }
     }
 
     public void setReset(boolean reset) {
         this.posMap.clear();
-        this.linkData.setInteger("I", 1);
+        if (!this.metaTileEntity.getWorld().isRemote) {
+            this.writeCustomData(6, buffer -> {});
+            this.linkData.setInteger("I", 1);
+        }
     }
 
     public void setLinkData(NBTTagCompound linkData) {

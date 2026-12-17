@@ -410,7 +410,6 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
         super.onRemoval();
         if (this.getWorld() != null && this.getWorld().isRemote)
             this.removeLinkingBoundingBox();
-
     }
 
     @SideOnly(Side.CLIENT)
@@ -440,7 +439,7 @@ public class MetaTileEntityLargeWirelessEnergyEmitter extends TJMultiblockContro
 
             for (int i = 0; i < this.workableHandler.getEntityLinkBlockPos().length; i++) {
                 final BlockPos linkPos = this.workableHandler.getEntityLinkBlockPos()[i];
-                if (linkPos == null) continue;
+                if (linkPos == null || this.workableHandler.getEntityLinkWorld()[i] != this.getWorld().provider.getDimension()) continue;
                 TJRenderUtil.drawLineBetweenBlocks(this.getPos(), linkPos);
                 GlStateManager.glLineWidth(2);
                 GlStateManager.disableDepth();

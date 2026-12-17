@@ -6,10 +6,15 @@ import codechicken.lib.vec.Matrix4;
 import gregtech.api.gui.GuiTextures;
 import gregtech.api.metatileentity.MTETrait;
 import gregtech.api.util.function.BooleanConsumer;
+import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
+import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.text.Style;
 import net.minecraftforge.fluids.FluidStack;
 import tj.TJValues;
+import tj.event.RenderEventHandler;
 import tj.integration.ae2.ITickSetter;
 import tj.mui.TJGuiUtils;
 import tj.mui.TJTextureArea;
@@ -55,10 +60,10 @@ import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.apache.commons.lang3.tuple.ImmutableTriple;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.commons.lang3.tuple.Triple;
+import tj.rendering.TJRenderUtil;
 import tj.util.TJFluidUtils;
 import tj.util.TJItemUtils;
 import tj.util.text.TextUtils;
@@ -87,6 +92,7 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
     private static final MultiblockAbility<?>[] ALLOWED_ABILITIES = {IMPORT_FLUIDS, INPUT_ENERGY, MAINTENANCE_HATCH};
     private static final FluidStack ENDER_PEARL = EnderPearl.getFluid(1);
     private final TeleporterWorkableHandler workableHandler = new TeleporterWorkableHandler(this);
+    private final Set<UUID> playersSeeBoundingBox = new HashSet<>();
     private int tier;
 
     public MetaTileEntityTeleporter(ResourceLocation metaTileEntityId) {
@@ -182,10 +188,10 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
             worldID = selectedPos.getLeft();
             pos = selectedPos.getRight();
             world = DimensionManager.getWorld(worldID);
-            boolean interdimensional = worldID != this.getWorld().provider.getDimension();
-            int x = Math.abs(interdimensional ? pos.getX() : pos.getX() - this.getPos().getX());
-            int y = Math.abs(interdimensional ? pos.getY() : pos.getY() - this.getPos().getY());
-            int z = Math.abs(interdimensional ? pos.getZ() : pos.getZ() - this.getPos().getZ());
+            final boolean interdimensional = worldID != this.getWorld().provider.getDimension();
+            final int x = Math.abs(interdimensional ? pos.getX() : pos.getX() - this.getPos().getX());
+            final int y = Math.abs(interdimensional ? pos.getY() : pos.getY() - this.getPos().getY());
+            final int z = Math.abs(interdimensional ? pos.getZ() : pos.getZ() - this.getPos().getZ());
             distance = x + y + z;
             distanceEU = 1000000 + distance * 1000L;
         } else {
@@ -222,9 +228,9 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
         final int[][] patternFlags = new int[2][9];
         final String[][] search = {{""}, {""}};
         tabBuilder.addTab("tj.multiblock.tab.pos", new ItemStack(Items.COMPASS), blockPosTab ->
-                this.addScrollWidgets(blockPosTab, this.addPosDisplayText(searchResults[0], patternFlags[0], search[0]), patternFlags[0], search[0]));
+                this.addScrollWidgets(blockPosTab, this.addPosDisplayText(searchResults[0], patternFlags[0], search[0]), patternFlags[0], search[0], player));
         tabBuilder.addTab("tj.multiblock.tab.queue", MetaItems.CONVEYOR_MODULE_ZPM.getStackForm(), queueTab ->
-                this.addScrollWidgets(queueTab, this.addQueueDisplayText(searchResults[1], patternFlags[1], search[1]), patternFlags[1], search[1]));
+                this.addScrollWidgets(queueTab, this.addQueueDisplayText(searchResults[1], patternFlags[1], search[1]), patternFlags[1], search[1], player));
     }
 
     @Override
@@ -255,7 +261,7 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
         widgetGroup.add(tickPanelGroup);
     }
 
-    private void addScrollWidgets(List<Widget> tab, Consumer<GUIDisplayBuilder> displayText2, int[] patternFlags, String[] search) {
+    private void addScrollWidgets(List<Widget> tab, Consumer<GUIDisplayBuilder> displayText2, int[] patternFlags, String[] search, EntityPlayer player) {
         final NewTextFieldWidget<?> textFieldWidgetRename = new NewTextFieldWidget<>(12, 20, 159, 13)
                 .setValidator(TJValues::validatorAny)
                 .setBackgroundText("machine.universal.toggle.rename.entry")
@@ -287,6 +293,9 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
                 .addHoverTooltip("machine.universal.search")
                 .setMaxStringLength(256)
                 .setUpdateOnTyping(true));
+        tab.add(new TJToggleButtonWidget(175, 133, 18, 18, TJGuiTextures.TOGGLE_BOX,
+                () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.setPlayerToSeeBoundingBox(player.getUniqueID()))
+                .addHoverTooltip("tj.multiblock.large_world_accelerator.linking_area_box"));
         TJGuiUtils.addSearchTextWidgets(entitySearchPanel, patternFlags);
         this.createEntityRenamePanel(entityRenamePanel, textFieldWidgetRename);
         tab.add(entitySearchPanel);
@@ -325,8 +334,9 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
                 final int worldID = posEntry.getValue().getLeft();
                 final BlockPos pos = posEntry.getValue().getValue();
 
-                ITextComponent blockPos = new TextComponentString(key + "\n")
-                        .appendSibling(new TextComponentTranslation("tj.machine.universal.linked.dimension", worldName, TJValues.thousandFormat.format(worldID)))
+                final ITextComponent blockPos = new TextComponentString(key + "\n")
+                        .appendSibling(new TextComponentTranslation("tj.machine.universal.linked.dimension", worldName,
+                                TJValues.thousandFormat.format(worldID)))
                         .appendText("\n")
                         .appendSibling(new TextComponentTranslation("tj.machine.universal.linked.pos", TJValues.thousandFormat.format(pos.getX()),
                                 TJValues.thousandFormat.format(pos.getY()), TJValues.thousandFormat.format(pos.getZ())));
@@ -395,7 +405,7 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
                     break;
                 case "select": this.workableHandler.setSelectedPosName(component[1]);
                     break;
-                case "remove": this.workableHandler.getPosMap().remove(component[1]);
+                case "remove": this.workableHandler.removePosition(component[1]);
                     break;
                 case "rename":
                     textFieldWidget.setTextId(component[1]);
@@ -403,6 +413,85 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
                     break;
             }
         };
+    }
+
+    private void setPlayerToSeeBoundingBox(UUID uuid) {
+        if (this.playersSeeBoundingBox.contains(uuid)) {
+            this.playersSeeBoundingBox.remove(uuid);
+        } else this.playersSeeBoundingBox.add(uuid);
+        if (!this.getWorld().isRemote) {
+            this.writeCustomData(20, buffer -> buffer.writeUniqueId(uuid));
+            this.markDirty();
+        }
+    }
+
+    @Override
+    public void receiveCustomData(int dataId, PacketBuffer buf) {
+        super.receiveCustomData(dataId, buf);
+        if (dataId == 20) {
+            final UUID uuid = buf.readUniqueId();
+            this.setPlayerToSeeBoundingBox(uuid);
+        }
+    }
+
+    @Override
+    public void onAttached() {
+        super.onAttached();
+        if (this.getWorld() != null && this.getWorld().isRemote)
+            this.initializeLinkingBoundingBox();
+    }
+
+    @Override
+    public void onRemoval() {
+        super.onRemoval();
+        if (this.getWorld() != null && this.getWorld().isRemote)
+            this.removeLinkingBoundingBox();
+    }
+
+    @SideOnly(Side.CLIENT)
+    private void initializeLinkingBoundingBox() {
+        final String key = this.getMetaFullName() + "." + this.getPos() + "." + this.getWorld().provider.getDimension();
+        RenderEventHandler.addToRenderWorldLastEvent(key, event -> {
+            final EntityPlayer player = Minecraft.getMinecraft().player;
+            if (player == null) return;
+            if (!this.playersSeeBoundingBox.contains(player.getUniqueID())) return;
+            if (player.getEntityWorld().provider.getDimension() != this.getWorld().provider.getDimension()) return;
+
+            GlStateManager.pushMatrix();
+            GlStateManager.pushAttrib();
+            GlStateManager.disableCull();
+            GlStateManager.disableTexture2D();
+            GlStateManager.disableLighting();
+            GlStateManager.enableBlend();
+
+            final float partialTicks = Minecraft.getMinecraft().getRenderPartialTicks();
+            final double playerX = player.lastTickPosX + (player.posX - player.lastTickPosX) * partialTicks;
+            final double playerY = player.lastTickPosY + (player.posY - player.lastTickPosY) * partialTicks;
+            final double playerZ = player.lastTickPosZ + (player.posZ - player.lastTickPosZ) * partialTicks;
+            // offset rendering position relative to player camera position
+            GlStateManager.translate(-playerX, -playerY, -playerZ);
+            GlStateManager.color(1, 1, 1, 1);
+            GlStateManager.glLineWidth(8);
+
+            for (Object2ObjectMap.Entry<String, Pair<Integer, BlockPos>> entry : this.workableHandler.getPosMap().object2ObjectEntrySet()) {
+                final BlockPos linkPos = entry.getValue().getValue();
+                if (this.getWorld().provider.getDimension() != entry.getValue().getKey()) continue;
+                TJRenderUtil.drawLineBetweenBlocks(this.getPos(), linkPos);
+                GlStateManager.glLineWidth(2);
+                GlStateManager.disableDepth();
+                TJRenderUtil.drawBlockLineOverlay(linkPos);
+                GlStateManager.enableDepth();
+                GlStateManager.glLineWidth(8);
+            }
+            GlStateManager.popAttrib();
+            GlStateManager.popMatrix();
+        });
+    }
+
+    @SideOnly(Side.CLIENT)
+    private void removeLinkingBoundingBox() {
+        final String key = this.getMetaFullName() + "." + this.getPos() + "." + this.getWorld().provider.getDimension();
+        RenderEventHandler.removeFromRenderWorldLastEvent(key);
     }
 
     @Override
@@ -482,10 +571,8 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
     @Override
     public void setPos(String name, BlockPos pos, EntityPlayer player, World world, int index) {
         name = this.checkDuplicateNames(name, 1);
-        int worldID = world.provider.getDimension();
-        this.workableHandler.getPosMap().put(name, new ImmutablePair<>(worldID, pos));
-        this.workableHandler.getLinkData().setInteger("I", 1);
-        this.markDirty();
+        final int worldID = world.provider.getDimension();
+        this.workableHandler.setPosition(name, worldID, pos);
     }
 
     private String checkDuplicateNames(String name, int count) {
