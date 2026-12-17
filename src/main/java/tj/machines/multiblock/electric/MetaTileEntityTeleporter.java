@@ -13,11 +13,14 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.text.Style;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.items.IItemHandlerModifiable;
 import tj.TJValues;
 import tj.event.RenderEventHandler;
 import tj.integration.ae2.ITickSetter;
+import tj.items.handlers.LargeItemStackHandler;
 import tj.mui.TJGuiUtils;
 import tj.mui.TJTextureArea;
+import tj.mui.widgets.ButtonWidget;
 import tj.mui.widgets.WidgetTabBuilder;
 import tj.capability.impl.workable.TeleporterWorkableHandler;
 import tj.machines.controllers.TJMultiblockControllerBase;
@@ -108,6 +111,11 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, @Nullable World player, List<String> tooltip, boolean advanced) {
         tooltip.add(I18n.format("tj.multiblock.teleporter.description"));
+    }
+
+    @Override
+    protected IItemHandlerModifiable createImportItemHandler() {
+        return new LargeItemStackHandler(36, 1);
     }
 
     @Override
@@ -270,7 +278,8 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
                 .setMaxStringLength(256);
 
         final PanelWidgetGroup entitySearchPanel = new PanelWidgetGroup(112, 47, 60, 92, BORDERED_BACKGROUND);
-        final PanelWidgetGroup entityRenamePanel = new PanelWidgetGroup(0, 61, 182, 60, BORDERED_BACKGROUND);
+        final PanelWidgetGroup entityRenamePanel = this.createEntityRenamePanel(textFieldWidgetRename);
+        final PanelWidgetGroup artifactPanel = this.createArtifactInventoryPanel();
         tab.add(new ScrollingWidgetGroup<>(10, -11, 185, 142)
                 .setResetScrollOnSizeChange(true)
                 .addSubWidget(new AdvancedDisplayWidget(0, 0, displayText2, 0xFFFFFF)
@@ -286,6 +295,15 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
                 }).addHoverTooltip("machine.universal.search.settings")
                 .addToggleTextures(TOGGLE_BUTTON_BACK, // infinity bimetal gear
                         TJTextureArea.item(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11))));
+        tab.add(new TJToggleButtonWidget(175, 151, 18, 18, artifactPanel::isPanelOpen, (BooleanConsumer) value -> {
+            if (!value && artifactPanel.isPanelOpen()) {
+                artifactPanel.closePanel();
+            } else if (value) {
+                artifactPanel.openPanel();
+            }
+        }).addHoverTooltip("msg.warpmon.artifact")
+                .addToggleTextures(TOGGLE_BUTTON_BACK)
+                .addBackgroundTextures(TJTextureArea.item(TJItemUtils.getItemStackFromName("advancedrocketry:warpmonitor"))));
         tab.add(new NewTextFieldWidget<>(7, this.getOffsetY(86), 162, 18, true, () -> search[0],
                 (s, id) -> search[0] = s)
                 .setValidator(TJValues::validatorAny)
@@ -297,12 +315,13 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
                 () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.setPlayerToSeeBoundingBox(player.getUniqueID()))
                 .addHoverTooltip("tj.multiblock.large_world_accelerator.linking_area_box"));
         TJGuiUtils.addSearchTextWidgets(entitySearchPanel, patternFlags);
-        this.createEntityRenamePanel(entityRenamePanel, textFieldWidgetRename);
         tab.add(entitySearchPanel);
         tab.add(entityRenamePanel);
+        tab.add(artifactPanel);
     }
 
-    private void createEntityRenamePanel(PanelWidgetGroup entityRenamePanel, NewTextFieldWidget<?> textFieldRename) {
+    private PanelWidgetGroup createEntityRenamePanel(NewTextFieldWidget<?> textFieldRename) {
+        final PanelWidgetGroup entityRenamePanel = new PanelWidgetGroup(0, 61, 182, 60, BORDERED_BACKGROUND);
         entityRenamePanel.addWidget(new TJToggleButtonWidget(10, 35, 81, 18, () -> false, (BooleanConsumer) b ->
                 entityRenamePanel.closePanel())
                 .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("machine.universal.cancel")));
@@ -316,6 +335,20 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
             textList.add(new TextComponentTranslation("machine.universal.renaming", entry));
         }, 0x404040));
         entityRenamePanel.addWidget(textFieldRename);
+        return entityRenamePanel;
+    }
+
+    private PanelWidgetGroup createArtifactInventoryPanel() {
+        final PanelWidgetGroup panelWidgetGroup = new PanelWidgetGroup(0, 0, 176, 99, BORDERED_BACKGROUND);
+        for (int i = 0; i < this.importItems.getSlots(); i++) {
+            panelWidgetGroup.addWidget(new TJSlotWidget<>(this.importItems, i, 7 + 18 * (i % 9), 20 + 18 * (i / 9))
+                    .addBackgroundTextures(SLOT));
+        }
+        panelWidgetGroup.addWidget(new LabelWidget(7, 7, "msg.warpmon.artifact"));
+        panelWidgetGroup.addWidget(new ButtonWidget<>(160, 4, 12, 12, "", clickData -> panelWidgetGroup.closePanel())
+                .addHoverTooltip("tj.machine.universal.close_panel")
+                .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
+        return panelWidgetGroup;
     }
 
     private Consumer<GUIDisplayBuilder> addPosDisplayText(int[] searchResults, int[] flags, String[] search) {
@@ -329,9 +362,9 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
 
                 if (!emptySearch && !pattern.matcher(key).find()) continue;
 
-                final World world = DimensionManager.getWorld(posEntry.getValue().getLeft());
-                final String worldName = world != null ? world.provider.getDimensionType().getName() : "Null";
                 final int worldID = posEntry.getValue().getLeft();
+                final World world = DimensionManager.getWorld(worldID);
+                final String worldName = world != null ? world.provider.getDimensionType().getName() : "Null";
                 final BlockPos pos = posEntry.getValue().getValue();
 
                 final ITextComponent blockPos = new TextComponentString(key + "\n")
@@ -340,6 +373,9 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
                         .appendText("\n")
                         .appendSibling(new TextComponentTranslation("tj.machine.universal.linked.pos", TJValues.thousandFormat.format(pos.getX()),
                                 TJValues.thousandFormat.format(pos.getY()), TJValues.thousandFormat.format(pos.getZ())));
+                final ItemStack artifact = TeleporterWorkableHandler.getArtifact(worldID);
+                if (!artifact.isEmpty())
+                    blockPos.appendText("\n").appendSibling(new TextComponentTranslation("tj.multiblock.teleporter.artifact", artifact.getDisplayName()));
 
                 builder.addTextComponent(new TextComponentString(": [§a" + (++results) + "§r] " + key + "§r" + (key.equals(this.workableHandler.getSelectedPosName()) ? " §a<<<" : ""))
                                 .setStyle(new Style().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, blockPos))))
@@ -389,10 +425,10 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
             final String[] component = componentData.split(":");
             switch (component[0]) {
                 case "tp":
-                    int posX = Integer.parseInt(component[1]);
-                    int posY = Integer.parseInt(component[2]);
-                    int posZ = Integer.parseInt(component[3]);
-                    int worldID = Integer.parseInt(component[4]);
+                    final int posX = Integer.parseInt(component[1]);
+                    final int posY = Integer.parseInt(component[2]);
+                    final int posZ = Integer.parseInt(component[3]);
+                    final int worldID = Integer.parseInt(component[4]);
 
                     if (DimensionManager.getWorld(worldID) == null) {
                         DimensionManager.initDimension(worldID);

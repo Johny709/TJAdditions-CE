@@ -1,10 +1,13 @@
 package tj.capability.impl.workable;
 
 import gregtech.api.metatileentity.MetaTileEntity;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -24,9 +27,15 @@ import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.apache.commons.lang3.tuple.ImmutableTriple;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.commons.lang3.tuple.Triple;
+import org.xml.sax.Attributes;
+import org.xml.sax.helpers.DefaultHandler;
+import tj.TJ;
 import tj.capability.AbstractWorkableHandler;
 import tj.capability.IMachineHandler;
+import tj.util.TJItemUtils;
 
+import javax.xml.parsers.SAXParser;
+import javax.xml.parsers.SAXParserFactory;
 import java.util.ArrayDeque;
 import java.util.Map;
 import java.util.Queue;
@@ -35,6 +44,8 @@ import java.util.Random;
 public class TeleporterWorkableHandler extends AbstractWorkableHandler<IMachineHandler> {
 
     private static final Random random = new Random();
+    private static final Int2ObjectMap<ItemStack> ARTIFACTS_MAP = new Int2ObjectOpenHashMap<>();
+    private static boolean INITIALIZE_ARTIFACTS;
     private final Object2ObjectMap<String, Pair<Integer, BlockPos>> posMap = new Object2ObjectOpenHashMap<>();
     private final Queue<Triple<Entity, Integer, BlockPos>> queueTeleport = new ArrayDeque<>();
     private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -49,6 +60,17 @@ public class TeleporterWorkableHandler extends AbstractWorkableHandler<IMachineH
     public void initialize(int busCount) {
         super.initialize(busCount);
         this.energyPerTick = (long) (Math.pow(4, this.handler.getTier()) * 8);
+        if (!INITIALIZE_ARTIFACTS) {
+            INITIALIZE_ARTIFACTS = true;
+            try {
+                final SAXParser parser = SAXParserFactory.newInstance().newSAXParser();
+                parser.parse("config/advRocketry/planetDefs.xml", new ARPlanetXMLHandler());
+                TJ.logger.info("Parsed config/advRocketry/planetDefs.xml successfully");
+            } catch (Exception e) {
+                TJ.logger.info("Error: Failed to parse config/advRocketry/planetDefs.xml");
+                TJ.logger.info(e.getMessage());
+            }
+        }
     }
 
     @Override
@@ -94,6 +116,21 @@ public class TeleporterWorkableHandler extends AbstractWorkableHandler<IMachineH
         if (entity == null || world == null) return;
         final BlockPos pos = entityPos.getRight();
         final int worldID = world.provider.getDimension();
+        final ItemStack artifact = getArtifact(worldID);
+        if (!artifact.isEmpty()) {
+            boolean foundArtifact = false;
+            for (int i = 0; i < this.metaTileEntity.getImportItems().getSlots(); i++) {
+                final ItemStack slotStack = this.metaTileEntity.getImportItems().getStackInSlot(i);
+                if (slotStack.isItemEqual(artifact)) {
+                    foundArtifact = true;
+                    break;
+                }
+            }
+            if (!foundArtifact) {
+                entity.sendMessage(new TextComponentTranslation("tj.multiblock.teleporter.artifact_missing", artifact.getDisplayName()));
+                return;
+            }
+        }
         long energyX = Math.abs(pos.getX() - this.metaTileEntity.getPos().getX()) * 1000L;
         long energyY = Math.abs(pos.getY() - this.metaTileEntity.getPos().getY()) * 1000L;
         long energyZ = Math.abs(pos.getZ() - this.metaTileEntity.getPos().getZ()) * 1000L;
@@ -183,7 +220,7 @@ public class TeleporterWorkableHandler extends AbstractWorkableHandler<IMachineH
         for (NBTBase compound : posList) {
             final NBTTagCompound tag = (NBTTagCompound) compound;
             final String name = tag.getString("name");
-            final int worldID = tag.getInteger("worldId");
+            final int worldID = tag.getInteger("world");
             final BlockPos pos = new BlockPos(tag.getInteger("x"), tag.getInteger("y"), tag.getInteger("z"));
             this.posMap.put(name, new ImmutablePair<>(worldID, pos));
         }
@@ -275,6 +312,10 @@ public class TeleporterWorkableHandler extends AbstractWorkableHandler<IMachineH
         return this.linkData;
     }
 
+    public static ItemStack getArtifact(int worldID) {
+        return ARTIFACTS_MAP.getOrDefault(worldID, ItemStack.EMPTY);
+    }
+
     public Object2ObjectMap<String, Pair<Integer, BlockPos>> getPosMap() {
         return this.posMap;
     }
@@ -289,5 +330,30 @@ public class TeleporterWorkableHandler extends AbstractWorkableHandler<IMachineH
 
     public String getSelectedPosName() {
         return this.selectedPosName;
+    }
+
+    private static class ARPlanetXMLHandler extends DefaultHandler {
+
+        private int worldID;
+        private boolean canAdd;
+
+        @Override
+        public void startElement(String uri, String localName, String qName, Attributes attributes) {
+            if ("planet".equals(qName))
+                worldID = Integer.parseInt(attributes.getValue("DIMID"));
+            if ("artifact".equals(qName))
+                canAdd = true;
+        }
+
+        @Override
+        public void characters(char[] ch, int start, int length) {
+            final String[] artifact = new String(ch, start, length).split(" ");
+            if (canAdd) {
+                canAdd = false;
+                final ItemStack stack = artifact.length == 1 ? TJItemUtils.getItemStackFromName(artifact[0]) :
+                        TJItemUtils.getItemStackFromName(artifact[0], 1, Integer.parseInt(artifact[1]));
+                ARTIFACTS_MAP.put(worldID, stack);
+            }
+        }
     }
 }

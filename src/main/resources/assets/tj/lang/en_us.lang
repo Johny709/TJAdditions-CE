@@ -731,6 +731,8 @@ tj.multiblock.teleporter.queue=§lQueue: §r§7(§e%s§7/§e%s§7)
 tj.multiblock.teleporter.queueing=Queued §6%s§r for teleportation
 tj.multiblock.teleporter.success=Teleport Successful
 tj.multiblock.teleporter.fail=Teleport Failed
+tj.multiblock.teleporter.artifact=Artifact: §b%s
+tj.multiblock.teleporter.artifact_missing=Missing Artifact: %s
 
 tj.multiblock.large_enchanter.level.max=Max Enchantment Level: §b%s
 
