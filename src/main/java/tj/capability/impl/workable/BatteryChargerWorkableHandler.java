@@ -64,7 +64,7 @@ public class BatteryChargerWorkableHandler extends AbstractWorkableHandler<IMach
     @Override
     protected void progressRecipe(int progress) {
         this.progress++;
-        if (this.metaTileEntity.getOffsetTimer() % 200 == 0)
+        if (this.metaTileEntity.getOffsetTimer() > 100 && this.metaTileEntity.getOffsetTimer() % 200 == 0)
             this.playerLinkUpdate();
     }
 
@@ -138,7 +138,6 @@ public class BatteryChargerWorkableHandler extends AbstractWorkableHandler<IMach
                 buffer.writeInt(worldID);
             }
         });
-        this.updateTotalEnergyPerTick();
     }
 
     private void transferRF(int energyToAdd, IEnergyStorage RFContainer, TransferMode transferMode, ItemStack stack, boolean transferToOutput) {
@@ -247,10 +246,10 @@ public class BatteryChargerWorkableHandler extends AbstractWorkableHandler<IMach
                 this.removePosition(buffer.readInt());
                 break;
             case 6:
-                this.setReset(true);
+                this.reinitializePosition(buffer.readInt());
                 break;
             case 7:
-                this.reinitializePosition(buffer.readInt());
+                this.setReset(true);
                 break;
             case 8:
                 final int size = buffer.readInt();
@@ -319,20 +318,9 @@ public class BatteryChargerWorkableHandler extends AbstractWorkableHandler<IMach
         this.fluidConsumption = 10 * linkedWorldsCount;
         final int slots = this.handler.getImportItemInventory().getSlots();
         final long amps = slots + Arrays.stream(this.linkedPlayersID).filter(Objects::nonNull).count();
-        this.energyPerTickCached = (long) (Math.pow(4, this.handler.getTier()) * 8) * amps;
+        this.energyPerTickCached = (long) Math.max(1, ((Math.pow(4, this.handler.getTier()) * 8) * amps) / this.maxProgress);
+        this.energyPerTick = this.energyPerTickCached;
         this.metaTileEntity.markDirty();
-    }
-
-    public void setReset(boolean reset) {
-        Arrays.fill(this.linkedPlayers, null);
-        Arrays.fill(this.linkedPlayersID, null);
-        Arrays.fill(this.entityLinkName, null);
-        Arrays.fill(this.entityLinkWorld, Integer.MIN_VALUE);
-        if (!this.metaTileEntity.getWorld().isRemote) {
-            this.writeCustomData(6, buffer -> {});
-            this.linkData.setInteger("I", this.linkedPlayersID.length);
-            this.updateTotalEnergyPerTick();
-        }
     }
 
     public void setPosition(int index, UUID uuid, String name, int worldID) {
@@ -368,7 +356,19 @@ public class BatteryChargerWorkableHandler extends AbstractWorkableHandler<IMach
         this.entityLinkName = Arrays.copyOf(this.entityLinkName, tier);
         this.entityLinkWorld = Arrays.copyOf(this.entityLinkWorld, tier);
         if (!this.metaTileEntity.getWorld().isRemote) {
-            this.writeCustomData(7, buffer -> buffer.writeInt(tier));
+            this.writeCustomData(6, buffer -> buffer.writeInt(tier));
+            this.updateTotalEnergyPerTick();
+        }
+    }
+
+    public void setReset(boolean reset) {
+        Arrays.fill(this.linkedPlayers, null);
+        Arrays.fill(this.linkedPlayersID, null);
+        Arrays.fill(this.entityLinkName, null);
+        Arrays.fill(this.entityLinkWorld, Integer.MIN_VALUE);
+        if (!this.metaTileEntity.getWorld().isRemote) {
+            this.writeCustomData(7, buffer -> {});
+            this.linkData.setInteger("I", this.linkedPlayersID.length);
             this.updateTotalEnergyPerTick();
         }
     }
@@ -404,6 +404,12 @@ public class BatteryChargerWorkableHandler extends AbstractWorkableHandler<IMach
 
     public boolean isTransferToOutput() {
         return this.transferToOutput;
+    }
+
+    @Override
+    public void setMaxProgress(int maxProgress) {
+        super.setMaxProgress(maxProgress);
+        this.updateTotalEnergyPerTick();
     }
 
     public void setTransferToOutput(boolean transferToOutput) {

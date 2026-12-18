@@ -61,11 +61,11 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
         super.initialize(busCount);
         this.area = (this.handler.getTier() * 2) + 1;
         this.gtAcceleratorTier = this.handler.getTier() - GAValues.UHV;
+        this.fluidConsumption = (int) Math.pow(4, this.gtAcceleratorTier - 1) * 1000;
         if (this.acceleratorMode != AcceleratorMode.GT_TILE_ENTITY) {
             this.entityLinkName = Arrays.copyOf(this.entityLinkName, this.handler.getTier());
             this.entityLinkBlockPos = Arrays.copyOf(this.entityLinkBlockPos, this.handler.getTier());
         }
-        this.fluidConsumption = (int) Math.pow(4, this.gtAcceleratorTier - 1) * 1000;
         this.setLinkedEntitiesPos(this.metaTileEntity);
         this.updateEnergyPerTick();
         if (this.linkData != null) {
@@ -88,35 +88,29 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
         switch (this.acceleratorMode) {
             case TILE_ENTITY:
                 for (BlockPos pos : this.entityLinkBlockPos) {
-                    if (pos == null) {
-                        continue;
-                    }
+                    if (pos == null) continue;
                     final TileEntity targetTE = world.getTileEntity(pos);
-                    if (targetTE == null || targetTE instanceof TileEntityMaterialPipeBase || targetTE instanceof MetaTileEntityHolder) {
-                        continue;
-                    }
+                    if (targetTE == null || targetTE instanceof TileEntityMaterialPipeBase || targetTE instanceof MetaTileEntityHolder) continue;
                     boolean horror = false;
                     if (clazz != null && targetTE instanceof ITickable) {
                         horror = clazz.isInstance(targetTE);
                     }
                     if (targetTE instanceof ITickable && (!horror || !world.isRemote)) {
-                        IntStream.range(0, (int) Math.pow(2, this.handler.getTier())).forEach(value -> ((ITickable) targetTE).update());
+                        final int size = (int) Math.pow(2, this.handler.getTier());
+                        for (int i = 0; i < size; i++) {
+                            ((ITickable) targetTE).update();
+                        }
                     }
                 }
                 break;
 
             case GT_TILE_ENTITY:
-                if (this.gtAcceleratorTier < 1 || this.entityLinkBlockPos[0] == null) {
-                    break;
-                }
-
+                if (this.gtAcceleratorTier < 1 || this.entityLinkBlockPos[0] == null) break;
                 final FluidStack uuMatter = UUMatter.getFluid(this.fluidConsumption);
                 if (uuMatter.isFluidStackIdentical(this.handler.getImportFluidTank().drain(uuMatter, false))) {
                     this.handler.getImportFluidTank().drain(uuMatter, true);
-                    MetaTileEntity targetGTTE = BlockMachine.getMetaTileEntity(world, this.entityLinkBlockPos[0]);
-                    if (targetGTTE == null || targetGTTE instanceof AcceleratorBlacklist) {
-                        break;
-                    }
+                    final MetaTileEntity targetGTTE = BlockMachine.getMetaTileEntity(world, this.entityLinkBlockPos[0]);
+                    if (targetGTTE == null || targetGTTE instanceof AcceleratorBlacklist) break;
                     final int size = (int) Math.pow(4, this.gtAcceleratorTier);
                     for (int i = 0; i < size; i++) {
                         targetGTTE.update();
@@ -131,8 +125,7 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
                         continue;
                     MetaTileEntity targetGTTE = BlockMachine.getMetaTileEntity(world, blockPos);
                     if (targetGTTE instanceof MetaTileEntityAcceleratorAnchorPoint) {
-                        if (((MetaTileEntityAcceleratorAnchorPoint) targetGTTE).isRedStonePowered())
-                            continue;
+                        if (((MetaTileEntityAcceleratorAnchorPoint) targetGTTE).isRedStonePowered()) continue;
                     }
                     this.cell.setPos(blockPos.getX() - this.handler.getTier(), blockPos.getY() - this.handler.getTier(), blockPos.getZ());
                     for (int x = 0; x < this.area; x++) {
@@ -251,10 +244,10 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
                 this.removePositon(buffer.readInt());
                 break;
             case 6:
-                this.setReset(true);
+                this.reinitializeEntityLinks(buffer.readInt());
                 break;
             case 7:
-                this.reinitializeEntityLinks(buffer.readInt());
+                this.setReset(true);
                 break;
         }
     }
@@ -299,17 +292,9 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
 
     private void updateEnergyPerTick() {
         final long count = Arrays.stream(this.entityLinkBlockPos).filter(Objects::nonNull).count();
-        this.energyPerTickCached = (long) ((Math.pow(4, this.handler.getTier()) * 8) * this.energyMultiplier) * count;
+        this.energyPerTickCached = (long) Math.max(1, (((Math.pow(4, this.handler.getTier()) * 8) * this.energyMultiplier) * count) / this.maxProgress);
+        this.energyPerTick = this.energyPerTickCached;
         this.metaTileEntity.markDirty();
-    }
-
-    private void reinitializeEntityLinks(int size) {
-        this.entityLinkName = new String[size];
-        this.entityLinkBlockPos = new BlockPos[size];
-        if (!this.metaTileEntity.getWorld().isRemote) {
-            this.writeCustomData(7, buffer -> buffer.writeInt(size));
-            this.updateEnergyPerTick();
-        }
     }
 
     public void setPosition(int index, String name, BlockPos pos) {
@@ -334,6 +319,25 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
         }
     }
 
+    private void reinitializeEntityLinks(int size) {
+        this.entityLinkName = new String[size];
+        this.entityLinkBlockPos = new BlockPos[size];
+        if (!this.metaTileEntity.getWorld().isRemote) {
+            this.writeCustomData(6, buffer -> buffer.writeInt(size));
+            this.updateEnergyPerTick();
+        }
+    }
+
+    public void setReset(boolean reset) {
+        Arrays.fill(this.entityLinkName, null);
+        Arrays.fill(this.entityLinkBlockPos, null);
+        if (!this.metaTileEntity.getWorld().isRemote) {
+            this.writeCustomData(7, buffer -> {});
+            this.linkData.setInteger("I", this.entityLinkBlockPos.length);
+            this.updateEnergyPerTick();
+        }
+    }
+
     public void setLinkedEntitiesPos(MetaTileEntity metaTileEntity) {
         Arrays.stream(this.entityLinkBlockPos)
                 .filter(Objects::nonNull)
@@ -354,16 +358,6 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
         return this.entityLinkName;
     }
 
-    public void setReset(boolean reset) {
-        Arrays.fill(this.entityLinkName, null);
-        Arrays.fill(this.entityLinkBlockPos, null);
-        if (!this.metaTileEntity.getWorld().isRemote) {
-            this.writeCustomData(6, buffer -> {});
-            this.linkData.setInteger("I", this.entityLinkBlockPos.length);
-            this.updateEnergyPerTick();
-        }
-    }
-
     public NBTTagCompound getLinkData() {
         return this.linkData;
     }
@@ -375,6 +369,12 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
 
     public AcceleratorMode getAcceleratorMode() {
         return this.acceleratorMode;
+    }
+
+    @Override
+    public void setMaxProgress(int maxProgress) {
+        super.setMaxProgress(maxProgress);
+        this.updateEnergyPerTick();
     }
 
     public enum AcceleratorMode {

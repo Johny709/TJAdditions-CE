@@ -49,17 +49,19 @@ public class TeleporterWorkableHandler extends AbstractWorkableHandler<IMachineH
     private final Object2ObjectMap<String, Pair<Integer, BlockPos>> posMap = new Object2ObjectOpenHashMap<>();
     private final Queue<Triple<Entity, Integer, BlockPos>> queueTeleport = new ArrayDeque<>();
     private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+    private long energyPerTickCached;
     private NBTTagCompound linkData;
     private String selectedPosName;
 
     public TeleporterWorkableHandler(MetaTileEntity metaTileEntity) {
         super(metaTileEntity);
+        this.maxProgress = 1;
     }
 
     @Override
     public void initialize(int busCount) {
         super.initialize(busCount);
-        this.energyPerTick = (long) (Math.pow(4, this.handler.getTier()) * 8);
+        this.updateEnergyPerTick();
         if (!INITIALIZE_ARTIFACTS) {
             INITIALIZE_ARTIFACTS = true;
             try {
@@ -75,6 +77,7 @@ public class TeleporterWorkableHandler extends AbstractWorkableHandler<IMachineH
 
     @Override
     protected boolean startRecipe() {
+        this.energyPerTick = this.energyPerTickCached;
         if (!this.queueTeleport.isEmpty())
             this.transportEntity();
         return true;
@@ -271,6 +274,12 @@ public class TeleporterWorkableHandler extends AbstractWorkableHandler<IMachineH
         }
     }
 
+    private void updateEnergyPerTick() {
+        this.energyPerTickCached = (long) Math.max(1, (Math.pow(4, this.handler.getTier()) * 8) / this.maxProgress);
+        this.energyPerTick = this.energyPerTickCached;
+        this.metaTileEntity.markDirty();
+    }
+
     public void renameLink(String name, String id) {
         final Pair<Integer, BlockPos> pos = this.posMap.get(id);
         this.removePosition(id);
@@ -334,6 +343,12 @@ public class TeleporterWorkableHandler extends AbstractWorkableHandler<IMachineH
 
     public String getSelectedPosName() {
         return this.selectedPosName;
+    }
+
+    @Override
+    public void setMaxProgress(int maxProgress) {
+        super.setMaxProgress(maxProgress);
+        this.updateEnergyPerTick();
     }
 
     private static class ARPlanetXMLHandler extends DefaultHandler {

@@ -50,13 +50,7 @@ public class LargeWirelessEnergyWorkableHandler extends AbstractWorkableHandler<
     public void initialize(int mode) {
         super.initialize(mode);
         this.mode = (byte) mode;
-        final int linkAmount = this.handler.getTier() * 2;
-        this.entityLinkName = Arrays.copyOf(this.entityLinkName, linkAmount);
-        this.entityLinkBlockPos = Arrays.copyOf(this.entityLinkBlockPos, linkAmount);
-        this.entityEnergyAmps = Arrays.copyOf(this.entityEnergyAmps, linkAmount);
-        this.entityLinkWorld = Arrays.copyOf(this.entityLinkWorld, linkAmount);
-        this.energyPerTick = (long) (Math.pow(4, this.handler.getTier()) * 8);
-        this.updateTotalEnergyPerTick();
+        this.reinitializePosition(this.handler.getTier() * 2);
         if (this.linkData != null) {
             final int size = this.linkData.getInteger("Size") - this.entityLinkBlockPos.length;
             final int remaining = Math.max(0, (this.linkData.getInteger("I") - size));
@@ -107,13 +101,13 @@ public class LargeWirelessEnergyWorkableHandler extends AbstractWorkableHandler<
         return true;
     }
 
-    protected void transferRF(int energyToAdd, IEnergyStorage RFContainer) {
+    private void transferRF(int energyToAdd, IEnergyStorage RFContainer) {
         if (RFContainer != null) {
             if (this.mode == 0) {
                 final int energyRemainingToFill = RFContainer.getMaxEnergyStored() - RFContainer.getEnergyStored();
                 if (RFContainer.getEnergyStored() < 1 || energyRemainingToFill != 0) {
-                    final int energyInserted = RFContainer.receiveEnergy(Math.min(Integer.MAX_VALUE, energyToAdd * 4), false);
-                    this.handler.getInputEnergyContainer().removeEnergy(energyInserted / 4);
+                    final int energyExtracted = (int) this.handler.getInputEnergyContainer().removeEnergy(energyRemainingToFill / 4);
+                    RFContainer.receiveEnergy(Math.abs(energyExtracted) * 4, false);
                 }
             } else {
                 final long energyRemainingToFill = this.handler.getOutputEnergyContainer().getEnergyCapacity() - this.handler.getOutputEnergyContainer().getEnergyStored();
@@ -125,18 +119,18 @@ public class LargeWirelessEnergyWorkableHandler extends AbstractWorkableHandler<
         }
     }
 
-    protected void transferEU(long energyToAdd, IEnergyContainer EUContainer) {
+    private void transferEU(long energyToAdd, IEnergyContainer EUContainer) {
         if (EUContainer != null) {
             if (this.mode == 0) {
                 final long energyRemainingToFill = EUContainer.getEnergyCapacity() - EUContainer.getEnergyStored();
                 if (EUContainer.getEnergyStored() < 1 || energyRemainingToFill != 0) {
-                    final long energyInserted = EUContainer.addEnergy(Math.min(energyToAdd, energyRemainingToFill));
-                    this.handler.getInputEnergyContainer().removeEnergy(energyInserted);
+                    final long energyExtracted = this.handler.getInputEnergyContainer().removeEnergy(Math.min(energyToAdd, energyRemainingToFill));
+                    EUContainer.addEnergy(Math.abs(energyExtracted));
                 }
             } else {
                 final long energyRemainingToFill = this.handler.getOutputEnergyContainer().getEnergyCapacity() - this.handler.getOutputEnergyContainer().getEnergyStored();
                 if (this.handler.getOutputEnergyContainer().getEnergyStored() < 1 || energyRemainingToFill != 0) {
-                    final long energyExtracted = EUContainer.removeEnergy(energyToAdd);
+                    final long energyExtracted = EUContainer.removeEnergy(Math.min(energyToAdd, energyRemainingToFill));
                     this.handler.getOutputEnergyContainer().addEnergy(Math.abs(energyExtracted));
                 }
             }
@@ -204,6 +198,9 @@ public class LargeWirelessEnergyWorkableHandler extends AbstractWorkableHandler<
                 this.removePosition(buffer.readInt());
                 break;
             case 6:
+                this.reinitializePosition(buffer.readInt());
+                break;
+            case 7:
                 this.setReset(true);
                 break;
         }
@@ -266,9 +263,10 @@ public class LargeWirelessEnergyWorkableHandler extends AbstractWorkableHandler<
     private void updateTotalEnergyPerTick() {
         final int amps = Arrays.stream(this.entityEnergyAmps).sum();
         final int dimensionID = this.metaTileEntity.getWorld().provider.getDimension();
-        this.energyPerTickCached = (long) (Math.pow(4, this.handler.getTier()) * 8) * amps;
         this.linkedWorldsCount = (int) Arrays.stream(this.entityLinkWorld).filter(id -> id != dimensionID && id != Integer.MIN_VALUE).count();
         this.fluidConsumption = 10 * this.linkedWorldsCount;
+        this.energyPerTickCached = (long) Math.max(1, ((Math.pow(4, this.handler.getTier()) * 8) * amps) / this.maxProgress);
+        this.energyPerTick = this.energyPerTickCached;
         this.metaTileEntity.markDirty();
     }
 
@@ -300,13 +298,24 @@ public class LargeWirelessEnergyWorkableHandler extends AbstractWorkableHandler<
         }
     }
 
+    public void reinitializePosition(int linkAmount) {
+        this.entityLinkName = Arrays.copyOf(this.entityLinkName, linkAmount);
+        this.entityLinkBlockPos = Arrays.copyOf(this.entityLinkBlockPos, linkAmount);
+        this.entityEnergyAmps = Arrays.copyOf(this.entityEnergyAmps, linkAmount);
+        this.entityLinkWorld = Arrays.copyOf(this.entityLinkWorld, linkAmount);
+        if (!this.metaTileEntity.getWorld().isRemote) {
+            this.writeCustomData(6, buffer -> buffer.writeInt(linkAmount));
+            this.updateTotalEnergyPerTick();
+        }
+    }
+
     public void setReset(boolean reset) {
         Arrays.fill(this.entityLinkName, null);
         Arrays.fill(this.entityLinkBlockPos, null);
         Arrays.fill(this.entityLinkWorld, Integer.MIN_VALUE);
         Arrays.fill(this.entityEnergyAmps, 0);
         if (!this.metaTileEntity.getWorld().isRemote) {
-            this.writeCustomData(6, buffer -> {});
+            this.writeCustomData(7, buffer -> {});
             this.linkData.setInteger("I", this.entityLinkBlockPos.length);
             this.updateTotalEnergyPerTick();
         }
@@ -339,5 +348,11 @@ public class LargeWirelessEnergyWorkableHandler extends AbstractWorkableHandler<
 
     public int[] getEntityEnergyAmps() {
         return this.entityEnergyAmps;
+    }
+
+    @Override
+    public void setWorkingEnabled(boolean isWorking) {
+        super.setWorkingEnabled(isWorking);
+        this.updateTotalEnergyPerTick();
     }
 }
