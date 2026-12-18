@@ -4,6 +4,7 @@ import gregtech.api.block.machines.BlockMachine;
 import gregtech.api.gui.ModularUI;
 import gregtech.api.items.gui.ItemUIFactory;
 import gregtech.api.items.gui.PlayerInventoryHolder;
+import gregtech.api.items.metaitem.MetaItem;
 import gregtech.api.items.metaitem.stats.IItemBehaviour;
 import gregtech.api.metatileentity.MetaTileEntity;
 import net.minecraft.client.resources.I18n;
@@ -12,10 +13,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.EnumActionResult;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
+import net.minecraft.util.*;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.*;
 import net.minecraft.world.DimensionType;
@@ -23,6 +21,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.MinecraftForge;
+import tj.TJ;
 import tj.TJValues;
 import tj.capability.LinkEntity;
 import tj.capability.LinkPos;
@@ -40,6 +39,14 @@ import static net.minecraft.util.EnumHand.OFF_HAND;
 import static tj.items.LinkingMode.*;
 
 public class LinkingDeviceBehavior implements IItemBehaviour, ItemUIFactory {
+
+    private static final ResourceLocation OVERRIDE_KEY_LOCATION = new ResourceLocation(TJ.MODID, "linking_mode");
+
+    @Override
+    public void onAddedToItem(MetaItem.MetaValueItem metaValueItem) {
+        metaValueItem.getMetaItem().addPropertyOverride(OVERRIDE_KEY_LOCATION, (stack, world, entity) ->
+                entity != null ? stack.getOrCreateSubCompound("LinkMode").getInteger("Mode") : 0);
+    }
 
     @Override
     public EnumActionResult onItemUseFirst(EntityPlayer player, World world, BlockPos pos, EnumFacing side, float hitX, float hitY, float hitZ, EnumHand hand) {

@@ -2,5 +2,31 @@
   "parent": "item/generated",
   "textures": {
     "layer0": "gregtech:items/metaitems/minecart.wheels.iron"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "tj:linking_mode": 0
+      },
+      "model": "tj:item/metaitems/linking_device/block"
+    },
+    {
+      "predicate": {
+        "tj:linking_mode": 1
+      },
+      "model": "tj:item/metaitems/linking_device/block_prompt"
+    },
+    {
+      "predicate": {
+        "tj:linking_mode": 2
+      },
+      "model": "tj:item/metaitems/linking_device/entity"
+    },
+    {
+      "predicate": {
+        "tj:linking_mode": 3
+      },
+      "model": "tj:item/metaitems/linking_device/entity_prompt"
+    }
+  ]
 }
