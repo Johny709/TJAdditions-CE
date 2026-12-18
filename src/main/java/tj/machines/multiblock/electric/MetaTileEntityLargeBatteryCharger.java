@@ -26,11 +26,14 @@ import gregtech.api.render.Textures;
 import gregtech.api.util.function.BooleanConsumer;
 import gregtech.common.blocks.MetaBlocks;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
@@ -46,6 +49,7 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import tj.TJValues;
+import tj.event.RenderEventHandler;
 import tj.integration.ae2.ITickSetter;
 import tj.mui.TJGuiUtils;
 import tj.mui.TJTextureArea;
@@ -57,6 +61,7 @@ import tj.capability.*;
 import tj.mui.TJGuiTextures;
 import tj.mui.widgets.impl.*;
 import tj.items.TJMetaItems;
+import tj.rendering.TJRenderUtil;
 import tj.util.Color;
 import tj.util.TJFluidUtils;
 import tj.util.TJItemUtils;
@@ -65,10 +70,7 @@ import tj.util.text.TextUtils;
 import tj.util.consumers.QuadConsumer;
 
 import javax.annotation.Nullable;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import java.util.Queue;
+import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
@@ -94,6 +96,7 @@ public class MetaTileEntityLargeBatteryCharger extends TJMultiblockControllerBas
     public static final FluidStack NITROGEN_PLASMA = Nitrogen.getPlasma(1);
     private static final MultiblockAbility<?>[] ALLOWED_ABILITIES = {IMPORT_ITEMS, EXPORT_ITEMS, INPUT_ENERGY, OUTPUT_ENERGY, IMPORT_FLUIDS, MAINTENANCE_HATCH};
     private final BatteryChargerWorkableHandler workableHandler = new BatteryChargerWorkableHandler(this);
+    private final Set<UUID> playersSeeBoundingBox = new HashSet<>();
     private int tier;
     private final int pageSize = 4;
     private int pageIndex;
@@ -186,6 +189,9 @@ public class MetaTileEntityLargeBatteryCharger extends TJMultiblockControllerBas
                     .addHoverTooltip("machine.universal.search")
                     .setMaxStringLength(256)
                     .setUpdateOnTyping(true));
+            tab.add(new TJToggleButtonWidget(175, 133, 18, 18, TJGuiTextures.TOGGLE_BOX,
+                    () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.setPlayerToSeeBoundingBox(player.getUniqueID()))
+                    .addHoverTooltip("tj.multiblock.large_world_accelerator.linking_area_box"));
             TJGuiUtils.addSearchTextWidgets(playerSearchPanel, patternFlags);
             this.createPlayerRenamePanel(playerRenamePanel, textFieldWidgetRename);
             tab.add(playerSearchPanel);
@@ -342,17 +348,13 @@ public class MetaTileEntityLargeBatteryCharger extends TJMultiblockControllerBas
                         this.pageIndex -= this.pageSize;
                     break;
                 case "rightPage":
-                    if (this.pageIndex < this.workableHandler.getLinkedPlayers().length - this.pageSize)
+                    if (this.pageIndex < this.workableHandler.getLinkedPlayersID().length - this.pageSize)
                         this.pageIndex += this.pageSize;
                 case "remove":
-                    int i = Integer.parseInt(components[1]);
-                    int index = this.workableHandler.getLinkData().getInteger("I");
+                    final int i = Integer.parseInt(components[1]);
+                    final int index = this.workableHandler.getLinkData().getInteger("I");
                     this.workableHandler.getLinkData().setInteger("I", index + 1);
-                    this.workableHandler.getEntityLinkName()[i] = null;
-                    this.workableHandler.getLinkedPlayers()[i] = null;
-                    this.workableHandler.getLinkedPlayersID()[i] = null;
-                    this.workableHandler.getEntityLinkWorld()[i] = Integer.MIN_VALUE;
-                    this.workableHandler.updateTotalEnergyPerTick();
+                    this.workableHandler.removePosition(i);
                     break;
                 case "rename":
                     textFieldWidget.setTextId(components[1] + ":" + components[2]);
@@ -414,6 +416,87 @@ public class MetaTileEntityLargeBatteryCharger extends TJMultiblockControllerBas
                 .build();
     }
 
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void renderMetaTileEntity(CCRenderState renderState, Matrix4 translation, IVertexOperation[] pipeline) {
+        super.renderMetaTileEntity(renderState, translation, pipeline);
+        Textures.MULTIBLOCK_WORKABLE_OVERLAY.render(renderState, translation, pipeline, this.getFrontFacing(), this.workableHandler.isActive());
+    }
+
+    private void setPlayerToSeeBoundingBox(UUID uuid) {
+        if (this.playersSeeBoundingBox.contains(uuid)) {
+            this.playersSeeBoundingBox.remove(uuid);
+        } else this.playersSeeBoundingBox.add(uuid);
+        if (!this.getWorld().isRemote) {
+            this.writeCustomData(20, buffer -> buffer.writeUniqueId(uuid));
+            this.markDirty();
+        }
+    }
+
+    @Override
+    public void receiveCustomData(int dataId, PacketBuffer buf) {
+        super.receiveCustomData(dataId, buf);
+        if (dataId == 20) {
+            final UUID uuid = buf.readUniqueId();
+            this.setPlayerToSeeBoundingBox(uuid);
+        }
+    }
+
+    @Override
+    public void onAttached() {
+        super.onAttached();
+        if (this.getWorld() != null && this.getWorld().isRemote)
+            this.initializeLinkingBoundingBox();
+    }
+
+    @Override
+    public void onRemoval() {
+        super.onRemoval();
+        if (this.getWorld() != null && this.getWorld().isRemote)
+            this.removeLinkingBoundingBox();
+    }
+
+    @SideOnly(Side.CLIENT)
+    private void initializeLinkingBoundingBox() {
+        final String key = this.getMetaFullName() + "." + this.getPos() + "." + this.getWorld().provider.getDimension();
+        RenderEventHandler.addToRenderWorldLastEvent(key, event -> {
+            final EntityPlayer player = Minecraft.getMinecraft().player;
+            if (player == null) return;
+            if (!this.playersSeeBoundingBox.contains(player.getUniqueID())) return;
+            if (player.getEntityWorld().provider.getDimension() != this.getWorld().provider.getDimension()) return;
+
+            GlStateManager.pushMatrix();
+            GlStateManager.pushAttrib();
+            GlStateManager.disableCull();
+            GlStateManager.disableTexture2D();
+            GlStateManager.disableLighting();
+            GlStateManager.enableBlend();
+
+            final float partialTicks = Minecraft.getMinecraft().getRenderPartialTicks();
+            final double playerX = player.lastTickPosX + (player.posX - player.lastTickPosX) * partialTicks;
+            final double playerY = player.lastTickPosY + (player.posY - player.lastTickPosY) * partialTicks;
+            final double playerZ = player.lastTickPosZ + (player.posZ - player.lastTickPosZ) * partialTicks;
+            // offset rendering position relative to player camera position
+            GlStateManager.translate(-playerX, -playerY, -playerZ);
+            GlStateManager.color(1, 1, 1, 1);
+            GlStateManager.glLineWidth(8);
+
+            for (int i = 0; i < this.workableHandler.getLinkedPlayers().length; i++) {
+                final EntityPlayer player1 = this.workableHandler.getLinkedPlayers()[i];
+                if (player1 == null || this.workableHandler.getEntityLinkWorld()[i] != this.getWorld().provider.getDimension()) continue;
+                TJRenderUtil.drawLineBetweenEntityAndBlock(player1, this.getPos());
+            }
+            GlStateManager.popAttrib();
+            GlStateManager.popMatrix();
+        });
+    }
+
+    @SideOnly(Side.CLIENT)
+    private void removeLinkingBoundingBox() {
+        final String key = this.getMetaFullName() + "." + this.getPos() + "." + this.getWorld().provider.getDimension();
+        RenderEventHandler.removeFromRenderWorldLastEvent(key);
+    }
+
     private IBlockState getCasingState() {
         return GAMetaBlocks.METAL_CASING_1.getState(MetalCasing1.CasingType.TALONITE);
     }
@@ -421,13 +504,6 @@ public class MetaTileEntityLargeBatteryCharger extends TJMultiblockControllerBas
     @Override
     public ICubeRenderer getBaseTexture(IMultiblockPart sourcePart) {
         return ClientHandler.TALONITE_CASING;
-    }
-
-    @Override
-    @SideOnly(Side.CLIENT)
-    public void renderMetaTileEntity(CCRenderState renderState, Matrix4 translation, IVertexOperation[] pipeline) {
-        super.renderMetaTileEntity(renderState, translation, pipeline);
-        Textures.MULTIBLOCK_WORKABLE_OVERLAY.render(renderState, translation, pipeline, this.getFrontFacing(), this.workableHandler.isActive());
     }
 
     @Override
@@ -478,7 +554,8 @@ public class MetaTileEntityLargeBatteryCharger extends TJMultiblockControllerBas
 
     @Override
     public int getDimension(int index) {
-        return this.workableHandler.getLinkedPlayers()[index].world.provider.getDimension();
+        final Entity entity = this.getEntity(index);
+        return entity != null ? entity.world.provider.getDimension() : 0;
     }
 
     @Override
@@ -488,7 +565,7 @@ public class MetaTileEntityLargeBatteryCharger extends TJMultiblockControllerBas
 
     @Override
     public int getPosSize() {
-        return this.workableHandler.getLinkedPlayers().length;
+        return this.workableHandler.getLinkedPlayersID().length;
     }
 
     @Override
@@ -499,11 +576,7 @@ public class MetaTileEntityLargeBatteryCharger extends TJMultiblockControllerBas
     @Override
     public void setPos(String name, BlockPos pos, EntityPlayer player, World world, int index) {
         name = this.checkDuplicateNames(name, 1);
-        this.workableHandler.getEntityLinkName()[index] = name;
-        this.workableHandler.getEntityLinkWorld()[index] = world.provider.getDimension();
-        this.workableHandler.getLinkedPlayers()[index] = player;
-        this.workableHandler.getLinkedPlayersID()[index] = player.getUniqueID();
-        this.workableHandler.updateTotalEnergyPerTick();
+        this.workableHandler.setPosition(index, player.getUniqueID(), name, world.provider.getDimension());
     }
 
     private String checkDuplicateNames(String name, int count) {
@@ -549,9 +622,7 @@ public class MetaTileEntityLargeBatteryCharger extends TJMultiblockControllerBas
     }
 
     @Override
-    public void onLink(MetaTileEntity tileEntity) {
-        this.workableHandler.updateTotalEnergyPerTick();
-    }
+    public void onLink(MetaTileEntity tileEntity) {}
 
     @Override
     public <T> T getCapability(Capability<T> capability, EnumFacing side) {

@@ -3,6 +3,7 @@ package tj.rendering;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import org.lwjgl.opengl.GL11;
 
@@ -11,6 +12,15 @@ import javax.annotation.Nonnull;
 public final class TJRenderUtil {
 
     private TJRenderUtil() {}
+
+    public static void drawLineBetweenEntityAndBlock(Entity entity, BlockPos pos) {
+        final Tessellator tessellator = Tessellator.getInstance();
+        final BufferBuilder buffer = tessellator.getBuffer();
+        buffer.begin(GL11.GL_LINES, DefaultVertexFormats.POSITION);
+        buffer.pos(entity.posX, entity.posY + 1, entity.posZ).endVertex();
+        buffer.pos(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5).endVertex();
+        tessellator.draw();
+    }
 
     public static void drawLineBetweenBlocks(@Nonnull BlockPos pos, @Nonnull BlockPos otherPos) {
         final Tessellator tessellator = Tessellator.getInstance();
