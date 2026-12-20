@@ -211,7 +211,7 @@ public class MetaTileEntityAdvancedLargeChunkMiner extends TJMultiblockControlle
                     .addHoverTooltip(false, "tj.multiblock.advanced_large_miner.blacklist_block.disabled")
                     .addHoverTooltip(true, "tj.multiblock.advanced_large_miner.blacklist_block.enabled"));
             tab.add(new TJToggleButtonWidget(175, 191, 18, 18, TJGuiTextures.TOGGLE_BOX,
-                    () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.setPlayerToSeeBoundingBox(player.getUniqueID()))
+                    () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.setPlayerToSeeBoundingBox(bool, player.getUniqueID()))
                     .addHoverTooltip("tj.multiblock.advanced_large_miner.mining_area_bounding_box"));
             tab.add(new TJToggleButtonWidget(175, 133, 18, 18,
                     oreDictFilterPanel::isPanelOpen, (BooleanConsumer) value -> {
@@ -312,14 +312,19 @@ public class MetaTileEntityAdvancedLargeChunkMiner extends TJMultiblockControlle
         // Inventory used for filters. Don't drop anything.
     }
 
-    private void setPlayerToSeeBoundingBox(UUID uuid) {
-        boolean removeBox = false;
-        if (this.playersSeeBoundingBox.contains(uuid)) {
+    private void setPlayerToSeeBoundingBox(boolean value, UUID uuid) {
+        boolean removeBox = true;
+        if (!value && this.playersSeeBoundingBox.contains(uuid)) {
             this.playersSeeBoundingBox.remove(uuid);
-            removeBox = true;
-        } else this.playersSeeBoundingBox.add(uuid);
+        } else if (value) {
+            this.playersSeeBoundingBox.add(uuid);
+            removeBox = false;
+        }
         if (!this.getWorld().isRemote) {
-            this.writeCustomData(20, buffer -> buffer.writeUniqueId(uuid));
+            this.writeCustomData(20, buffer -> {
+                buffer.writeBoolean(value);
+                buffer.writeUniqueId(uuid);
+            });
             this.markDirty();
         } else if (removeBox) {
             this.removeMiningAreaBoundingBox();
@@ -330,8 +335,9 @@ public class MetaTileEntityAdvancedLargeChunkMiner extends TJMultiblockControlle
     public void receiveCustomData(int dataId, PacketBuffer buf) {
         super.receiveCustomData(dataId, buf);
         if (dataId == 20) {
+            final boolean value = buf.readBoolean();
             final UUID uuid = buf.readUniqueId();
-            this.setPlayerToSeeBoundingBox(uuid);
+            this.setPlayerToSeeBoundingBox(value, uuid);
         }
     }
 

@@ -18,8 +18,7 @@ public class RenderEventHandler {
             entry.accept(event);
     }
 
-    @SubscribeEvent
-    public void onWorldUnload(WorldEvent.Unload event) {
+    public static void clear() {
         RENDER_LAST_EVENT_CALLBACKS.clear();
     }
 

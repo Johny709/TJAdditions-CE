@@ -8,11 +8,13 @@ import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLServerStoppingEvent;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import org.apache.logging.log4j.Logger;
 import tj.blocks.TJMetaBlocks;
 import tj.blocks.block.TJBlocks;
 import tj.capability.TJSimpleCapabilityManager;
+import tj.event.RenderEventHandler;
 import tj.gui.GuiHandler;
 import tj.integration.jei.TJChannelRegistry;
 import tj.mui.uifactory.PlayerUIFactory;
@@ -150,5 +152,10 @@ public class TJ {
         Upgrades.PATTERN_EXPANSION.registerItem(TJItems.PART_SUPER_ULTIMATE_INTERFACE, 124);
         Upgrades.CRAFTING.registerItem(TJBlocks.SUPER_ULTIMATE_INTERFACE, 1);
         Upgrades.CRAFTING.registerItem(TJItems.PART_SUPER_ULTIMATE_INTERFACE, 1);
+    }
+
+    @EventHandler
+    public void onServerStopping(FMLServerStoppingEvent event) {
+        RenderEventHandler.clear();
     }
 }

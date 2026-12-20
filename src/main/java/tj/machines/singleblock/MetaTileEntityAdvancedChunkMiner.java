@@ -159,7 +159,7 @@ public class MetaTileEntityAdvancedChunkMiner extends TJTieredWorkableMetaTileEn
                         .addHoverTooltip(false, "machine.universal.toggle.run.mode.disabled")
                         .addHoverTooltip(true, "machine.universal.toggle.run.mode.enabled"))
                 .widget(new TJToggleButtonWidget(82, 172, 18, 18, TJGuiTextures.TOGGLE_BOX,
-                        () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.setPlayerToSeeBoundingBox(player.getUniqueID()))
+                        () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.setPlayerToSeeBoundingBox(bool, player.getUniqueID()))
                         .addHoverTooltip("tj.multiblock.advanced_large_miner.mining_area_bounding_box"))
                 .widget(new TJToggleButtonWidget(100, 172, 18, 18, TJGuiTextures.TOGGLE_RESET_BUTTON, () -> false, this.workableHandler::setDone)
                         .addHoverTooltip("machine.universal.toggle.reset.disabled"))
@@ -260,14 +260,19 @@ public class MetaTileEntityAdvancedChunkMiner extends TJTieredWorkableMetaTileEn
         this.filterInventory.deserializeNBT(data.getCompoundTag("filterInventory"));
     }
 
-    private void setPlayerToSeeBoundingBox(UUID uuid) {
-        boolean removeBox = false;
-        if (this.playersSeeBoundingBox.contains(uuid)) {
+    private void setPlayerToSeeBoundingBox(boolean value, UUID uuid) {
+        boolean removeBox = true;
+        if (!value && this.playersSeeBoundingBox.contains(uuid)) {
             this.playersSeeBoundingBox.remove(uuid);
-            removeBox = true;
-        } else this.playersSeeBoundingBox.add(uuid);
+        } else if (value) {
+            this.playersSeeBoundingBox.add(uuid);
+            removeBox = false;
+        }
         if (!this.getWorld().isRemote) {
-            this.writeCustomData(20, buffer -> buffer.writeUniqueId(uuid));
+            this.writeCustomData(20, buffer -> {
+                buffer.writeBoolean(value);
+                buffer.writeUniqueId(uuid);
+            });
             this.markDirty();
         } else if (removeBox) {
             this.removeMiningAreaBoundingBox();
@@ -278,15 +283,16 @@ public class MetaTileEntityAdvancedChunkMiner extends TJTieredWorkableMetaTileEn
     public void receiveCustomData(int dataId, PacketBuffer buf) {
         super.receiveCustomData(dataId, buf);
         if (dataId == 20) {
+            final boolean value = buf.readBoolean();
             final UUID uuid = buf.readUniqueId();
-            this.setPlayerToSeeBoundingBox(uuid);
+            this.setPlayerToSeeBoundingBox(value, uuid);
         }
     }
 
     @Override
     public void onRemoval() {
         super.onRemoval();
-        if (this.getWorld().isRemote)
+        if (this.getWorld() != null && this.getWorld().isRemote)
             this.removeMiningAreaBoundingBox();
     }
 

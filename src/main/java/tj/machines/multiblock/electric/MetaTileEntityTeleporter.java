@@ -312,7 +312,7 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
                 .setMaxStringLength(256)
                 .setUpdateOnTyping(true));
         tab.add(new TJToggleButtonWidget(175, 133, 18, 18, TJGuiTextures.TOGGLE_BOX,
-                () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.setPlayerToSeeBoundingBox(player.getUniqueID()))
+                () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.setPlayerToSeeBoundingBox(bool, player.getUniqueID()))
                 .addHoverTooltip("tj.multiblock.large_world_accelerator.linking_area_box"));
         tab.add(entitySearchPanel);
         tab.add(entityRenamePanel);
@@ -460,14 +460,19 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
         };
     }
 
-    private void setPlayerToSeeBoundingBox(UUID uuid) {
-        boolean removeBox = false;
-        if (this.playersSeeBoundingBox.contains(uuid)) {
+    private void setPlayerToSeeBoundingBox(boolean value, UUID uuid) {
+        boolean removeBox = true;
+        if (!value && this.playersSeeBoundingBox.contains(uuid)) {
             this.playersSeeBoundingBox.remove(uuid);
-            removeBox = true;
-        } else this.playersSeeBoundingBox.add(uuid);
+        } else if (value) {
+            this.playersSeeBoundingBox.add(uuid);
+            removeBox = false;
+        }
         if (!this.getWorld().isRemote) {
-            this.writeCustomData(20, buffer -> buffer.writeUniqueId(uuid));
+            this.writeCustomData(20, buffer -> {
+                buffer.writeBoolean(value);
+                buffer.writeUniqueId(uuid);
+            });
             this.markDirty();
         } else if (removeBox) {
             this.removeLinkingBoundingBox();
@@ -478,8 +483,9 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
     public void receiveCustomData(int dataId, PacketBuffer buf) {
         super.receiveCustomData(dataId, buf);
         if (dataId == 20) {
+            final boolean value = buf.readBoolean();
             final UUID uuid = buf.readUniqueId();
-            this.setPlayerToSeeBoundingBox(uuid);
+            this.setPlayerToSeeBoundingBox(value, uuid);
         }
     }
 

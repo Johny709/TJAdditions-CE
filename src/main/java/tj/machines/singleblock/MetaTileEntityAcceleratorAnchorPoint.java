@@ -127,7 +127,7 @@ public class MetaTileEntityAcceleratorAnchorPoint extends MetaTileEntity impleme
                         .addBackgroundTextures(false, TJTextureArea.lang("cover.machine_controller.normal"))
                         .addBackgroundTextures(true, TJTextureArea.lang("cover.machine_controller.inverted")))
                 .widget(new TJToggleButtonWidget(7, 80, 18, 18, TJGuiTextures.TOGGLE_BOX,
-                        () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.setPlayerToSeeBoundingBox(player.getUniqueID()))
+                        () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.setPlayerToSeeBoundingBox(bool, player.getUniqueID()))
                         .addHoverTooltip("tj.multiblock.large_world_accelerator.linking_area_box"))
                 .bindPlayerInventory(player.inventory, GuiTextures.SLOT, 7, 105)
                 .build(this.getHolder(), player);
@@ -148,14 +148,19 @@ public class MetaTileEntityAcceleratorAnchorPoint extends MetaTileEntity impleme
                 : new TextComponentTranslation("machine.universal.linked.entity.null"));
     }
 
-    private void setPlayerToSeeBoundingBox(UUID uuid) {
-        boolean removeBox = false;
-        if (this.playersSeeBoundingBox.contains(uuid)) {
+    private void setPlayerToSeeBoundingBox(boolean value, UUID uuid) {
+        boolean removeBox = true;
+        if (!value && this.playersSeeBoundingBox.contains(uuid)) {
             this.playersSeeBoundingBox.remove(uuid);
-            removeBox = true;
-        } else this.playersSeeBoundingBox.add(uuid);
+        } else if (value) {
+            this.playersSeeBoundingBox.add(uuid);
+            removeBox = false;
+        }
         if (!this.getWorld().isRemote) {
-            this.writeCustomData(20, buffer -> buffer.writeUniqueId(uuid));
+            this.writeCustomData(20, buffer -> {
+                buffer.writeBoolean(value);
+                buffer.writeUniqueId(uuid);
+            });
             this.markDirty();
         } else if (removeBox) {
             this.removeAccelerateAreaBox();
@@ -165,7 +170,7 @@ public class MetaTileEntityAcceleratorAnchorPoint extends MetaTileEntity impleme
     @Override
     public void onRemoval() {
         super.onRemoval();
-        if (this.getWorld().isRemote)
+        if (this.getWorld() != null && this.getWorld().isRemote)
             this.removeAccelerateAreaBox();
     }
 
@@ -214,8 +219,9 @@ public class MetaTileEntityAcceleratorAnchorPoint extends MetaTileEntity impleme
         } else if (dataId == 2) {
             this.tier = buf.readInt();
         } else if (dataId == 20) {
+            final boolean value = buf.readBoolean();
             final UUID uuid = buf.readUniqueId();
-            this.setPlayerToSeeBoundingBox(uuid);
+            this.setPlayerToSeeBoundingBox(value, uuid);
         }
         this.scheduleRenderUpdate();
     }
