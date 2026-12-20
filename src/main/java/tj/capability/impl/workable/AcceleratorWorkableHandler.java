@@ -15,6 +15,7 @@ import net.minecraft.network.PacketBuffer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentTranslation;
@@ -30,7 +31,6 @@ import tj.machines.singleblock.MetaTileEntityAcceleratorAnchorPoint;
 import javax.annotation.Nonnull;
 import java.util.Arrays;
 import java.util.Objects;
-import java.util.stream.IntStream;
 
 import static gregtech.api.unification.material.Materials.UUMatter;
 import static tj.capability.impl.workable.AcceleratorWorkableHandler.AcceleratorMode.*;
@@ -120,10 +120,9 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
 
             case RANDOM_TICK:
                 for (int i = 0; i < this.entityLinkBlockPos.length; i++) {
-                    BlockPos blockPos = this.entityLinkBlockPos[i];
-                    if (blockPos == null)
-                        continue;
-                    MetaTileEntity targetGTTE = BlockMachine.getMetaTileEntity(world, blockPos);
+                    final BlockPos blockPos = this.entityLinkBlockPos[i];
+                    if (blockPos == null) continue;
+                    final MetaTileEntity targetGTTE = BlockMachine.getMetaTileEntity(world, blockPos);
                     if (targetGTTE instanceof MetaTileEntityAcceleratorAnchorPoint) {
                         if (((MetaTileEntityAcceleratorAnchorPoint) targetGTTE).isRedStonePowered()) continue;
                     }
@@ -131,12 +130,11 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
                     for (int x = 0; x < this.area; x++) {
                         for (int y = 0; y < this.area; y++) {
                             IBlockState targetBlock = world.getBlockState(this.cell.setPos(this.cell.getX() + x, this.cell.getY() + y, this.cell.getZ()));
+                            if (!targetBlock.getBlock().getTickRandomly()) continue;
                             final int size = (int) Math.pow(2, this.handler.getTier());
                             for (int j = 0; j < size; j++) {
                                 if (world.rand.nextInt(100) == 0) {
-                                    if (targetBlock.getBlock().getTickRandomly()) {
-                                        targetBlock.getBlock().randomTick(world, this.cell, targetBlock, world.rand);
-                                    }
+                                    targetBlock.getBlock().randomTick(world, this.cell, targetBlock, world.rand);
                                 }
                             }
                         }
@@ -157,34 +155,29 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
     }
 
     public boolean onScrewDriverClick(EntityPlayer playerIn, EnumHand hand, EnumFacing facing, CuboidRayTraceResult hitResult) {
-        String tileMode = "null";
         switch (this.acceleratorMode) {
             case RANDOM_TICK:
                 this.acceleratorMode = TILE_ENTITY;
                 this.energyMultiplier = 1;
                 this.reinitializeEntityLinks(this.handler.getTier());
-                tileMode = "gregtech.machine.world_accelerator.mode.tile";
                 break;
             case TILE_ENTITY:
                 this.acceleratorMode = GT_TILE_ENTITY;
                 this.energyMultiplier = 64;
                 this.reinitializeEntityLinks(1);
-                tileMode = "tj.multiblock.large_world_accelerator.mode.GT";
                 break;
             case GT_TILE_ENTITY:
                 this.acceleratorMode = RANDOM_TICK;
                 this.energyMultiplier = 1;
                 this.reinitializeEntityLinks(this.handler.getTier());
-                tileMode = "gregtech.machine.world_accelerator.mode.entity";
         }
         this.updateEnergyPerTick();
         if (this.linkData != null) {
             this.linkData.setInteger("Size", this.entityLinkBlockPos.length);
             this.linkData.setInteger("I", this.entityLinkBlockPos.length);
         }
-        if (this.metaTileEntity.getWorld().isRemote) {
-            playerIn.sendStatusMessage(new TextComponentTranslation(tileMode), false);
-        }
+        if (!this.metaTileEntity.getWorld().isRemote)
+            playerIn.sendStatusMessage(new TextComponentTranslation(this.acceleratorMode.getName()), false);
         return true;
     }
 
@@ -377,9 +370,21 @@ public class AcceleratorWorkableHandler extends AbstractWorkableHandler<IMachine
         this.updateEnergyPerTick();
     }
 
-    public enum AcceleratorMode {
-        RANDOM_TICK,
-        TILE_ENTITY,
-        GT_TILE_ENTITY
+    public enum AcceleratorMode implements IStringSerializable {
+        RANDOM_TICK("gregtech.machine.world_accelerator.mode.entity"),
+        TILE_ENTITY("gregtech.machine.world_accelerator.mode.tile"),
+        GT_TILE_ENTITY("tj.multiblock.large_world_accelerator.mode.GT");
+
+        private final String locale;
+
+        AcceleratorMode(String locale) {
+            this.locale = locale;
+        }
+
+        @Nonnull
+        @Override
+        public String getName() {
+            return this.locale;
+        }
     }
 }

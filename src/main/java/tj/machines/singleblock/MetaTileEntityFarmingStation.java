@@ -288,7 +288,8 @@ public class MetaTileEntityFarmingStation extends TJTieredWorkableMetaTileEntity
             final double playerZ = player.lastTickPosZ + (player.posZ - player.lastTickPosZ) * partialTicks;
             // offset rendering position relative to player camera position
             GlStateManager.translate(-playerX + pos.getX(), -playerY + pos.getY(), -playerZ + pos.getZ());
-            GlStateManager.color(0, 0, 1.0f, 0.3f);
+            final int color = TJValues.VC[this.getTier()];
+            GlStateManager.color((color >> 16) / 255f, (color >> 8) / 255f, color / 255f, 0.3f);
 
             final int radius = (int) (9 + (2L * this.getTier())) / 2;
             TJRenderUtil.drawCube(radius, -1, radius + 1);

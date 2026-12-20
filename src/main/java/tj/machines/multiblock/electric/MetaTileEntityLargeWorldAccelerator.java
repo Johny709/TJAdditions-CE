@@ -140,16 +140,11 @@ public class MetaTileEntityLargeWorldAccelerator extends TJMultiblockControllerB
     protected void addDisplayText(GUIDisplayBuilder builder) {
         super.addDisplayText(builder);
         if (!this.isStructureFormed()) return;
-        final boolean randomTick = this.workableHandler.getAcceleratorMode() == AcceleratorWorkableHandler.AcceleratorMode.RANDOM_TICK;
-        final boolean tileEntity = this.workableHandler.getAcceleratorMode() == AcceleratorWorkableHandler.AcceleratorMode.TILE_ENTITY;
         builder.addVoltageInLine(this.inputEnergyContainer)
                 .addVoltageTierLine(this.tier)
                 .addEnergyInputLine(this.inputEnergyContainer, this.workableHandler.getEnergyPerTick(), this.workableHandler.getMaxProgress())
                 .addFluidInputLine(this.importFluidTank, UUMATTER, this.workableHandler.getFluidConsumption(), this.workableHandler.getMaxProgress())
-                .customLine(text -> text.addTextComponent(randomTick ?
-                        new TextComponentTranslation("gregtech.machine.world_accelerator.mode.entity") :
-                        tileEntity ? new TextComponentTranslation("gregtech.machine.world_accelerator.mode.tile") :
-                                new TextComponentTranslation("tj.multiblock.large_world_accelerator.mode.GT")))
+                .addTranslationLine(this.workableHandler.getAcceleratorMode().getName())
                 .addIsWorkingLine(this.workableHandler.isWorkingEnabled(), this.workableHandler.isActive(), this.workableHandler.getProgress(),
                         this.workableHandler.getMaxProgress());
     }
