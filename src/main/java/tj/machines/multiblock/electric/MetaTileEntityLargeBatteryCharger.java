@@ -424,12 +424,16 @@ public class MetaTileEntityLargeBatteryCharger extends TJMultiblockControllerBas
     }
 
     private void setPlayerToSeeBoundingBox(UUID uuid) {
+        boolean removeBox = false;
         if (this.playersSeeBoundingBox.contains(uuid)) {
             this.playersSeeBoundingBox.remove(uuid);
+            removeBox = true;
         } else this.playersSeeBoundingBox.add(uuid);
         if (!this.getWorld().isRemote) {
             this.writeCustomData(20, buffer -> buffer.writeUniqueId(uuid));
             this.markDirty();
+        } else if (removeBox) {
+            this.removeLinkingBoundingBox();
         } else this.initializeLinkingBoundingBox();
     }
 
@@ -440,13 +444,6 @@ public class MetaTileEntityLargeBatteryCharger extends TJMultiblockControllerBas
             final UUID uuid = buf.readUniqueId();
             this.setPlayerToSeeBoundingBox(uuid);
         }
-    }
-
-    @Override
-    public void onAttached() {
-        super.onAttached();
-        if (this.getWorld() != null && this.getWorld().isRemote)
-            this.initializeLinkingBoundingBox();
     }
 
     @Override

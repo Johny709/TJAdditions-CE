@@ -289,12 +289,16 @@ public class MetaTileEntityVoidLargeAdvancedChunkMiner extends TJMultiblockContr
     }
 
     private void setPlayerToSeeBoundingBox(UUID uuid) {
+        boolean removeBox = false;
         if (this.playersSeeBoundingBox.contains(uuid)) {
             this.playersSeeBoundingBox.remove(uuid);
+            removeBox = true;
         } else this.playersSeeBoundingBox.add(uuid);
         if (!this.getWorld().isRemote) {
             this.writeCustomData(20, buffer -> buffer.writeUniqueId(uuid));
             this.markDirty();
+        } else if (removeBox) {
+            this.removeMiningAreaBoundingBox();
         } else this.initializeMiningAreaBoundingBox();
     }
 
@@ -307,13 +311,6 @@ public class MetaTileEntityVoidLargeAdvancedChunkMiner extends TJMultiblockContr
         } else if (dataId == 21) {
             this.tier = buf.readInt();
         }
-    }
-
-    @Override
-    public void onAttached() {
-        super.onAttached();
-        if (this.getWorld() != null && this.getWorld().isRemote)
-            this.initializeMiningAreaBoundingBox();
     }
 
     @Override
