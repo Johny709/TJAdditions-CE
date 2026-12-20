@@ -240,7 +240,7 @@ public class MetaTileEntityFarmingStation extends TJTieredWorkableMetaTileEntity
         if (!this.getWorld().isRemote) {
             this.writeCustomData(20, buffer -> buffer.writeUniqueId(uuid));
             this.markDirty();
-        }
+        } else this.initializeHarvestRangeBox();
     }
 
     @Override
@@ -271,8 +271,7 @@ public class MetaTileEntityFarmingStation extends TJTieredWorkableMetaTileEntity
         final String key = this.getMetaFullName() + "." + this.getPos() + "." + this.getWorld().provider.getDimension();
         RenderEventHandler.addToRenderWorldLastEvent(key, event -> {
             final EntityPlayer player = Minecraft.getMinecraft().player;
-            if (player == null) return;
-            if (!this.playersSeeBoundingBox.contains(player.getUniqueID())) return;
+            if (player == null || !this.playersSeeBoundingBox.contains(player.getUniqueID())) return;
             if (player.getEntityWorld().provider.getDimension() != this.getWorld().provider.getDimension()) return;
 
             GlStateManager.pushMatrix();
