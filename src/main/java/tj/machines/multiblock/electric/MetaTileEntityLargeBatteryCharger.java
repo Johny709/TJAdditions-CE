@@ -165,12 +165,12 @@ public class MetaTileEntityLargeBatteryCharger extends TJMultiblockControllerBas
                     .setTextResponder(this.workableHandler::renameLink)
                     .setMaxStringLength(256);
 
-            final PanelWidgetGroup playerSearchPanel = new PanelWidgetGroup(112, 47, 60, 92, BORDERED_BACKGROUND);
-            final PanelWidgetGroup playerRenamePanel = new PanelWidgetGroup(0, 61, 182, 60, BORDERED_BACKGROUND);
+            final PanelWidgetGroup playerSearchPanel = TJGuiUtils.createSearchFlagPanel(patternFlags);
+            final PanelWidgetGroup entityRenamePanel = this.createEntityRenamePanel(textFieldWidgetRename);
             tab.add(new ScrollingWidgetGroup<>(10, -11, 185, 142)
                     .setResetScrollOnSizeChange(true)
                     .addSubWidget(new AdvancedDisplayWidget(0, 0, this.addDisplayLinkedPlayersText(searchResults, patternFlags, search), 0xFFFFFF)
-                            .addClickHandler(this.handleLinkedPlayersClick(playerRenamePanel, textFieldWidgetRename))
+                            .addClickHandler(this.handleLinkedPlayersClick(entityRenamePanel, textFieldWidgetRename))
                             .setMaxWidthLimit(180)));
             tab.add(new TJToggleButtonWidget(175, this.getOffsetY(76), 18, 18, playerSearchPanel::isPanelOpen,
                     (BooleanConsumer) value -> {
@@ -192,14 +192,13 @@ public class MetaTileEntityLargeBatteryCharger extends TJMultiblockControllerBas
             tab.add(new TJToggleButtonWidget(175, 133, 18, 18, TJGuiTextures.TOGGLE_BOX,
                     () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.setPlayerToSeeBoundingBox(player.getUniqueID()))
                     .addHoverTooltip("tj.multiblock.large_world_accelerator.linking_area_box"));
-            TJGuiUtils.addSearchTextWidgets(playerSearchPanel, patternFlags);
-            this.createPlayerRenamePanel(playerRenamePanel, textFieldWidgetRename);
             tab.add(playerSearchPanel);
-            tab.add(playerRenamePanel);
+            tab.add(entityRenamePanel);
         });
     }
 
-    private void createPlayerRenamePanel(PanelWidgetGroup entityRenamePanel, NewTextFieldWidget<?> textFieldRename) {
+    private PanelWidgetGroup createEntityRenamePanel(NewTextFieldWidget<?> textFieldRename) {
+        final PanelWidgetGroup entityRenamePanel = new PanelWidgetGroup(0, 61, 182, 60, BORDERED_BACKGROUND);
         entityRenamePanel.addWidget(new TJToggleButtonWidget(10, 35, 81, 18, () -> false, (BooleanConsumer) b ->
                 entityRenamePanel.closePanel())
                 .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("machine.universal.cancel")));
@@ -214,6 +213,7 @@ public class MetaTileEntityLargeBatteryCharger extends TJMultiblockControllerBas
             textList.add(new TextComponentTranslation("machine.universal.renaming", entry));
         }, 0x404040));
         entityRenamePanel.addWidget(textFieldRename);
+        return entityRenamePanel;
     }
 
     @Override

@@ -544,7 +544,8 @@ public final class TJGuiUtils {
         return failPanel;
     }
 
-    public static void addSearchTextWidgets(PanelWidgetGroup widgetGroup, int[] patternFlags) {
+    public static PanelWidgetGroup createSearchFlagPanel(int[] patternFlags) {
+        final PanelWidgetGroup widgetGroup = new PanelWidgetGroup(112, 47, 60, 92, BORDERED_BACKGROUND);
         widgetGroup.addWidget(new TJImageWidget(3, 71, 54, 18, DISPLAY));
         widgetGroup.addWidget(new AdvancedTextWidget(5, 76, textList ->
                 textList.add(new TextComponentTranslation("string.regex.flag", TJValues.getFlags(patternFlags))), 0x404040));
@@ -596,6 +597,7 @@ public final class TJGuiUtils {
                 .addHoverTooltip("string.regex.pattern.unicode_character_class")
                 .setButtonSupplier(() -> patternFlags[8] != 0)
                 .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("string.regex.pattern.unicode_character_class.flag")));
+        return widgetGroup;
     }
 
     @SideOnly(Side.CLIENT)

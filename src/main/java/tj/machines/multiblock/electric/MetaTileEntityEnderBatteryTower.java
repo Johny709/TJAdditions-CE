@@ -172,9 +172,9 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
                 .setTextId(player.getUniqueID().toString())
                 .setMaxStringLength(256);
 
-        final PanelWidgetGroup channelSearchPanel = new PanelWidgetGroup(112, 47, 60, 92, BORDERED_BACKGROUND);
-        final PanelWidgetGroup channelRenamePanel = new PanelWidgetGroup(0, 61, 182, 60, BORDERED_BACKGROUND);
-        final PanelWidgetGroup channelAddPanel = new PanelWidgetGroup(0, 61, 182, 60, BORDERED_BACKGROUND);
+        final PanelWidgetGroup channelSearchPanel = TJGuiUtils.createSearchFlagPanel(patternFlags[0]);
+        final PanelWidgetGroup channelRenamePanel = this.createChannelRenamePanel(textFieldRename);
+        final PanelWidgetGroup channelAddPanel = this.createChannelAddPanel(textFieldAdd);
         final PanelWidgetGroup failPanel = TJGuiUtils.createFailPanel(player);
         tab.add(new ScrollingWidgetGroup<>(10, 34, 185, 96)
                 .addSubWidget(new AdvancedDisplayWidget(2, 3, this.addChannelDisplayText(searchResults, patternFlags, search),
@@ -254,16 +254,14 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
         }).addHoverTooltip("machine.universal.toggle.add.channel")
                 .addToggleTextures(TOGGLE_DISPLAY, TJTextureArea.text("O")));
         this.addWidgets(tab::add);
-        TJGuiUtils.addSearchTextWidgets(channelSearchPanel, patternFlags[0]);
-        this.createChannelRenamePanel(channelRenamePanel, textFieldRename);
-        this.createChannelAddPanel(channelAddPanel, textFieldAdd);
         tab.add(channelSearchPanel);
         tab.add(channelRenamePanel);
         tab.add(channelAddPanel);
         tab.add(failPanel);
     }
 
-    private void createChannelRenamePanel(PanelWidgetGroup channelRenamePanel, NewTextFieldWidget<?> textFieldRename) {
+    private PanelWidgetGroup createChannelRenamePanel(NewTextFieldWidget<?> textFieldRename) {
+        final PanelWidgetGroup channelRenamePanel = new PanelWidgetGroup(0, 61, 182, 60, BORDERED_BACKGROUND);
         channelRenamePanel.addWidget(new TJToggleButtonWidget(10, 35, 81, 18, () -> false,
                 (BooleanConsumer) b -> channelRenamePanel.closePanel())
                 .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("machine.universal.cancel")));
@@ -277,9 +275,11 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
             textList.add(new TextComponentTranslation("machine.universal.renaming", entry));
         }, 0x404040));
         channelRenamePanel.addWidget(textFieldRename);
+        return channelRenamePanel;
     }
 
-    private void createChannelAddPanel(PanelWidgetGroup channelAddPanel, NewTextFieldWidget<?> textFieldAdd) {
+    private PanelWidgetGroup createChannelAddPanel(NewTextFieldWidget<?> textFieldAdd) {
+        final PanelWidgetGroup channelAddPanel = new PanelWidgetGroup(0, 61, 182, 60, BORDERED_BACKGROUND);
         channelAddPanel.addWidget(new TJToggleButtonWidget(10, 35, 81, 18, () -> false,
                 (BooleanConsumer) b -> channelAddPanel.closePanel())
                 .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("machine.universal.cancel")));
@@ -290,6 +290,7 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
         channelAddPanel.addWidget(new AdvancedTextWidget(55, 4, textList ->
                 textList.add(new TextComponentTranslation("machine.universal.toggle.add.channel")), 0x404040));
         channelAddPanel.addWidget(textFieldAdd);
+        return channelAddPanel;
     }
 
     private void createFrequencyTab(List<Widget> tab,
@@ -312,13 +313,14 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
                 .setTextId(player.getUniqueID().toString())
                 .setMaxStringLength(256);
 
-        final PanelWidgetGroup frequencySearchPanel = new PanelWidgetGroup(112, 47, 60, 92, BORDERED_BACKGROUND);
-        final PanelWidgetGroup frequencyRenamePanel = new PanelWidgetGroup(0, 61, 182, 60, BORDERED_BACKGROUND);
-        final PanelWidgetGroup frequencyAddPanel = new PanelWidgetGroup(0, 61, 182, 60, BORDERED_BACKGROUND);
-        final PanelWidgetGroup playerSearchPanel = new PanelWidgetGroup(117, 25, 60, 92, BORDERED_BACKGROUND);
-        final PanelWidgetGroup allowedPlayersPanel = new PanelWidgetGroup(0, 38, 182, 130, BORDERED_BACKGROUND);
-        final PanelWidgetGroup playerPermissionPanel = new PanelWidgetGroup(0, 0, 182, 100, BORDERED_BACKGROUND);
+        final PanelWidgetGroup frequencySearchPanel = TJGuiUtils.createSearchFlagPanel(patternFlags[1]);
+        final PanelWidgetGroup frequencyRenamePanel = this.createFrequencyRenamePanel(textFieldRename);
+        final PanelWidgetGroup frequencyAddPanel = this.createFrequencyAddPanel(textFieldAdd);
+        final PanelWidgetGroup playerSearchPanel = TJGuiUtils.createSearchFlagPanel(patternFlags[2]);
+        final PanelWidgetGroup playerPermissionPanel = this.createPlayerPermissionPanel(playerUUID);
         final PanelWidgetGroup failPanel = TJGuiUtils.createFailPanel(player);
+        final PanelWidgetGroup allowedPlayersPanel = this.createAllowedPlayersPanel(playerPermissionPanel, playerSearchPanel, failPanel,
+                player, searchResults, patternFlags, search, playerUUID);
         tab.add(new ScrollingWidgetGroup<>(10, 11, 185, 119)
                 .addSubWidget(new AdvancedDisplayWidget(2, 3, this.addFrequencyDisplayText(searchResults, patternFlags, search), 0xFFFFFF)
                         .setMaxWidthLimit(180)
@@ -391,13 +393,6 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
         }).addHoverTooltip("machine.universal.search.settings")
                 .addToggleTextures(TOGGLE_BUTTON_BACK, // infinity bimetal gear
                         TJTextureArea.item(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11))));
-        TJGuiUtils.addSearchTextWidgets(frequencySearchPanel, patternFlags[1]);
-        this.createFrequencyRenamePanel(frequencyRenamePanel, textFieldRename);
-        this.createFrequencyAddPanel(frequencyAddPanel, textFieldAdd);
-        TJGuiUtils.addSearchTextWidgets(playerSearchPanel, patternFlags[2]);
-        this.createAllowedPlayersPanel(allowedPlayersPanel, playerPermissionPanel, playerSearchPanel, failPanel,
-                player, searchResults, patternFlags, search, playerUUID);
-        this.createPlayerPermissionPanel(playerPermissionPanel, playerUUID);
         tab.add(frequencySearchPanel);
         tab.add(frequencyRenamePanel);
         tab.add(frequencyAddPanel);
@@ -407,7 +402,8 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
         tab.add(failPanel);
     }
 
-    private void createFrequencyRenamePanel(PanelWidgetGroup frequencyRenamePanel, NewTextFieldWidget<?> textFieldRename) {
+    private PanelWidgetGroup createFrequencyRenamePanel(NewTextFieldWidget<?> textFieldRename) {
+        final PanelWidgetGroup frequencyRenamePanel = new PanelWidgetGroup(0, 61, 182, 60, BORDERED_BACKGROUND);
         frequencyRenamePanel.addWidget(new TJToggleButtonWidget(10, 35, 81, 18, () -> false, (BooleanConsumer) b ->
                 frequencyRenamePanel.closePanel())
                 .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("machine.universal.cancel")));
@@ -422,9 +418,11 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
             textList.add(new TextComponentTranslation("machine.universal.renaming", entry));
         }, 0x404040));
         frequencyRenamePanel.addWidget(textFieldRename);
+        return frequencyRenamePanel;
     }
 
-    private void createFrequencyAddPanel(PanelWidgetGroup frequencyAddPanel, NewTextFieldWidget<?> textFieldAdd) {
+    private PanelWidgetGroup createFrequencyAddPanel(NewTextFieldWidget<?> textFieldAdd) {
+        final PanelWidgetGroup frequencyAddPanel = new PanelWidgetGroup(0, 61, 182, 60, BORDERED_BACKGROUND);
         frequencyAddPanel.addWidget(new TJToggleButtonWidget(10, 35, 81, 18, () -> false,
                 (BooleanConsumer) b -> frequencyAddPanel.closePanel())
                 .addToggleTextures(TOGGLE_BUTTON_BACK, TJTextureArea.lang("machine.universal.cancel")));
@@ -436,24 +434,25 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
         frequencyAddPanel.addWidget(new AdvancedTextWidget(55, 4, textList ->
                 textList.add(new TextComponentTranslation("machine.universal.toggle.add.frequency")), 0x404040));
         frequencyAddPanel.addWidget(textFieldAdd);
+        return frequencyAddPanel;
     }
 
-    private void createAllowedPlayersPanel(PanelWidgetGroup allowedPlayersPanel,
-                                           PanelWidgetGroup playerPermissionPanel,
-                                           PanelWidgetGroup playerSearchPanel,
-                                           PanelWidgetGroup failPanel,
-                                           EntityPlayer player,
-                                           int[] searchResults,
-                                           int[][] patternFlags,
-                                           String[] search,
-                                           ObjectReference<UUID> playerUUID) {
+    private PanelWidgetGroup createAllowedPlayersPanel(PanelWidgetGroup playerPermissionPanel,
+                                                       PanelWidgetGroup playerSearchPanel,
+                                                       PanelWidgetGroup failPanel,
+                                                       EntityPlayer player,
+                                                       int[] searchResults,
+                                                       int[][] patternFlags,
+                                                       String[] search,
+                                                       ObjectReference<UUID> playerUUID) {
+        final PanelWidgetGroup allowedPlayersPanel = new PanelWidgetGroup(0, 38, 182, 130, BORDERED_BACKGROUND);
         allowedPlayersPanel.addWidget(new TJImageWidget(3, 25, 176, 80, MULTIBLOCK_DISPLAY_BASE));
         allowedPlayersPanel.addWidget(new ButtonWidget<>(166, 4, 12, 12, "", clickData -> allowedPlayersPanel.closePanel())
                 .addHoverTooltip("tj.machine.universal.close_panel")
                 .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID));
         allowedPlayersPanel.addWidget(new ScrollingWidgetGroup<>(3, 25, 178, 80)
                 .addSubWidget(new AdvancedDisplayWidget(2, 3, this.addPlayerDisplayText(searchResults, patternFlags, search),
-                        0xFFFFFF).setMaxWidthLimit(180)
+                        0xFFFFFF).setMaxWidthLimit(173)
                         .addClickHandler((componentData, clickData) -> {
                             final String[] components = componentData.split(":");
                             if (this.getEnderProfile().getOwner() != null && this.getEnderProfile().getOwner().toString().equals(components[1])) {
@@ -473,7 +472,7 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
                         })));
         allowedPlayersPanel.addWidget(new AdvancedTextWidget(10, 4, textList ->
                 textList.add(new TextComponentTranslation("metaitem.ender_cover.allowed_players", this.frequency)), 0x404040));
-        allowedPlayersPanel.addWidget(new NewTextFieldWidget<>(30, 106, 112, 18, true)
+        allowedPlayersPanel.addWidget(new NewTextFieldWidget<>(30, 106, 106, 18, true)
                 .setValidator(TJValues::validatorAny)
                 .setTextResponder((result, id) -> search[2] = result)
                 .setBackgroundText("machine.universal.search")
@@ -491,9 +490,11 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
                 }).addHoverTooltip("machine.universal.search.settings")
                 .addToggleTextures(TOGGLE_BUTTON_BACK, // infinity bimetal gear
                         TJTextureArea.item(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11))));
+        return allowedPlayersPanel;
     }
 
-    private void createPlayerPermissionPanel(PanelWidgetGroup playerPermissionPanel, ObjectReference<UUID> playerUUID) {
+    private PanelWidgetGroup createPlayerPermissionPanel(ObjectReference<UUID> playerUUID) {
+        final PanelWidgetGroup playerPermissionPanel = new PanelWidgetGroup(0, 0, 182, 100, BORDERED_BACKGROUND);
         playerPermissionPanel.addWidget(new AdvancedTextWidget(10, 4, textList ->
                 textList.add(new TextComponentTranslation("metaitem.ender_cover.edit_permission", playerUUID.getValue())), 0x404040));
         playerPermissionPanel.addWidget(new ButtonWidget<>(166, 4, 12, 12, "", clickData ->
@@ -503,53 +504,53 @@ public class MetaTileEntityEnderBatteryTower extends ExtendableMultiblockControl
         playerPermissionPanel.addWidget(new TJToggleButtonWidget(3, 25, 88, 18,
                 () -> this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.CAN_SEE_ENTRIES) != 0,
                 (toggle, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.CAN_SEE_ENTRIES, toggle ? 1 : 0))
-                .addToggleTextures(TOGGLE_BUTTON_BACK)
                 .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.false"))
                 .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.true"))
-                .addHoverTooltip("metaitem.ender_cover.permission.0"));
+                .addHoverTooltip("metaitem.ender_cover.permission.0")
+                .addToggleTextures(TOGGLE_BUTTON_BACK));
         playerPermissionPanel.addWidget(new TJToggleButtonWidget(91, 25, 88, 18,
                 () -> this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.CAN_MODIFY_ENTRIES) != 0,
                 (toggle, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.CAN_MODIFY_ENTRIES, toggle ? 1 : 0))
-                .addToggleTextures(TOGGLE_BUTTON_BACK)
                 .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.false"))
                 .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.true"))
-                .addHoverTooltip("metaitem.ender_cover.permission.1"));
+                .addHoverTooltip("metaitem.ender_cover.permission.1")
+                .addToggleTextures(TOGGLE_BUTTON_BACK));
         playerPermissionPanel.addWidget(new TJToggleButtonWidget(3, 43, 88, 18,
                 () -> this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.CAN_USE_ENTRY) != 0,
                 (toggle, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.CAN_USE_ENTRY, toggle ? 1 : 0))
-                .addToggleTextures(TOGGLE_BUTTON_BACK)
                 .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.false"))
                 .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.true"))
-                .addHoverTooltip("metaitem.ender_cover.permission.2"));
+                .addHoverTooltip("metaitem.ender_cover.permission.2")
+                .addToggleTextures(TOGGLE_BUTTON_BACK));
         playerPermissionPanel.addWidget(new TJToggleButtonWidget(91, 43, 88, 18,
                 () -> this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.CAN_SEE_CHANNELS) != 0,
                 (toggle, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.CAN_SEE_CHANNELS, toggle ? 1 : 0))
-                .addToggleTextures(TOGGLE_BUTTON_BACK)
                 .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.false"))
                 .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.true"))
-                .addHoverTooltip("metaitem.ender_cover.permission.3"));
+                .addHoverTooltip("metaitem.ender_cover.permission.3")
+                .addToggleTextures(TOGGLE_BUTTON_BACK));
         playerPermissionPanel.addWidget(new TJToggleButtonWidget(3, 61, 88, 18,
                 () -> this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.CAN_MODIFY_CHANNELS) != 0,
                 (toggle, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.CAN_MODIFY_CHANNELS, toggle ? 1 : 0))
-                .addToggleTextures(TOGGLE_BUTTON_BACK)
                 .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.false"))
                 .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.true"))
-                .addHoverTooltip("metaitem.ender_cover.permission.4"));
+                .addHoverTooltip("metaitem.ender_cover.permission.4")
+                .addToggleTextures(TOGGLE_BUTTON_BACK));
         playerPermissionPanel.addWidget(new TJToggleButtonWidget(91, 61, 88, 18,
                 () -> this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.CAN_USE_CHANNEL) != 0,
                 (toggle, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.CAN_USE_CHANNEL, toggle ? 1 : 0))
-                .addToggleTextures(TOGGLE_BUTTON_BACK)
                 .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.false"))
                 .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.true"))
-                .addHoverTooltip("metaitem.ender_cover.permission.5"));
+                .addHoverTooltip("metaitem.ender_cover.permission.5")
+                .addToggleTextures(TOGGLE_BUTTON_BACK));
         playerPermissionPanel.addWidget(new NewTextFieldWidget<>(5, 79, 174, 18, true,
                 () -> String.valueOf(this.getEnderProfile().getPermission(playerUUID.getValue(), EnderCoverProfile.MAX_THROUGHPUT)),
                 (text, id) -> this.getEnderProfile().setPermission(playerUUID.getValue(), EnderCoverProfile.MAX_THROUGHPUT, Long.parseLong(text)))
                 .setValidator(TJValues::validatorPositiveNumber)
                 .addHoverTooltip("metaitem.ender_cover.permission.6")
                 .setUpdateOnTyping(true));
+        return playerPermissionPanel;
     }
-
     private Consumer<GUIDisplayBuilder> addChannelDisplayText(int[] searchResults, int[][] patternFlags, String[] search) {
         return (builder) -> {
             int results = 0;

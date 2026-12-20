@@ -277,7 +277,7 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
                 .setTextResponder(this.workableHandler::renameLink)
                 .setMaxStringLength(256);
 
-        final PanelWidgetGroup entitySearchPanel = new PanelWidgetGroup(112, 47, 60, 92, BORDERED_BACKGROUND);
+        final PanelWidgetGroup entitySearchPanel = TJGuiUtils.createSearchFlagPanel(patternFlags);
         final PanelWidgetGroup entityRenamePanel = this.createEntityRenamePanel(textFieldWidgetRename);
         final PanelWidgetGroup artifactPanel = this.createArtifactInventoryPanel();
         tab.add(new ScrollingWidgetGroup<>(10, -11, 185, 142)
@@ -314,7 +314,6 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
         tab.add(new TJToggleButtonWidget(175, 133, 18, 18, TJGuiTextures.TOGGLE_BOX,
                 () -> this.playersSeeBoundingBox.contains(player.getUniqueID()), bool -> this.setPlayerToSeeBoundingBox(player.getUniqueID()))
                 .addHoverTooltip("tj.multiblock.large_world_accelerator.linking_area_box"));
-        TJGuiUtils.addSearchTextWidgets(entitySearchPanel, patternFlags);
         tab.add(entitySearchPanel);
         tab.add(entityRenamePanel);
         tab.add(artifactPanel);
