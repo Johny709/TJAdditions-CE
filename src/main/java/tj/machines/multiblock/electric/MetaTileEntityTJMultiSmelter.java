@@ -18,6 +18,7 @@ import gregtech.api.recipes.RecipeMap;
 import gregtech.api.recipes.RecipeMaps;
 import gregtech.api.render.ICubeRenderer;
 import gregtech.api.render.Textures;
+import gregtech.api.util.ActiveBlockStateHelper;
 import gregtech.common.blocks.BlockFireboxCasing;
 import gregtech.common.blocks.BlockMetalCasing;
 import gregtech.common.blocks.BlockWireCoil;
@@ -129,6 +130,7 @@ public class MetaTileEntityTJMultiSmelter extends TJMultiblockControllerBase imp
     @Override
     protected void formStructure(PatternMatchContext context) {
         super.formStructure(context);
+        this.activeStates.clear();
         this.activeStates.addAll(context.getOrDefault("coilPos", new HashSet<>()));
         this.workableHandler.initialize(this.getAbilities(IMPORT_ITEMS).size());
         this.coilLevel = context.getOrDefault("coilLevel", 0);
@@ -139,11 +141,16 @@ public class MetaTileEntityTJMultiSmelter extends TJMultiblockControllerBase imp
             this.maxVoltage += this.maxVoltage / Integer.MAX_VALUE;
             this.tier = TJUtility.getTierByVoltage(this.maxVoltage); // correct tier for post MAX
         }
+        if (this.workableHandler.isActive()) {
+            replaceCoilsAsActive(true);
+        }
     }
 
     @Override
     public void invalidateStructure() {
+        replaceCoilsAsActive(false);
         super.invalidateStructure();
+
         this.activeStates.clear();
         this.coilEnergyDiscount = 0;
         this.coilLevel = 0;
@@ -159,62 +166,18 @@ public class MetaTileEntityTJMultiSmelter extends TJMultiblockControllerBase imp
         TJTextures.TJ_LOGO.renderSided(EnumFacingHelper.getLeftFacingFrom(this.getFrontFacing()), renderState, translation, pipeline);
         TJTextures.TJ_LOGO.renderSided(EnumFacingHelper.getRightFacingFrom(this.getFrontFacing()), renderState, translation, pipeline);
     }
+    private void replaceCoilsAsActive(boolean active) {
+        ActiveBlockStateHelper.setActive(getWorld(), activeStates, BlockFireboxCasing.ACTIVE, active,
+                state -> state.getBlock() instanceof BlockWireCoil);
 
-    @Override
-    public void writeInitialSyncData(PacketBuffer buf) {
-        super.writeInitialSyncData(buf);
-        this.writeActiveBlockPacket(buf, this.workableHandler.isActive());
+        ActiveBlockStateHelper.setActive(getWorld(), activeStates, GAHeatingCoil.ACTIVE, active,
+                state -> state.getBlock() instanceof GAHeatingCoil);
     }
-
-    @Override
-    public void receiveInitialSyncData(PacketBuffer buf) {
-        super.receiveInitialSyncData(buf);
-        this.readActiveBlockPacket(buf);
-    }
-
-    @Override
-    public void receiveCustomData(int dataId, PacketBuffer buf) {
-        super.receiveCustomData(dataId, buf);
-        if (dataId == 128) {
-            this.readActiveBlockPacket(buf);
-        }
-    }
-
-    private void writeActiveBlockPacket(PacketBuffer buffer, boolean isActive) {
-        buffer.writeBoolean(isActive);
-        buffer.writeInt(this.activeStates.size());
-        for (BlockPos pos : this.activeStates) {
-            buffer.writeBlockPos(pos);
-        }
-    }
-
-    private void readActiveBlockPacket(PacketBuffer buffer) {
-        boolean isActive = buffer.readBoolean();
-        int size = buffer.readInt();
-        for (int i = 0; i < size; i++) {
-            BlockPos pos = buffer.readBlockPos();
-            IBlockState state = this.getWorld().getBlockState(pos);
-            Block block = state.getBlock();
-            if (block instanceof BlockWireCoil) {
-                state = state.withProperty(BlockFireboxCasing.ACTIVE, isActive);
-                this.getWorld().setBlockState(pos, state);
-            } else if (block instanceof GAHeatingCoil) {
-                state = state.withProperty(GAHeatingCoil.ACTIVE, isActive);
-                this.getWorld().setBlockState(pos, state);
-            }
-        }
-    }
-
-    private void replaceCoilsAsActive(boolean isActive) {
-        this.writeCustomData(128, buffer -> this.writeActiveBlockPacket(buffer, isActive));
-    }
-
     @Override
     public void onRemoval() {
+        replaceCoilsAsActive(false);
+        activeStates.clear();
         super.onRemoval();
-        if (!this.getWorld().isRemote) {
-            this.replaceCoilsAsActive(false);
-        }
     }
 
     @Override
