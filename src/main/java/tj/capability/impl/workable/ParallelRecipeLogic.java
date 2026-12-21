@@ -16,7 +16,6 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidTank;
-import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import tj.capability.*;
 import tj.capability.impl.handler.IRecipeHandler;
@@ -29,7 +28,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static net.minecraft.item.ItemStack.areItemStacksEqual;
 
 public class ParallelRecipeLogic<R extends IRecipeHandler> extends AbstractParallelWorkableHandler<R> implements IParallelItemFluidHandlerInfo {
 
@@ -45,17 +43,12 @@ public class ParallelRecipeLogic<R extends IRecipeHandler> extends AbstractParal
     private int[] itemOutputIndex = new int[1];
     private int[] fluidOutputIndex = new int[1];
     private boolean[] recipeLock = new boolean[1];
-    private boolean[] recipeRecheck = new boolean[1];
-    private ItemStack[] lastItemInputs;
-    private ItemStack[][] lastItemInputsMatrix;
-    private FluidStack[] lastFluidInputs;
     private boolean distinctRecipes;
     private boolean voidingItems;
     private boolean voidingFluids;
 
     public ParallelRecipeLogic(MetaTileEntity metaTileEntity) {
         super(metaTileEntity);
-        Arrays.fill(this.recipeRecheck, true);
         this.occupiedRecipes.add(0, null);
         this.itemInputs.put(0, new ArrayList<>());
         this.itemOutputs.put(0, new ArrayList<>());
@@ -71,7 +64,6 @@ public class ParallelRecipeLogic<R extends IRecipeHandler> extends AbstractParal
         this.itemOutputIndex = Arrays.copyOf(this.itemOutputIndex, this.size);
         this.fluidOutputIndex = Arrays.copyOf(this.fluidOutputIndex, this.size);
         this.recipeLock = Arrays.copyOf(this.recipeLock, this.size);
-        this.recipeRecheck = Arrays.copyOf(this.recipeRecheck, this.size);
         if (remove) {
             this.itemInputs.remove(i);
             this.itemOutputs.remove(i);
@@ -90,10 +82,6 @@ public class ParallelRecipeLogic<R extends IRecipeHandler> extends AbstractParal
     @Override
     public void invalidate() {
         Arrays.fill(this.lastInputIndex, 0);
-        Arrays.fill(this.recipeRecheck, true);
-        this.lastItemInputs = null;
-        this.lastItemInputsMatrix = null;
-        this.lastFluidInputs = null;
     }
 
     @Override
@@ -102,32 +90,18 @@ public class ParallelRecipeLogic<R extends IRecipeHandler> extends AbstractParal
         IItemHandlerModifiable itemInputs;
         if (this.isDistinct) {
             itemInputs = this.handler.getInputBus(this.lastInputIndex[i]);
-            recipe = this.trySearchForRecipeDistinct(itemInputs, this.lastInputIndex[i], i);
+            recipe = this.trySearchForRecipe(itemInputs, i);
             if (recipe == null) for (int j = 0; j < this.busCount; j++) {
                 if (j == this.lastInputIndex[i]) continue;
                 itemInputs = this.handler.getInputBus(j);
-                if ((recipe = this.trySearchForRecipeDistinct(itemInputs, j, i)) != null) {
+                if ((recipe = this.trySearchForRecipe(itemInputs, i)) != null) {
                     this.lastInputIndex[i] = j;
                     break;
                 }
             }
         } else {
             itemInputs = this.handler.getImportItemInventory();
-            if (this.recipeLock[i]) {
-                recipe = this.occupiedRecipes.get(i);
-            } else if (this.distinctRecipes) {
-                recipe = this.recipeLRUCache.get(itemInputs, this.handler.getImportFluidTank(), i, this.occupiedRecipes);
-            } else recipe = this.recipeLRUCache.get(itemInputs, this.handler.getImportFluidTank());
-            if (recipe == null && (this.recipeRecheck[i] || this.checkRecipeInputsDirty(itemInputs, this.handler.getImportFluidTank()))) {
-                this.recipeRecheck[i] = false;
-                if (this.distinctRecipes) {
-                    recipe = ((IRecipeMap) this.handler.getRecipeMap()).findRecipeDistinct(this.handler.getMaxVoltage(), itemInputs, this.handler.getImportFluidTank(), this.getMinTankCapacity(this.handler.getExportFluidTank()), true, this.occupiedRecipes, this.distinctRecipes);
-                } else recipe = this.handler.getRecipeMap().searchRecipe(this.handler.getMaxVoltage(), itemInputs, this.handler.getImportFluidTank(), this.getMinTankCapacity(this.handler.getExportFluidTank()), true);
-                if (recipe != null) {
-                    ((IGTRecipe) recipe).mergeRecipeInputs();
-                    this.recipeLRUCache.put(recipe);
-                }
-            }
+            recipe = this.trySearchForRecipe(itemInputs, i);
         }
         if (recipe != null) {
             this.lastRecipes[i] = recipe;
@@ -191,15 +165,14 @@ public class ParallelRecipeLogic<R extends IRecipeHandler> extends AbstractParal
         return 0;
     }
 
-    private Recipe trySearchForRecipeDistinct(IItemHandlerModifiable itemInputs, int index, int i) {
+    private Recipe trySearchForRecipe(IItemHandlerModifiable itemInputs, int i) {
         Recipe recipe;
         if (this.recipeLock[i]) {
             recipe = this.occupiedRecipes.get(i);
         } else if (this.distinctRecipes) {
             recipe = this.recipeLRUCache.get(itemInputs, this.handler.getImportFluidTank(), i, this.occupiedRecipes);
         } else recipe = this.recipeLRUCache.get(itemInputs, this.handler.getImportFluidTank());
-        if (recipe == null && (this.recipeRecheck[i] || this.checkRecipeInputsDirty(itemInputs, this.handler.getImportFluidTank(), index))) {
-            this.recipeRecheck[i] = false;
+        if (recipe == null) {
             if (this.distinctRecipes) {
                 recipe = ((IRecipeMap) this.handler.getRecipeMap()).findRecipeDistinct(this.handler.getMaxVoltage(), itemInputs, this.handler.getImportFluidTank(), this.getMinTankCapacity(this.handler.getExportFluidTank()), true, this.occupiedRecipes, this.distinctRecipes);
             } else recipe = this.handler.getRecipeMap().searchRecipe(this.handler.getMaxVoltage(), itemInputs, this.handler.getImportFluidTank(), this.getMinTankCapacity(this.handler.getExportFluidTank()), true);
@@ -299,82 +272,6 @@ public class ParallelRecipeLogic<R extends IRecipeHandler> extends AbstractParal
         return this.lastRecipes[i] != null;
     }
 
-    private boolean checkRecipeInputsDirty(IItemHandler itemInputs, IMultipleTankHandler fluidInputs) {
-        boolean shouldRecheckRecipe = false;
-        if (this.lastItemInputs == null || this.lastItemInputs.length != itemInputs.getSlots()) {
-            this.lastItemInputs = new ItemStack[itemInputs.getSlots()];
-            Arrays.fill(this.lastItemInputs, ItemStack.EMPTY);
-        }
-        if (this.lastFluidInputs == null || this.lastFluidInputs.length != fluidInputs.getTanks()) {
-            this.lastFluidInputs = new FluidStack[fluidInputs.getTanks()];
-        }
-        for (int i = 0; i < this.lastItemInputs.length; i++) {
-            final ItemStack currentStack = itemInputs.getStackInSlot(i);
-            final ItemStack lastStack = lastItemInputs[i];
-            if (!areItemStacksEqual(currentStack, lastStack)) {
-                this.lastItemInputs[i] = currentStack.isEmpty() ? ItemStack.EMPTY : currentStack.copy();
-                shouldRecheckRecipe = true;
-            } else if (currentStack.getCount() != lastStack.getCount()) {
-                lastStack.setCount(currentStack.getCount());
-                shouldRecheckRecipe = true;
-            }
-        }
-        for (int i = 0; i < this.lastFluidInputs.length; i++) {
-            final FluidStack currentStack = fluidInputs.getTankAt(i).getFluid();
-            final FluidStack lastStack = this.lastFluidInputs[i];
-            if ((currentStack == null && lastStack != null) ||
-                    (currentStack != null && !currentStack.isFluidEqual(lastStack))) {
-                this.lastFluidInputs[i] = currentStack == null ? null : currentStack.copy();
-                shouldRecheckRecipe = true;
-            } else if (currentStack != null && lastStack != null &&
-                    currentStack.amount != lastStack.amount) {
-                lastStack.amount = currentStack.amount;
-                shouldRecheckRecipe = true;
-            }
-        }
-        return shouldRecheckRecipe;
-    }
-
-    private boolean checkRecipeInputsDirty(IItemHandler itemInputs, IMultipleTankHandler fluidInputs, int index) {
-        boolean shouldRecheckRecipe = false;
-
-        if (this.lastItemInputsMatrix == null || this.lastItemInputsMatrix.length != this.busCount) {
-            this.lastItemInputsMatrix = new ItemStack[this.busCount][];
-        }
-        if (this.lastItemInputsMatrix[index] == null || lastItemInputsMatrix[index].length != itemInputs.getSlots()) {
-            this.lastItemInputsMatrix[index] = new ItemStack[itemInputs.getSlots()];
-            Arrays.fill(this.lastItemInputsMatrix[index], ItemStack.EMPTY);
-        }
-        if (this.lastFluidInputs == null || this.lastFluidInputs.length != fluidInputs.getTanks()) {
-            this.lastFluidInputs = new FluidStack[fluidInputs.getTanks()];
-        }
-        for (int i = 0; i < this.lastItemInputsMatrix[index].length; i++) {
-            final ItemStack currentStack = itemInputs.getStackInSlot(i);
-            final ItemStack lastStack = this.lastItemInputsMatrix[index][i];
-            if (!areItemStacksEqual(currentStack, lastStack)) {
-                this.lastItemInputsMatrix[index][i] = currentStack.isEmpty() ? ItemStack.EMPTY : currentStack.copy();
-                shouldRecheckRecipe = true;
-            } else if (currentStack.getCount() != lastStack.getCount()) {
-                lastStack.setCount(currentStack.getCount());
-                shouldRecheckRecipe = true;
-            }
-        }
-        for (int i = 0; i < this.lastFluidInputs.length; i++) {
-            final FluidStack currentStack = fluidInputs.getTankAt(i).getFluid();
-            final FluidStack lastStack = this.lastFluidInputs[i];
-            if ((currentStack == null && lastStack != null) ||
-                    (currentStack != null && !currentStack.isFluidEqual(lastStack))) {
-                this.lastFluidInputs[i] = currentStack == null ? null : currentStack.copy();
-                shouldRecheckRecipe = true;
-            } else if (currentStack != null && lastStack != null &&
-                    currentStack.amount != lastStack.amount) {
-                lastStack.amount = currentStack.amount;
-                shouldRecheckRecipe = true;
-            }
-        }
-        return shouldRecheckRecipe;
-    }
-
     protected int getMinTankCapacity(IMultipleTankHandler tanks) {
         if (tanks.getTanks() == 0) {
             return 0;
@@ -461,7 +358,6 @@ public class ParallelRecipeLogic<R extends IRecipeHandler> extends AbstractParal
         this.itemOutputIndex = new int[this.size];
         this.fluidOutputIndex = new int[this.size];
         this.recipeLock = new boolean[this.size];
-        this.recipeRecheck = new boolean[this.size];
         this.occupiedRecipes.clear();
         for (int i = 0; i < itemInputIndexList.tagCount(); i++)
             this.itemOutputIndex[i] = itemInputIndexList.getIntAt(i);

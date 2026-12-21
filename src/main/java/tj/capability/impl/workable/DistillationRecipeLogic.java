@@ -35,7 +35,6 @@ public class DistillationRecipeLogic extends BasicRecipeLogic<IDistillationHandl
             } else return false;
         }
         this.lastRecipe = null;
-        this.recipeRecheck = true;
         this.itemOutputIndex = 0;
         this.fluidOutputIndex = 0;
         this.itemInputs.clear();

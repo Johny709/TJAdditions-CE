@@ -10,7 +10,6 @@ import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.NonNullList;
-import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import org.apache.commons.lang3.tuple.Triple;
 import tj.capability.*;
@@ -20,7 +19,6 @@ import tj.util.TJItemUtils;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -31,9 +29,7 @@ public class CrafterRecipeLogic extends AbstractWorkableHandler<IMachineHandler>
     private final List<Int2ObjectMap<Triple<IRecipe, NonNullList<CountableIngredient>, NonNullList<ItemStack>>>> recipeMapList = new ArrayList<>();
     private final List<ItemStack> itemInputs = new ArrayList<>();
     private final List<ItemStack> itemOutputs = new ArrayList<>();
-    private ItemStack[] lastItemInputs;
     private Triple<IRecipe, NonNullList<CountableIngredient>, NonNullList<ItemStack>> currentRecipe;
-    private boolean recipeRecheck;
     private boolean voidOutputs;
     private int outputIndex;
 
@@ -113,14 +109,12 @@ public class CrafterRecipeLogic extends AbstractWorkableHandler<IMachineHandler>
         this.outputIndex = 0;
         this.itemInputs.clear();
         this.itemOutputs.clear();
-        this.recipeRecheck = true;
         return true;
     }
 
     private Triple<IRecipe, NonNullList<CountableIngredient>, NonNullList<ItemStack>> trySearchForRecipe(IItemHandlerModifiable importItems) {
         Triple<IRecipe, NonNullList<CountableIngredient>, NonNullList<ItemStack>> currentRecipe = this.previousRecipe.get(importItems);
-        if (currentRecipe == null && (this.recipeRecheck || this.checkRecipeInputsDirty(importItems))) {
-            this.recipeRecheck = false;
+        if (currentRecipe == null) {
             recipeMapList:
             for (int i = 0; i < this.recipeMapList.size(); i++) {
                 final Map<Integer, Triple<IRecipe, NonNullList<CountableIngredient>, NonNullList<ItemStack>>> recipeMap = this.recipeMapList.get(i);
@@ -143,26 +137,6 @@ public class CrafterRecipeLogic extends AbstractWorkableHandler<IMachineHandler>
             }
         }
         return currentRecipe;
-    }
-
-    protected boolean checkRecipeInputsDirty(IItemHandler inputs) {
-        boolean shouldRecheckRecipe = false;
-        if (lastItemInputs == null || lastItemInputs.length != inputs.getSlots()) {
-            this.lastItemInputs = new ItemStack[inputs.getSlots()];
-            Arrays.fill(lastItemInputs, ItemStack.EMPTY);
-        }
-        for (int i = 0; i < lastItemInputs.length; i++) {
-            ItemStack currentStack = inputs.getStackInSlot(i);
-            ItemStack lastStack = lastItemInputs[i];
-            if (!ItemStack.areItemStacksEqual(currentStack, lastStack)) {
-                this.lastItemInputs[i] = currentStack.isEmpty() ? ItemStack.EMPTY : currentStack.copy();
-                shouldRecheckRecipe = true;
-            } else if (currentStack.getCount() != lastStack.getCount()) {
-                lastStack.setCount(currentStack.getCount());
-                shouldRecheckRecipe = true;
-            }
-        }
-        return shouldRecheckRecipe;
     }
 
     @Override
