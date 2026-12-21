@@ -13,6 +13,7 @@ import gregtech.api.recipes.Recipe;
 import gregtech.api.recipes.recipeproperties.BlastTemperatureProperty;
 import gregtech.api.render.ICubeRenderer;
 import gregtech.api.render.Textures;
+import gregtech.api.util.ActiveBlockStateHelper;
 import gregtech.common.blocks.BlockBoilerCasing;
 import gregtech.common.blocks.BlockMetalCasing;
 import gregtech.common.blocks.BlockWireCoil;
@@ -139,6 +140,7 @@ public class MetaTileEntityParallelElectricBlastFurnace extends ParallelRecipeMa
     @Override
     protected void formStructure(PatternMatchContext context) {
         super.formStructure(context);
+        this.activeStates.clear();
         this.activeStates.addAll(context.getOrDefault("coilPos", new HashSet<>()));
         this.maxVoltage = this.getAbilities(INPUT_ENERGY).stream()
                 .mapToLong(IEnergyContainer::getInputVoltage)
@@ -159,70 +161,33 @@ public class MetaTileEntityParallelElectricBlastFurnace extends ParallelRecipeMa
         this.bonusTemperature = Math.max(0, 100 * (this.tier - 2));
         this.blastFurnaceTemperature = context.getOrDefault("coilTemperature", 0);
         this.blastFurnaceTemperature += this.bonusTemperature;
+        if (this.recipeLogic.isActive()) {
+            replaceCoilsAsActive(true);
+        }
     }
 
     @Override
     public void invalidateStructure() {
+        replaceCoilsAsActive(false);
         super.invalidateStructure();
+
         this.activeStates.clear();
+        this.blastFurnaceTemperature = 0;
+        this.bonusTemperature = 0;
     }
+    public void replaceCoilsAsActive(boolean active) {
+        ActiveBlockStateHelper.setActive(getWorld(), activeStates, BlockWireCoil.ACTIVE, active,
+                state -> state.getBlock() instanceof BlockWireCoil);
 
-    @Override
-    public void writeInitialSyncData(PacketBuffer buf) {
-        super.writeInitialSyncData(buf);
-        this.writeActiveBlockPacket(buf, this.recipeLogic.isActive());
-    }
-
-    @Override
-    public void receiveInitialSyncData(PacketBuffer buf) {
-        super.receiveInitialSyncData(buf);
-        this.readActiveBlockPacket(buf);
-    }
-
-    @Override
-    public void receiveCustomData(int dataId, PacketBuffer buf) {
-        super.receiveCustomData(dataId, buf);
-        if (dataId == 128) {
-            this.readActiveBlockPacket(buf);
-        }
-    }
-
-    private void writeActiveBlockPacket(PacketBuffer buffer, boolean isActive) {
-        buffer.writeBoolean(isActive);
-        buffer.writeInt(this.activeStates.size());
-        for (BlockPos pos : this.activeStates) {
-            buffer.writeBlockPos(pos);
-        }
-    }
-
-    private void readActiveBlockPacket(PacketBuffer buffer) {
-        boolean isActive = buffer.readBoolean();
-        int size = buffer.readInt();
-        for (int i = 0; i < size; i++) {
-            BlockPos pos = buffer.readBlockPos();
-            IBlockState state = this.getWorld().getBlockState(pos);
-            Block block = state.getBlock();
-            if (block instanceof BlockWireCoil) {
-                state = state.withProperty(BlockWireCoil.ACTIVE, isActive);
-                this.getWorld().setBlockState(pos, state);
-            } else if (block instanceof GAHeatingCoil) {
-                state = state.withProperty(GAHeatingCoil.ACTIVE, isActive);
-                this.getWorld().setBlockState(pos, state);
-            }
-        }
-    }
-
-    public void replaceCoilsAsActive(boolean isActive) {
-        this.writeCustomData(128, buffer -> this.writeActiveBlockPacket(buffer, isActive));
+        ActiveBlockStateHelper.setActive(getWorld(), activeStates, GAHeatingCoil.ACTIVE, active,
+                state -> state.getBlock() instanceof GAHeatingCoil);
     }
 
     @Override
     public void onRemoval() {
+        replaceCoilsAsActive(false);
+        activeStates.clear();
         super.onRemoval();
-        if (!this.getWorld().isRemote) {
-            this.replaceCoilsAsActive(false);
-            this.markDirty();
-        }
     }
 
     @Override
