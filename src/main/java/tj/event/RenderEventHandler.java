@@ -3,8 +3,8 @@ package tj.event;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
-import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.network.FMLNetworkEvent;
 
 import java.util.function.Consumer;
 
@@ -16,6 +16,11 @@ public class RenderEventHandler {
     public void onRenderWorldLast(RenderWorldLastEvent event) {
         for (Consumer<RenderWorldLastEvent> entry : RENDER_LAST_EVENT_CALLBACKS.values())
             entry.accept(event);
+    }
+
+    @SubscribeEvent
+    public void onClientDisconnect(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
+        clear();
     }
 
     public static void clear() {

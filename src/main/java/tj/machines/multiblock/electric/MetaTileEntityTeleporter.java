@@ -490,8 +490,8 @@ public class MetaTileEntityTeleporter extends TJMultiblockControllerBase impleme
     }
 
     @Override
-    public void onRemoval() {
-        super.onRemoval();
+    public void invalidate() {
+        super.invalidate();
         if (this.getWorld() != null && this.getWorld().isRemote)
             this.removeLinkingBoundingBox();
     }

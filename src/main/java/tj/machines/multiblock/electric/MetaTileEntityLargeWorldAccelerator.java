@@ -380,8 +380,8 @@ public class MetaTileEntityLargeWorldAccelerator extends TJMultiblockControllerB
     }
 
     @Override
-    public void onRemoval() {
-        super.onRemoval();
+    public void invalidate() {
+        super.invalidate();
         if (this.getWorld() == null) return;
         if (this.getWorld().isRemote) {
             this.removeLinkingBoundingBox();
