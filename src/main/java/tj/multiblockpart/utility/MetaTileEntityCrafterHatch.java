@@ -114,9 +114,9 @@ public class MetaTileEntityCrafterHatch extends GAMetaTileEntityMultiblockPart i
         return ModularUI.builder(BORDERED_BACKGROUND, 176, 156)
                 .widget(new TJLabelWidget(7, -18, 162, 18, TJGuiTextures.MACHINE_LABEL_2)
                         .setItemLabel(this.getStackForm()).setLocale(this.getMetaFullName()))
-                .widget(new TJImageWidget(72, 28, 26, 26, SLOT))
                 .widget(new TJImageWidget(109, 14, 54, 54, DARKENED_SLOT))
-                .widget(new SlotDisplayWidget(this.resultInventory, 0, 76, 32)
+                .widget(new SlotDisplayWidget(this.resultInventory, 0, 72, 28, 26, 26)
+                        .addBackgroundTextures(SLOT)
                         .onPressedConsumer((button, slot, stack) -> this.addRecipe(this.currentRecipe)))
                 .widget(new ButtonWidget<>(62, 14, 8, 8, "", clickData -> {
                     this.clearCraftingResult();

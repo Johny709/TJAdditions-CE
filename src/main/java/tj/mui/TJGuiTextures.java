@@ -5,7 +5,7 @@ import gregtech.api.gui.resources.TextureArea;
 
 public final class TJGuiTextures {
 
-    public static final TextureArea DARKENED_SLOT = TJTextureArea.fullImage("textures/gui/base/darkened_slot");
+    public static final TextureArea DARKENED_SLOT = TJTextureArea.fullImage(GTValues.MODID, "textures/gui/base/darkened_slot");
     public static final TextureArea MULTIBLOCK_DISPLAY_BASE = TJTextureArea.adaptableImage("textures/gui/base/multiblock_display_base", 18, 18, 2, 2);
     public static final TextureArea TJ_LOGO_ANIMATED = TJTextureArea.fullImage("textures/tj_logo_animated");
     public static final TextureArea BLANK_SLOT = TJTextureArea.adaptableImage("textures/gui/widget/blank_slot", 18, 18, 1, 1);
