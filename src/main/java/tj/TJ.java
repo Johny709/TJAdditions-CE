@@ -24,7 +24,7 @@ import tj.machines.TJMetaTileEntities;
 import tj.network.TJNetworkHandler;
 
 
-@Mod(modid = TJ.MODID, name = TJ.NAME, version = TJ.VERSION, dependencies = "required-after:gregtech@[1.18.7,);" +
+@Mod(modid = TJ.MODID, name = TJ.NAME, version = TJ.VERSION, dependencies = "required-after:gregtech@[1.18.8,);" +
         "required-after:gtadditions@[0.26.5,)")
 public class TJ {
 
