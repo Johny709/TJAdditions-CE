@@ -10,8 +10,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.*;
-import net.minecraft.client.renderer.block.model.IBakedModel;
-import net.minecraft.client.renderer.block.model.ItemCameraTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
@@ -63,8 +61,6 @@ import static gregtech.api.gui.resources.RenderUtil.setGlColorFromInt;
 
 
 public final class TJGuiUtils {
-
-    private static final ResourceLocation RES_ITEM_GLINT = new ResourceLocation("textures/misc/enchanted_item_glint.png");
 
     private TJGuiUtils() {}
 
@@ -648,52 +644,29 @@ public final class TJGuiUtils {
         final Minecraft mc = Minecraft.getMinecraft();
         final RenderItem itemRender = mc.getRenderItem();
         final int prevAmount = itemStack.getCount();
+        final double scaleWidth = width / 18.0;
+        final double scaleHeight = height / 18.0;
+        x = (int) Math.round((x + 1) / scaleWidth);
+        y = (int) Math.round((y + 1) / scaleHeight);
         itemStack.setCount(1);
         GlStateManager.pushMatrix();
         GlStateManager.color(1F, 1F, 1F, 1F);
         RenderHelper.enableGUIStandardItemLighting();
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240.0f, 240.0f);
-        final IBakedModel bakedModel = itemRender.getItemModelWithOverrides(itemStack, null, mc.player);
-        itemRender.setupGuiTransform(x + 1, y + 1, bakedModel.isGui3d());
-        GlStateManager.scale(width / 18f, height / 18f, 1);
-        renderItemModelIntoGUI(itemStack, bakedModel);
-        GlStateManager.popMatrix();
-        GlStateManager.pushMatrix();
-        itemRender.renderItemOverlayIntoGUI(mc.fontRenderer, itemStack, x + 1, x + 1, altTxt);
+        GlStateManager.scale(scaleWidth, scaleHeight, 1);
+        itemRender.renderItemAndEffectIntoGUI(itemStack, x, y);
+        itemRender.renderItemOverlayIntoGUI(mc.fontRenderer, itemStack, x, y, altTxt);
         GlStateManager.disableDepth();
         GlStateManager.scale(0.6, 0.6, 1.2);
+        GlStateManager.translate(4, 18, 0);
         if (amount > 1) {
             final FontRenderer fontRenderer = mc.fontRenderer;
             final String s = TextFormattingUtil.formatLongToCompactString(amount, 4);
-            fontRenderer.drawStringWithShadow(s, (x + 4) / 0.6f - fontRenderer.getStringWidth(s) + 21, (y + 12) / 0.6f, 0xFFFFFF);
+            fontRenderer.drawStringWithShadow(s, x / 0.6f - fontRenderer.getStringWidth(s) + 21, y / 0.6f, 0xFFFFFF);
         }
         GlStateManager.enableDepth();
         GlStateManager.popMatrix();
         itemStack.setCount(prevAmount);
-    }
-
-    /**
-     * Like {@link RenderItem#renderItemModelIntoGUI(ItemStack, int, int, IBakedModel)} but this allows custom scaling and translation.
-     */
-    public static void renderItemModelIntoGUI(ItemStack stack, IBakedModel bakedmodel) {
-        final RenderItem itemRender = Minecraft.getMinecraft().getRenderItem();
-        GlStateManager.pushMatrix();
-        itemRender.textureManager.bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
-        itemRender.textureManager.getTexture(TextureMap.LOCATION_BLOCKS_TEXTURE).setBlurMipmap(false, false);
-        GlStateManager.enableRescaleNormal();
-        GlStateManager.enableAlpha();
-        GlStateManager.alphaFunc(516, 0.1F);
-        GlStateManager.enableBlend();
-        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        bakedmodel = net.minecraftforge.client.ForgeHooksClient.handleCameraTransforms(bakedmodel, ItemCameraTransforms.TransformType.GUI, false);
-        itemRender.renderItem(stack, bakedmodel);
-        GlStateManager.disableAlpha();
-        GlStateManager.disableRescaleNormal();
-        GlStateManager.disableLighting();
-        GlStateManager.popMatrix();
-        itemRender.textureManager.bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
-        itemRender.textureManager.getTexture(TextureMap.LOCATION_BLOCKS_TEXTURE).restoreLastBlurMipmap();
     }
 
     @SideOnly(Side.CLIENT)
