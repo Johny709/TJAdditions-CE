@@ -9,7 +9,6 @@ import org.apache.logging.log4j.util.TriConsumer;
 import tj.TJ;
 
 import java.io.IOException;
-import java.util.List;
 
 
 public class SlotDisplayWidget extends TJSlotWidget<SlotDisplayWidget> {
@@ -17,7 +16,11 @@ public class SlotDisplayWidget extends TJSlotWidget<SlotDisplayWidget> {
     private TriConsumer<Integer, Integer, ItemStack> onPressed;
 
     public SlotDisplayWidget(IItemHandler itemHandler, int slotIndex, int x, int y) {
-        super(itemHandler, slotIndex, x, y);
+        this(itemHandler, slotIndex, x, y, 18, 18);
+    }
+
+    public SlotDisplayWidget(IItemHandler itemHandler, int slotIndex, int x, int y, int width, int height) {
+        super(itemHandler, slotIndex, x, y, width, height);
         this.setTakeItemsPredicate((stack) -> false)
                 .setPutItemsPredicate((stack) -> false);
     }

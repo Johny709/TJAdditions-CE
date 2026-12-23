@@ -1,6 +1,7 @@
 package tj.mui.widgets.impl;
 
 import gregtech.api.util.Position;
+import gregtech.api.util.Size;
 import gregtech.api.util.TextFormattingUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -36,8 +37,9 @@ public class AEPatternSlotWidget extends TJSlotWidget<AEPatternSlotWidget> {
     @Override
     @SideOnly(Side.CLIENT)
     protected void drawItemSlot(int mouseX, int mouseY) {
-        final Position pos = this.getPosition();
         if (this.isActive) {
+            final Size size = this.getSize();
+            final Position pos = this.getPosition();
             if (!this.itemStack.isEmpty() || this.simulating) {
                 final NBTTagCompound compound = TJItemUtils.getCompoundFromStack(this.itemStack);
                 final NBTTagList outputList = compound.getTagList("out", 10);
@@ -58,13 +60,13 @@ public class AEPatternSlotWidget extends TJSlotWidget<AEPatternSlotWidget> {
                 }
                 GlStateManager.disableBlend();
                 if (!this.output.isEmpty()) {
-                    TJGuiUtils.drawItemStack(pos.x, pos.y, this.output, this.count, null);
+                    TJGuiUtils.drawItemStack(pos.x, pos.y, this.output, this.count, size.width, size.height);
                 } else if (this.fluidOutput != null) {
-                    TJGuiUtils.drawFluidStack(pos.x, pos.y, this.fluidOutput, this.count);
+                    TJGuiUtils.drawFluidStack(pos.x, pos.y, this.fluidOutput, this.count, size.width, size.height);
                 } else TJGuiUtils.drawItemStack(pos.x, pos.y,
                         this.simulating ? this.getItemHandler().getStackInSlot(this.slotIndex) : this.itemStack,
                         this.simulating ? this.getItemHandler().getStackInSlot(this.slotIndex).getCount() : this.count,
-                        null);
+                        size.width, size.height);
                 GlStateManager.pushMatrix();
                 GlStateManager.disableDepth();
                 GlStateManager.scale(0.5, 0.5, 1);
@@ -77,7 +79,7 @@ public class AEPatternSlotWidget extends TJSlotWidget<AEPatternSlotWidget> {
                 GlStateManager.popMatrix();
             }
             if (this.simulating || this.isMouseOverElement(mouseX, mouseY))
-                drawSelectionOverlay(pos.x + 1, pos.y + 1, 16, 16);
+                drawSelectionOverlay(pos.x + 1, pos.y + 1, size.width - 2, size.height - 2);
         }
     }
 }

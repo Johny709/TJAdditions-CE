@@ -97,9 +97,9 @@ public class TJPhantomItemSlotWidget extends TJWidget<TJPhantomItemSlotWidget> i
         final Size size = this.getSize();
         final Position pos = this.getPosition();
         if (!this.itemStack.isEmpty())
-            TJGuiUtils.drawItemStack(pos.x, pos.y, this.itemStack, this.itemStack.getCount());
+            TJGuiUtils.drawItemStack(pos.x, pos.y, this.itemStack, this.itemStack.getCount(), size.width, size.height);
         if (this.isMouseOverElement(mouseX, mouseY))
-            drawSelectionOverlay(pos.x + 1, pos.y + 1, size.width - 1, size.height - 1);
+            drawSelectionOverlay(pos.x + 1, pos.y + 1, size.width - 2, size.height - 2);
     }
 
     @Override

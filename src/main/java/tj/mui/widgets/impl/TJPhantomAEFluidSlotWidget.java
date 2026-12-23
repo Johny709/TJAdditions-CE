@@ -85,7 +85,7 @@ public class TJPhantomAEFluidSlotWidget extends TJWidget<TJPhantomAEFluidSlotWid
         final Size size = this.getSize();
         final Position pos = this.getPosition();
         if (this.fluidStack != null)
-            TJGuiUtils.drawFluidStack(pos.x, pos.y, this.fluidStack, this.fluidStack.amount);
+            TJGuiUtils.drawFluidStack(pos.x, pos.y, this.fluidStack, this.fluidStack.amount, size.width, size.height);
         if (this.isMouseOverElement(mouseX, mouseY))
             drawSelectionOverlay(pos.x + 1, pos.y + 1, size.width - 2, size.height - 2);
     }

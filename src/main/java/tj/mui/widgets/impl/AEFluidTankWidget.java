@@ -5,13 +5,9 @@ import appeng.fluids.util.AEFluidInventory;
 import appeng.fluids.util.AEFluidStack;
 import gregtech.api.gui.IRenderContext;
 import gregtech.api.gui.igredient.IIngredientSlot;
-import gregtech.api.gui.resources.TextureArea;
 import gregtech.api.util.*;
 import gregtech.common.ConfigHolder;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
@@ -29,8 +25,6 @@ import tj.util.TJItemUtils;
 import tj.util.references.IntegerReference;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.IntConsumer;
 
 public class AEFluidTankWidget extends TJWidget<AEFluidTankWidget> implements IIngredientSlot {
@@ -79,7 +73,7 @@ public class AEFluidTankWidget extends TJWidget<AEFluidTankWidget> implements II
         final Size size = this.getSize();
         final Position pos = this.getPosition();
         if (this.amount > 0 && this.iaeFluidStack != null)
-            TJGuiUtils.drawFluidStack(pos.x, pos.y, this.iaeFluidStack.getFluidStack(), this.amount);
+            TJGuiUtils.drawFluidStack(pos.x, pos.y, this.iaeFluidStack.getFluidStack(), this.amount, size.width, size.height);
         if (this.isMouseOverElement(mouseX, mouseY))
             drawSelectionOverlay(pos.x + 1, pos.y + 1, size.width - 2, size.height - 2);
     }

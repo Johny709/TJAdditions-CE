@@ -68,7 +68,11 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
     private boolean slotModified;
 
     public TJSlotWidget(IItemHandler itemHandler, int slotIndex, int x, int y) {
-        super(new Position(x, y), new Size(18, 18));
+        this(itemHandler, slotIndex, x, y, 18, 18);
+    }
+
+    public TJSlotWidget(IItemHandler itemHandler, int slotIndex, int x, int y, int width, int height) {
+        super(new Position(x, y), new Size(width, height));
         this.itemHandler = itemHandler;
         this.slotIndex = slotIndex;
         this.slotItemHandler = new TJSlotItemHandler(this.itemHandler, slotIndex, x, y);
@@ -79,7 +83,11 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
     }
 
     public TJSlotWidget(Supplier<IItemHandler> itemHandlerSupplier, int slotIndex, int x, int y) {
-        super(new Position(x, y), new Size(18, 18));
+        this(itemHandlerSupplier, slotIndex, x, y, 18, 18);
+    }
+
+    public TJSlotWidget(Supplier<IItemHandler> itemHandlerSupplier, int slotIndex, int x, int y, int width, int height) {
+        super(new Position(x, y), new Size(width, height));
         this.itemHandler = itemHandlerSupplier.get();
         this.slotIndex = slotIndex;
         this.slotItemHandler = new TJSlotItemHandler(itemHandlerSupplier, slotIndex, x, y);
@@ -214,16 +222,17 @@ public class TJSlotWidget<R extends TJSlotWidget<R>> extends TJWidget<R> impleme
 
     @SideOnly(Side.CLIENT)
     protected void drawItemSlot(int mouseX, int mouseY) {
+        final Size size = this.getSize();
         final Position pos = this.getPosition();
         if (this.isActive) {
             if (!this.itemStack.isEmpty() || this.simulating) {
                 TJGuiUtils.drawItemStack(pos.x, pos.y,
                         this.simulating ? this.getItemHandler().getStackInSlot(this.slotIndex) : this.itemStack,
                         this.simulating ? this.getItemHandler().getStackInSlot(this.slotIndex).getCount() : this.itemCount,
-                        null);
+                        size.width, size.height);
             }
             if (this.simulating || this.isMouseOverElement(mouseX, mouseY))
-                drawSelectionOverlay(pos.x + 1, pos.y + 1, 16, 16);
+                drawSelectionOverlay(pos.x + 1, pos.y + 1, size.width - 2, size.height - 2);
         }
     }
 
