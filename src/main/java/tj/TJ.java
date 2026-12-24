@@ -30,7 +30,7 @@ public class TJ {
 
     public static final String MODID = "tj";
     public static final String NAME = "TJ";
-    public static final String VERSION = "2.14.0";
+    public static final String VERSION = "2.14.1";
 
     @Mod.Instance(value = TJ.MODID)
     public static TJ INSTANCE;
