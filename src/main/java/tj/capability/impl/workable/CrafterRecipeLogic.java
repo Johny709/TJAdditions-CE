@@ -91,7 +91,7 @@ public class CrafterRecipeLogic extends AbstractWorkableHandler<IMachineHandler>
             output.setCount(output.getCount() * parallelsPerformed);
             this.itemOutputs.add(output);
             this.previousRecipe.put(this.currentRecipe);
-            this.maxProgress = this.calculateOverclock(30, 50, 2.8F);
+            this.maxProgress = this.calculateOverclock(30, 20, 2.8F);
             return true;
         } else return false;
     }
