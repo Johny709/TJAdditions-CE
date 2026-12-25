@@ -66,7 +66,7 @@ public class VoidAdvancedFluidCoverBehaviour extends VoidFluidCoverBehaviour {
             }
         };
         final WidgetGroup widgetGroup = new WidgetGroup(new Position(61, 8));
-        final SelectionWidgetGroup selectionWidgetGroup = new SelectionWidgetGroup(61, 26, 54, 54);
+        final SelectionWidgetGroup selectionWidgetGroup = new SelectionWidgetGroup(61, 8, 54, 54);
         for (int i = 0; i < fluidFilter.getTanks(); i++) {
             final int index = i;
             final int x = 18 * (i % 4);
@@ -84,7 +84,7 @@ public class VoidAdvancedFluidCoverBehaviour extends VoidFluidCoverBehaviour {
         return TJModularUI.builder(holder, player)
                 .setWidthHeight(200, 208)
                 .widget(new TJLabelWidget(7, -18, 162, 18, TJGuiTextures.MACHINE_LABEL_2)
-                        .setItemLabel(TJMetaItems.VOID_ADVANCED_FLUID_COVER.getStackForm()).setLocale("metaitem.void_advanced_item_cover.name"))
+                        .setItemLabel(TJMetaItems.VOID_ADVANCED_FLUID_COVER.getStackForm()).setLocale("metaitem.void_advanced_fluid_cover.name"))
                 .widget(new TJCycleButtonWidget<>(7, 84, 162, 18, VoidMode.class,
                         () -> VoidMode.values()[compound.getInteger("voidMode")],  value ->
                         compound.setInteger("voidMode", value.ordinal())))

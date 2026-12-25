@@ -61,7 +61,7 @@ public class VoidAdvancedItemCoverBehaviour extends VoidItemCoverBehaviour {
             }
         };
         final WidgetGroup widgetGroup = new WidgetGroup(new Position(61, 8));
-        final SelectionWidgetGroup selectionWidgetGroup = new SelectionWidgetGroup(61, 26, 54, 54);
+        final SelectionWidgetGroup selectionWidgetGroup = new SelectionWidgetGroup(61, 8, 54, 54);
         for (int i = 0; i < itemFilter.getSlots(); i++) {
             final int index = i;
             final int x = 18 * (i % 4);

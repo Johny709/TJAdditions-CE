@@ -79,7 +79,7 @@ public class VoidAdvancedFluidCover extends VoidFluidCover implements IFluidConf
         return TJModularUI.builder(this, player)
                 .setWidthHeight(200, 208)
                 .widget(new TJLabelWidget(7, -18, 162, 18, TJGuiTextures.MACHINE_LABEL_2)
-                        .setItemLabel(this.getPickItem()).setLocale("metaitem.void_advanced_item_cover.name"))
+                        .setItemLabel(this.getPickItem()).setLocale("metaitem.void_advanced_fluid_cover.name"))
                 .widget(new TJCycleButtonWidget<>(7, 84, 162, 18, VoidMode.class, () -> this.voidMode, this::setVoidMode))
                 .widget(new TJToggleButtonWidget(174, 126, 18, 18, TJGuiTextures.TOGGLE_RESET_BUTTON, () -> false, this::onReset)
                         .addHoverTooltip("machine.universal.toggle.reset.disabled"))
