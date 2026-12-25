@@ -113,7 +113,7 @@ public class EnchanterWorkableHandler extends AbstractWorkableHandler<IMachineHa
                     this.itemInputs.add(catalystStack.copy());
                     this.catalyst.shrink(1);
                 }
-                applied += this.applyEnchantments(catalystStack, i, simulate);
+                applied += this.applyEnchantments(itemInputs, catalystStack, i, simulate);
             }
             if (catalystStack != null && !simulate) {
                 catalystStack = this.setBookOrEnchantedBook(catalystStack);
@@ -124,9 +124,9 @@ public class EnchanterWorkableHandler extends AbstractWorkableHandler<IMachineHa
         return this.experience > 0;
     }
 
-    private int applyEnchantments(ItemStack catalyst, int slot, boolean simulate) {
+    private int applyEnchantments(IItemHandlerModifiable itemInputs, ItemStack catalyst, int slot, boolean simulate) {
         int applied = 0, parallelsUsed = 0;
-        final ItemStack stack = this.handler.getImportItemInventory().getStackInSlot(slot);
+        final ItemStack stack = itemInputs.getStackInSlot(slot);
         final NBTTagList catalystEnchants = this.getEnchantments(catalyst.getTagCompound()), newCatalystEnchants = new NBTTagList();
         final NBTTagList stackEnchants = this.getEnchantments(stack.getTagCompound()), newStackEnchants = new NBTTagList();
         for (int i = 0; i < catalystEnchants.tagCount(); i++) {
@@ -142,8 +142,7 @@ public class EnchanterWorkableHandler extends AbstractWorkableHandler<IMachineHa
                     stackLevel = catalystLevel == stackLevel ? (short) (catalystLevel + 1)
                             : catalystLevel > stackLevel ? catalystLevel
                             : stackLevel;
-                    if (stackLevel > this.handler.getTier())
-                        continue;
+                    if (stackLevel > this.handler.getTier()) continue;
                     hasApplied = true;
                     applied += stackLevel;
                     parallelsUsed++;
@@ -164,12 +163,13 @@ public class EnchanterWorkableHandler extends AbstractWorkableHandler<IMachineHa
                 } else newCatalystEnchants.appendTag(newCatalystCompound);
             }
         }
-        ItemStack newStack = this.handler.getImportItemInventory().extractItem(slot, 1, simulate);
-        this.setEnchantments(catalyst, newCatalystEnchants);
-        this.setEnchantments(newStack, newStackEnchants);
-        newStack = this.setBookOrEnchantedBook(newStack);
-        if (!simulate)
+        ItemStack newStack = itemInputs.extractItem(slot, 1, simulate);
+        if (!newStack.isEmpty() && !simulate) {
+            this.setEnchantments(catalyst, newCatalystEnchants);
+            this.setEnchantments(newStack, newStackEnchants);
+            newStack = this.setBookOrEnchantedBook(newStack);
             this.itemOutputs.add(newStack);
+        }
         return applied;
     }
 
