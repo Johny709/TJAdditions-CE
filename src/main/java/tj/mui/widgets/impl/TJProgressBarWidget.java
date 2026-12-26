@@ -91,6 +91,7 @@ public class TJProgressBarWidget extends TJWidget<TJProgressBarWidget> implement
     @SideOnly(Side.CLIENT)
     protected void getTooltips(int mouseX, int mouseY, IntegerReference index, Int2ObjectMap<String> tooltips) {
         super.getTooltips(mouseX, mouseY, index, tooltips);
+        if (!this.isActive) return;
         if (this.barLocale != null) {
             final Object[] format;
             final int percentage = this.maxProgress > 0 ? (int) (100 * (this.progress / this.maxProgress)) : 0;
@@ -107,6 +108,7 @@ public class TJProgressBarWidget extends TJWidget<TJProgressBarWidget> implement
     @SideOnly(Side.CLIENT)
     public void drawInBackground(int mouseX, int mouseY, IRenderContext context) {
         super.drawInBackground(mouseX, mouseY, context);
+        if (!this.isActive) return;
         final Size size = this.getSize();
         final Position pos = this.getPosition();
         final long width = this.moveType == ProgressWidget.MoveType.HORIZONTAL ? (long) ((size.getWidth() - 2) * (this.maxProgress > 0 ? this.progress / this.maxProgress : 1)) : size.getWidth() - 2;
@@ -130,6 +132,7 @@ public class TJProgressBarWidget extends TJWidget<TJProgressBarWidget> implement
     @Override
     public void detectAndSendChanges() {
         super.detectAndSendChanges();
+        if (!this.isActive) return;
         if (this.progressSupplier != null) {
             final double progress = this.progressSupplier.getAsDouble();
             if (progress != this.progress) {

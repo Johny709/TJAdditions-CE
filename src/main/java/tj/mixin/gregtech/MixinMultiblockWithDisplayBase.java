@@ -89,6 +89,7 @@ public abstract class MixinMultiblockWithDisplayBase extends MultiblockControlle
                 final ProgressBar bar = bars.poll().apply(new ProgressBar.ProgressBarBuilder()).build();
                 final int height = 188 / column.length;
                 builder.widget(new TJProgressBarWidget(7 + (j * height), 132 + (i * 10), height, 10, bar.getProgress(), bar.getMaxProgress(), bar.isFluid())
+                        .setActiveSupplier(this::isStructureFormed)
                         .addBackgroundTextures(TJGuiTextures.FLUID_BAR)
                         .setBarTexture(bar.getBarTexture())
                         .setBarLocale(bar.getLocale(), bar.getParams())
