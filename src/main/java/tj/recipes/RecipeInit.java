@@ -30,6 +30,7 @@ import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.item.crafting.Ingredient;
+import net.minecraft.item.crafting.ShapedRecipes;
 import net.minecraft.item.crafting.ShapelessRecipes;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
@@ -168,10 +169,16 @@ public final class RecipeInit {
                 TJItems.PART_DUAL_INTERFACE_V2.maybeStack(1).orElse(ItemStack.EMPTY),
                 NonNullList.from(Ingredient.EMPTY, Ingredient.fromStacks(TJBlocks.DUAL_INTERFACE_V2.maybeStack(1).orElse(ItemStack.EMPTY))))
                 .setRegistryName(resource("me.dual_interface_v2.part")));
-        recipes.register(new ShapelessRecipes(resource("me.dual_interface_v2").toString(),
-                TJBlocks.DUAL_INTERFACE_V2.maybeStack(1).orElse(ItemStack.EMPTY),
-                NonNullList.from(Ingredient.EMPTY, Ingredient.fromStacks(TJItemUtils.getItemStackFromName("ae2fc:dual_interface"))))
+        recipes.register(new ShapedRecipes(resource("me.dual_interface_v2").toString(), 1, 2,
+                NonNullList.from(Ingredient.EMPTY, Ingredient.fromStacks(TJItemUtils.getItemStackFromName("ae2fc:dual_interface")),
+                        Ingredient.fromStacks(TJItemUtils.getItemStackFromName("ae2fc:dual_interface"))),
+                TJBlocks.DUAL_INTERFACE_V2.maybeStack(2).orElse(ItemStack.EMPTY))
                 .setRegistryName(resource("me.dual_interface_v2")));
+        recipes.register(new ShapedRecipes(resource("me.dual_interface_v2.back").toString(), 1, 2,
+                NonNullList.from(Ingredient.EMPTY, Ingredient.fromStacks(TJBlocks.DUAL_INTERFACE_V2.maybeStack(1).orElse(ItemStack.EMPTY)),
+                        Ingredient.fromStacks(TJBlocks.DUAL_INTERFACE_V2.maybeStack(1).orElse(ItemStack.EMPTY))),
+                TJItemUtils.getItemStackFromName("ae2fc:dual_interface", 2))
+                .setRegistryName(resource("me.dual_interface_v2.back")));
     }
 
     private static void craftingRecipes() {
