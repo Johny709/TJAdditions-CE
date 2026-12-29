@@ -135,12 +135,14 @@ public class VoidFluidCover extends CoverBehavior implements CoverWithUI, ITicka
 
     @Override
     public void update() {
-        for (IFluidTankProperties fluidTankProperties : this.fluidHandler.getTankProperties()) {
-            final FluidStack fluidStack = fluidTankProperties.getContents();
-            if (fluidStack == null) continue;
-            final FluidStack filterStack = this.fluidType.get(fluidStack);
-            if (filterStack != null)
-                this.fluidHandler.drain(filterStack, true);
+        if (this.isWorking && this.coverHolder.getOffsetTimer() % this.tickTime == 0) {
+            for (IFluidTankProperties fluidTankProperties : this.fluidHandler.getTankProperties()) {
+                final FluidStack fluidStack = fluidTankProperties.getContents();
+                if (fluidStack == null) continue;
+                final FluidStack filterStack = this.fluidType.get(fluidStack);
+                if (filterStack != null)
+                    this.fluidHandler.drain(filterStack, true);
+            }
         }
     }
 
