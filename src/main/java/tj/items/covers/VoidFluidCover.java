@@ -209,5 +209,8 @@ public class VoidFluidCover extends CoverBehavior implements CoverWithUI, ITicka
     }
 
     @Override
-    public void setWorkingEnabled(boolean b) {}
+    public void setWorkingEnabled(boolean b) {
+        this.isWorking = b;
+        this.markAsDirty();
+    }
 }
