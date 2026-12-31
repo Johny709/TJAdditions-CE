@@ -2,12 +2,12 @@ package tj.items.behaviours;
 
 import gregtech.api.gui.GuiTextures;
 import gregtech.api.gui.ModularUI;
-import gregtech.api.gui.widgets.WidgetGroup;
 import gregtech.api.items.gui.ItemUIFactory;
 import gregtech.api.items.gui.PlayerInventoryHolder;
 import gregtech.api.items.metaitem.MetaItem;
 import gregtech.api.items.metaitem.stats.IItemBehaviour;
 import gregtech.api.items.metaitem.stats.IItemCapabilityProvider;
+import gregtech.api.util.function.BooleanConsumer;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -20,16 +20,21 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.templates.FluidHandlerItemStack;
+import net.minecraftforge.fml.relauncher.Side;
 import tj.TJ;
 import tj.TJValues;
+import tj.integration.ae2.IThroughputSetter;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
 import tj.mui.TJTextureArea;
-import tj.mui.widgets.ButtonWidget;
+import tj.mui.widgets.TJModularUI;
 import tj.mui.widgets.impl.NewTextFieldWidget;
+import tj.mui.widgets.impl.PanelWidgetGroup;
 import tj.mui.widgets.impl.TJLabelWidget;
 import tj.mui.widgets.impl.TJToggleButtonWidget;
 import tj.items.TJMetaItems;
+import tj.util.TJItemUtils;
+import tj.util.text.TextUtils;
 
 import java.util.List;
 
@@ -56,24 +61,51 @@ public class GaugeDropperBehavior implements IItemBehaviour, ItemUIFactory, IIte
     public ModularUI createUI(PlayerInventoryHolder holder, EntityPlayer player) {
         final ItemStack playerStack = player.getHeldItemMainhand();
         final NBTTagCompound compound = playerStack.getOrCreateSubCompound("settings");
-        return ModularUI.builder(GuiTextures.BORDERED_BACKGROUND, 176, 166)
+        final IThroughputSetter throughput = new IThroughputSetter() {
+            @Override
+            public void setThroughput(double throughput) {
+                compound.setInteger("capacity", (int) throughput);
+            }
+
+            @Override
+            public long getThroughput() {
+                return compound.getInteger("capacity");
+            }
+        };
+        final PanelWidgetGroup throughputPanel = TJGuiUtils.createThroughputPanel(throughput);
+        return TJModularUI.builder(holder, player)
                 .widget(new TJLabelWidget(7, -18, 162, 18, TJGuiTextures.MACHINE_LABEL_2)
                         .setItemLabel(TJMetaItems.GAUGE_DROPPER.getStackForm()).setLocale("metaitem.gauge_dropper.name"))
-                .widget(new NewTextFieldWidget<>(27, 30, 119, 18, true, () -> String.valueOf(compound.getInteger("capacity")), (text, id) -> compound.setInteger("capacity", (int) Math.min(Integer.MAX_VALUE, Long.parseLong(text))))
+                .widget(new NewTextFieldWidget<>(7, 30, 139, 18, true,
+                        () -> String.valueOf(throughput.getThroughput()),
+                        (text, id) -> throughput.setThroughput((int) Math.min(Integer.MAX_VALUE, Long.parseLong(text))))
                         .setValidator(TJValues::validatorPositiveNumber)
                         .setUpdateOnTyping(true)
-                        .setMaxStringLength(10))
-                .widget(new ButtonWidget<>(7, 30, 18, 18, "*2", plus -> compound.setInteger("capacity", Math.max(1, Math.min(1000, compound.getInteger("capacity") * 2)))))
-                .widget(new ButtonWidget<>(151, 30, 18, 18, "/2", minus -> compound.setInteger("capacity", Math.max(1, compound.getInteger("capacity") / 2))))
-                .widget(new TJToggleButtonWidget(151, 48, 18, 18, TOGGLE_RESET_BUTTON, () -> false, reset -> compound.setInteger("capacity", 1000))
+                        .setMaxStringLength(10)
+                        .setDynamicHoverTooltip(Side.SERVER, textBuilder ->
+                                textBuilder.addLine(TextUtils.lang("tj.machine.universal.throughput.fluid", throughput.getThroughput()))))
+                .widget(new TJToggleButtonWidget(151, 10, 18, 18, TOGGLE_RESET_BUTTON, () -> false,
+                        reset -> compound.setInteger("capacity", 1000))
                         .addHoverTooltip("machine.universal.toggle.reset.disabled"))
-                .widget(new TJToggleButtonWidget(27, 48, 119, 18, () -> compound.getBoolean("voiding"), (bool, str) -> compound.setBoolean("voiding", bool))
+                .widget(new TJToggleButtonWidget(151, 30, 18, 18, throughputPanel::isPanelOpen, (BooleanConsumer) value -> {
+                    if (!value && throughputPanel.isPanelOpen()) {
+                        throughputPanel.closePanel();
+                    } else if (value) {
+                        throughputPanel.openPanel();
+                    }
+                }).addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK, // infinity bimetal gear
+                                TJTextureArea.item(TJItemUtils.getItemStackFromName("enderio:item_material", 1, 11)))
+                        .addHoverTooltip("tj.machine.universal.configure.throughput_operation"))
+                .widget(new TJToggleButtonWidget(7, 50, 162, 18,
+                        () -> compound.getBoolean("voiding"), (bool, str) -> compound.setBoolean("voiding", bool))
                         .addToggleTextures(GuiTextures.TOGGLE_BUTTON_BACK)
                         .addBackgroundTextures(false, TJTextureArea.lang("machine.universal.toggle.fluid_voiding.disabled"))
-                        .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.toggle.fluid_voiding.enabled")))
-                .widget(TJGuiUtils.bindPlayerInventory(new WidgetGroup(), player.inventory, 7, 84, playerStack))
+                        .addBackgroundTextures(true, TJTextureArea.lang("machine.universal.toggle.fluid_voiding.enabled"))
+                        .addHoverTooltip("metaitem.void_plunger.mode.toggle"))
+                .widget(throughputPanel)
                 .bindCloseListener(() -> playerStack.getOrCreateSubCompound("settings").merge(compound))
-                .build(holder, player);
+                .bindPlayerInventory(playerStack)
+                .build();
     }
 
     @Override
@@ -116,6 +148,10 @@ public class GaugeDropperBehavior implements IItemBehaviour, ItemUIFactory, IIte
 
     @Override
     public void addInformation(ItemStack itemStack, List<String> lines) {
+        lines.add(I18n.format("tj.machine.universal.throughput.fluid", itemStack.getOrCreateSubCompound("settings")
+                .getInteger("capacity")));
+        lines.add(I18n.format("metaitem.gauge_dropper.description"));
         lines.add(I18n.format("metaitem.void_plunger.mode", this.isVoiding(itemStack)));
+        lines.add(I18n.format("metaitem.gauge_dropper.mode.description"));
     }
 }

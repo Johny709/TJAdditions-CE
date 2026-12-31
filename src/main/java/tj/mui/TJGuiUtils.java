@@ -32,10 +32,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import tj.TJValues;
-import tj.integration.ae2.IFluidConfigSetter;
-import tj.integration.ae2.IItemConfigSetter;
-import tj.integration.ae2.IPrioritySetter;
-import tj.integration.ae2.ITickSetter;
+import tj.integration.ae2.*;
 import tj.items.handlers.FilteredItemStackHandler;
 import tj.items.item.TJItems;
 import tj.mui.widgets.ButtonWidget;
@@ -423,6 +420,42 @@ public final class TJGuiUtils {
                         config.setTickTime(config.getTickTime() - 1000L)))
                 .addSubWidget(new ButtonWidget<>(170, 46, 18, 18, "/2", clickData ->
                         config.setTickTime(config.getTickTime() / 2)));
+    }
+
+    public static PanelWidgetGroup createThroughputPanel(IThroughputSetter config) {
+        final NewTextFieldWidget<?> priorityTextField = new NewTextFieldWidget<>(27, 46, 141, 18,
+                true, null, (text, id) -> config.setThroughput(Long.parseLong(text)))
+                .setValidator(TJValues::validatorPositiveNumber)
+                .setUpdateOnTyping(true)
+                .setMaxStringLength(11);
+        priorityTextField.setTextSupplier(() -> String.valueOf(config.getThroughput()));
+        final PanelWidgetGroup panelWidgetGroup = new PanelWidgetGroup(0, 0, 198, 100, GuiTextures.BORDERED_BACKGROUND);
+        return panelWidgetGroup
+                .addSubWidget(new LabelWidget(7, 7, "tj.machine.universal.throughput.operation"))
+                .addSubWidget(priorityTextField)
+                .addSubWidget(new ButtonWidget<>(182, 4, 12, 12, "", clickData -> panelWidgetGroup.closePanel())
+                        .addHoverTooltip("tj.machine.universal.close_panel")
+                        .addBackgroundTextures(GuiTextures.BUTTON_CLEAR_GRID))
+                .addSubWidget(new ButtonWidget<>(7, 20, 31, 20, "+1", clickData ->
+                        config.setThroughput(config.getThroughput() + 1.0)))
+                .addSubWidget(new ButtonWidget<>(43, 20, 38, 20, "+10", clickData ->
+                        config.setThroughput(config.getThroughput() + 10.0)))
+                .addSubWidget(new ButtonWidget<>(86, 20, 45, 20, "+100", clickData ->
+                        config.setThroughput(config.getThroughput() + 100.0)))
+                .addSubWidget(new ButtonWidget<>(136, 20, 52, 20, "+1000", clickData ->
+                        config.setThroughput(config.getThroughput() + 1000.0)))
+                .addSubWidget(new ButtonWidget<>(7, 46, 18, 18, "*2", clickData ->
+                        config.setThroughput(config.getThroughput() * 2.0)))
+                .addSubWidget(new ButtonWidget<>(7, 70, 31, 20, "-1", clickData ->
+                        config.setThroughput(config.getThroughput() - 1.0)))
+                .addSubWidget(new ButtonWidget<>(43, 70, 38, 20, "-10", clickData ->
+                        config.setThroughput(config.getThroughput() - 10.0)))
+                .addSubWidget(new ButtonWidget<>(86, 70, 45, 20, "-100", clickData ->
+                        config.setThroughput(config.getThroughput() - 100.0)))
+                .addSubWidget(new ButtonWidget<>(136, 70, 52, 20, "-1000", clickData ->
+                        config.setThroughput(config.getThroughput() - 1000.0)))
+                .addSubWidget(new ButtonWidget<>(170, 46, 18, 18, "/2", clickData ->
+                        config.setThroughput(config.getThroughput() / 2.0)));
     }
 
     public static PanelWidgetGroup createItemConfigPanel(IItemConfigSetter config, SelectionWidgetGroup selectionWidgetGroup) {
