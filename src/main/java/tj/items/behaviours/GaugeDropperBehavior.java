@@ -139,6 +139,31 @@ public class GaugeDropperBehavior implements IItemBehaviour, ItemUIFactory, IIte
                     return 0;
                 }
             }
+
+            @Override
+            public FluidStack drain(int maxDrain, boolean doDrain) {
+                if (this.container.getCount() != 1 || maxDrain <= 0)
+                    return null;
+
+                final FluidStack contained = getFluid();
+                if (contained == null || contained.amount <= 0 || !canDrainFluidType(contained))
+                    return null;
+
+                final int capacity = this.container.getOrCreateSubCompound("settings").getInteger("capacity");
+                final int drainAmount = Math.min(maxDrain, Math.min(contained.amount, capacity));
+
+                final FluidStack drained = contained.copy();
+                drained.amount = drainAmount;
+
+                if (doDrain) {
+                    contained.amount -= drainAmount;
+                    if (contained.amount == 0) {
+                        this.setContainerToEmpty();
+                    } else this.setFluid(contained);
+                }
+
+                return drained;
+            }
         };
     }
 
