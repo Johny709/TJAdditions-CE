@@ -6,20 +6,19 @@ import gregtech.api.gui.widgets.AdvancedTextWidget;
 import gregtech.api.gui.widgets.WidgetGroup;
 import gregtech.api.items.gui.ItemUIFactory;
 import gregtech.api.items.gui.PlayerInventoryHolder;
+import gregtech.api.items.metaitem.MetaItem;
 import gregtech.api.items.metaitem.stats.IItemBehaviour;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.EnumActionResult;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
+import net.minecraft.util.*;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
+import tj.TJ;
 import tj.mui.TJGuiTextures;
 import tj.mui.TJGuiUtils;
 import tj.mui.widgets.impl.*;
@@ -33,6 +32,16 @@ import static tj.mui.TJGuiTextures.MULTIBLOCK_DISPLAY_BASE;
 import static tj.mui.TJGuiTextures.TJ_LOGO_ANIMATED;
 
 public class NBTReaderBehaviour implements IItemBehaviour, ItemUIFactory {
+
+    private static final ResourceLocation OVERRIDE_KEY_LOCATION = new ResourceLocation(TJ.MODID, "nbt_reader");
+
+    @Override
+    public void onAddedToItem(MetaItem.MetaValueItem metaValueItem) {
+        metaValueItem.getMetaItem().addPropertyOverride(OVERRIDE_KEY_LOCATION, (stack, world, entity) ->
+                entity != null && (stack.getOrCreateSubCompound("NBTReader").hasKey("TEName") ||
+                        stack.getOrCreateSubCompound("NBTReader").hasKey("NBTReaderSlot"))
+                        ? 1.0F : 0.0F);
+    }
 
     @Override
     public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand) {
