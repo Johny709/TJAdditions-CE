@@ -167,13 +167,13 @@ public class BlockSuperInterface extends BlockInterface {
                         .addHoverTooltip(4, TextFormatting.GRAY, "gui.tooltips.appliedenergistics2.LockCraftingUntilResultReturned")
                         .addCycleTextures(TJGuiTextures.CYCLE_LOCK_CRAFTING))
                 .widget(new TJToggleButtonWidget(-18, 44, 16, 16,
-                        () -> duality.getConfigManager().getSetting(Settings.INTERFACE_TERMINAL).ordinal() == 0, superInterface::setInterfaceTerminal)
+                        () -> duality.getConfigManager().getSetting(Settings.INTERFACE_TERMINAL).ordinal() != 0, superInterface::setInterfaceTerminal)
                         .addHoverTooltip("item.appliedenergistics2.multi_part.interface_terminal.name")
                         .addHoverTooltip(false, TextFormatting.GRAY, "gui.appliedenergistics2.InterfaceTerminalHint")
                         .addHoverTooltip(true, TextFormatting.GRAY, "gui.appliedenergistics2.InterfaceTerminalHint")
                         .addToggleTextures(TJGuiTextures.TOGGLE_INTERFACE_TERMINAL))
                 .widget(new TJToggleButtonWidget(-18, 62, 16, 16,
-                        () -> duality.getConfigManager().getSetting(Settings.OPERATION_MODE).ordinal() == 0, superInterface::setFluidPacket)
+                        () -> duality.getConfigManager().getSetting(Settings.OPERATION_MODE).ordinal() != 0, superInterface::setFluidPacket)
                         .addHoverTooltip(false, "ae2fc.tooltip.real_fluid")
                         .addHoverTooltip(true, "ae2fc.tooltip.fake_packet")
                         .addHoverTooltip(false, TextFormatting.GRAY, "ae2fc.tooltip.real_fluid.hint")
