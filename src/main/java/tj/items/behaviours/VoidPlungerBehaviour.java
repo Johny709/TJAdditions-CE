@@ -2,9 +2,13 @@ package tj.items.behaviours;
 
 import gregtech.api.block.machines.BlockMachine;
 import gregtech.api.capability.IMultipleTankHandler;
+import gregtech.api.items.metaitem.MetaItem;
 import gregtech.api.items.metaitem.stats.IItemBehaviour;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController;
+import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -15,19 +19,30 @@ import net.minecraft.util.text.*;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.items.IItemHandlerModifiable;
+import tj.TJ;
 import tj.capability.IMachineHandler;
 import tj.util.TJItemUtils;
+import tj.util.map.Strategies;
+import tj.util.wrappers.GTFluidStackWrapper;
+import tj.util.wrappers.GTItemStackWrapper;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class VoidPlungerBehaviour implements IItemBehaviour {
 
+    private static final ResourceLocation OVERRIDE_KEY_LOCATION = new ResourceLocation(TJ.MODID, "void_plunger");
+
+    @Override
+    public void onAddedToItem(MetaItem.MetaValueItem metaValueItem) {
+        metaValueItem.getMetaItem().addPropertyOverride(OVERRIDE_KEY_LOCATION, (stack, world, entity) ->
+                entity != null && stack.getOrCreateSubCompound("Plunger").getBoolean("Void") ? 1.0F : 0.0F);
+    }
+
     public EnumActionResult onItemUseFirst(EntityPlayer player, World world, BlockPos pos, EnumFacing side, float hitX, float hitY, float hitZ, EnumHand hand) {
-        NBTTagCompound nbt = player.getHeldItem(hand).getOrCreateSubCompound("Plunger");
-        boolean voiding = nbt.getBoolean("Void");
-        MetaTileEntity metaTileEntity = BlockMachine.getMetaTileEntity(world, pos);
+        final NBTTagCompound nbt = player.getHeldItem(hand).getOrCreateSubCompound("Plunger");
+        final boolean voiding = nbt.getBoolean("Void");
+        final MetaTileEntity metaTileEntity = BlockMachine.getMetaTileEntity(world, pos);
         if (!world.isRemote) {
             IItemHandlerModifiable importItems, exportItems;
             IMultipleTankHandler importFluids, exportFluids;
@@ -54,33 +69,30 @@ public class VoidPlungerBehaviour implements IItemBehaviour {
                 exportFluids = controller.getExportFluidTank();
             }
 
-            ITextComponent importItemText = new TextComponentTranslation("metaitem.void_plunger.message.void.item.input");
-            this.listItems(importItems, voiding, player).stream()
-                    .filter(item -> !item.isEmpty())
-                    .forEach(item -> importItemText.appendText("\n").appendSibling(new TextComponentString(item.getDisplayName())
+            final ITextComponent importItemText = new TextComponentTranslation("metaitem.void_plunger.message.void.item.input");
+            this.listItems(importItems, voiding, player).forEach(item -> importItemText.appendText("\n")
+                    .appendSibling(new TextComponentString(item.getItemStack().getDisplayName())
                             .setStyle(new Style().setColor(TextFormatting.GOLD))
-                    .appendText(" ").appendSibling(new TextComponentString(String.valueOf(item.getCount())))));
+                            .appendText(" ").appendSibling(new TextComponentString(String.valueOf(item.getCountLong())))));
 
-            ITextComponent importFluidText = new TextComponentTranslation("metaitem.void_plunger.message.void.fluid.input");
-            this.listFluids(importFluids, voiding).stream()
-                    .filter(Objects::nonNull)
-                    .forEach(fluid -> importFluidText.appendText("\n").appendSibling(new TextComponentTranslation(fluid.getUnlocalizedName())
+            final ITextComponent importFluidText = new TextComponentTranslation("metaitem.void_plunger.message.void.fluid.input");
+            this.listFluids(importFluids).forEach(fluid -> importFluidText.appendText("\n")
+                    .appendSibling(new TextComponentTranslation(fluid.getFluidStack().getUnlocalizedName())
                             .setStyle(new Style().setColor(TextFormatting.AQUA))
-                    .appendText(" ").appendSibling(new TextComponentString(String.valueOf(fluid.amount)))));
+                            .appendText(" ").appendSibling(new TextComponentString(String.valueOf(fluid.getCountLong())))));
 
-            ITextComponent exportItemText = new TextComponentTranslation("metaitem.void_plunger.message.void.item.output");
-            this.listItems(exportItems, voiding, player).stream()
-                    .filter(item -> !item.isEmpty())
-                    .forEach(item -> exportItemText.appendText("\n").appendSibling(new TextComponentString(item.getDisplayName())
+            final ITextComponent exportItemText = new TextComponentTranslation("metaitem.void_plunger.message.void.item.output");
+            this.listItems(exportItems, voiding, player).forEach(item -> exportItemText.appendText("\n")
+                    .appendSibling(new TextComponentString(item.getItemStack().getDisplayName())
                             .setStyle(new Style().setColor(TextFormatting.GOLD))
-                    .appendText(" ").appendSibling(new TextComponentString(String.valueOf(item.getCount())))));
+                            .appendText(" ").appendSibling(new TextComponentString(String.valueOf(item.getCountLong())))));
 
-            ITextComponent exportFluidText = new TextComponentTranslation("metaitem.void_plunger.message.void.fluid.output");
-            this.listFluids(exportFluids, voiding).stream()
-                    .filter(Objects::nonNull)
-                    .forEach(fluid -> exportFluidText.appendText("\n").appendSibling(new TextComponentTranslation(fluid.getUnlocalizedName())
+            final ITextComponent exportFluidText = new TextComponentTranslation("metaitem.void_plunger.message.void.fluid.output");
+            this.listFluids(exportFluids).forEach(fluid -> exportFluidText.appendText("\n")
+                    .appendSibling(new TextComponentTranslation(fluid.getFluidStack().getUnlocalizedName())
                             .setStyle(new Style().setColor(TextFormatting.AQUA))
-                    .appendText(" ").appendSibling(new TextComponentString(String.valueOf(fluid.amount)))));
+                            .appendText(" ").appendSibling(new TextComponentString(String.valueOf(fluid.getCountLong())))));
+
 
             player.sendMessage(new TextComponentTranslation("metaitem.void_plunger.message.success")
                     .appendText("\n").appendSibling(importItemText)
@@ -91,76 +103,38 @@ public class VoidPlungerBehaviour implements IItemBehaviour {
         return EnumActionResult.SUCCESS;
     }
 
-    private List<ItemStack> listItems(IItemHandlerModifiable itemHandler, boolean voiding, EntityPlayer player) {
-        NonNullList<ItemStack> stackList = NonNullList.create();
-        NonNullList<ItemStack> uniqueItems = NonNullList.create();
+    private List<GTItemStackWrapper> listItems(IItemHandlerModifiable itemHandler, boolean voiding, EntityPlayer player) {
+        final Object2ObjectMap<ItemStack, GTItemStackWrapper> itemMap = new Object2ObjectOpenCustomHashMap<>(Strategies.ITEMSTACK_STRATEGY);
         for (int i = 0; i < itemHandler.getSlots(); i++) {
-            ItemStack stack = itemHandler.getStackInSlot(i);
-            if (!stack.isEmpty() && !this.containsItem(uniqueItems, stack))
-                uniqueItems.add(stack);
-        }
-
-        for (ItemStack uniqueStack : uniqueItems) {
-            int count = 0;
-            for (int i = 0; i < itemHandler.getSlots(); i++) {
-                ItemStack stack = itemHandler.getStackInSlot(i).copy();
-                if (stack.isItemEqual(uniqueStack)) {
-                    count += stack.getCount();
-                    if (voiding) {
-                        itemHandler.setStackInSlot(i, ItemStack.EMPTY);
-                    } else {
-                        ItemStack reminder = TJItemUtils.insertInMainInventory(player.inventory, stack);
-                        itemHandler.setStackInSlot(i, reminder);
-                        count -= reminder.getCount();
-                    }
-                }
+            final ItemStack stack = itemHandler.getStackInSlot(i).copy();
+            if (stack.isEmpty()) continue;
+            if (voiding) {
+                itemMap.computeIfAbsent(stack, itemStack -> new GTItemStackWrapper(itemStack, 0))
+                        .increment(stack.getCount());
+                itemHandler.setStackInSlot(i, ItemStack.EMPTY);
+            } else {
+                final ItemStack extracted = itemHandler.extractItem(i, Integer.MAX_VALUE, false);
+                final int extractedCount = extracted.getCount();
+                final ItemStack inserted = TJItemUtils.insertInMainInventory(player.inventory, extracted);
+                final int insertedCount = inserted.getCount();
+                itemHandler.setStackInSlot(i, inserted);
+                itemMap.computeIfAbsent(stack, itemStack -> new GTItemStackWrapper(itemStack, 0))
+                        .increment(extractedCount - insertedCount);
             }
-            ItemStack displayStack = uniqueStack.copy();
-            displayStack.setCount(count);
-            stackList.add(displayStack);
         }
-        return stackList;
+        return new ArrayList<>(itemMap.values());
     }
 
-    private boolean containsItem(List<ItemStack> stackList, ItemStack stack) {
-        for (ItemStack otherStack : stackList) {
-            if (otherStack.isItemEqual(stack))
-                return true;
+    private List<GTFluidStackWrapper> listFluids(IMultipleTankHandler tanks) {
+        final Object2ObjectMap<FluidStack, GTFluidStackWrapper> fluidMap = new Object2ObjectOpenHashMap<>();
+        for (int i = 0; i < tanks.getTanks(); i++) {
+            final FluidStack fluidStack = tanks.getTankAt(i).getFluid();
+            if (fluidStack == null) continue;
+            fluidMap.computeIfAbsent(fluidStack, fluidStack1 -> new GTFluidStackWrapper(fluidStack1, 0))
+                    .increment(fluidStack.amount);
+            tanks.getTankAt(i).drain(Integer.MAX_VALUE, true);
         }
-        return false;
-    }
-
-    private List<FluidStack> listFluids(IMultipleTankHandler fluidHandler, boolean voiding) {
-        List<FluidStack> stackList = new ArrayList<>();
-        List<FluidStack> uniqueFluids = new ArrayList<>();
-        for (int i = 0; i < fluidHandler.getTanks(); i++) {
-            FluidStack fluid = fluidHandler.getTankAt(i).getFluid();
-            if (fluid != null && !this.containsFluid(uniqueFluids, fluid))
-                uniqueFluids.add(fluid);
-        }
-
-        for (FluidStack uniqueFluid : uniqueFluids) {
-            int amount = 0;
-            for (int i = 0; i < fluidHandler.getTanks(); i++) {
-                FluidStack fluid = fluidHandler.getTankAt(i).getFluid();
-                if (fluid != null && fluid.isFluidEqual(uniqueFluid)) {
-                    amount += fluid.amount;
-                    fluidHandler.getTankAt(i).drain(Integer.MAX_VALUE, true);
-                }
-            }
-            FluidStack displayStack = uniqueFluid.copy();
-            displayStack.amount = amount;
-            stackList.add(displayStack);
-        }
-        return stackList;
-    }
-
-    private boolean containsFluid(List<FluidStack> stackList, FluidStack stack) {
-        for (FluidStack otherStack : stackList) {
-            if (otherStack.isFluidEqual(stack))
-                return true;
-        }
-        return false;
+        return new ArrayList<>(fluidMap.values());
     }
 
     @Override

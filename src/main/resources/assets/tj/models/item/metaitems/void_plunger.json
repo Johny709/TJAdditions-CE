@@ -2,5 +2,19 @@
   "parent": "item/generated",
   "textures": {
     "layer0": "tj:items/metaitems/plunger_void"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "tj:void_plunger": 0
+      },
+      "model": "tj:item/metaitems/void_plunger/super"
+    },
+    {
+      "predicate": {
+        "tj:void_plunger": 1
+      },
+      "model": "tj:item/metaitems/void_plunger/void"
+    }
+  ]
 }
